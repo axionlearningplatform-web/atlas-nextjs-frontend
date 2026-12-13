@@ -1125,7 +1125,7 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
   // ─────────────────────────────────────────────────────────────────────────
   // Export
   // ─────────────────────────────────────────────────────────────────────────
-  // Plain stroke data for MyScript and for storage (no rendered images).
+  // Plain stroke data for marking and for storage (no rendered images).
   async function submit() {
     const payload = {
       question_id: questionId,

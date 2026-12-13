@@ -3,9 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { useParams } from "next/navigation"
-import ReactMarkdown from "react-markdown"
-import remarkMath from "remark-math"
-import rehypeKatex from "rehype-katex"
 import useSWR, { preload } from "swr"
 import {
   ArrowLeft,
@@ -30,8 +27,10 @@ import { MarkdownMath } from "@/components/MarkdownMath"
 import { CriteriaList, WorkedSolution } from "@/components/WorkedSolution"
 import HandwritingCanvas from "@/components/answering/HandwritingCanvas"
 import { useAuth } from "@/components/authProvider"
+import { MarkedAnswer, MarkingProgress, NotMarked } from "@/components/marking/MarkedAnswer"
 import SaveQuestionModal from "@/components/favourites/SaveQuestionModal"
 import fetcher from "@/lib/fetcher"
+import { forStorage, isMarkedAnswer, isRefusal } from "@/lib/markedAnswer"
 import { cn, createId as createUploadId } from "@/lib/utils"
 import { optionsGridClass, partLabel, partVisuals } from "@/lib/questionText"
 import { McqOptionDiagrams } from "@/components/McqOptionDiagrams"
@@ -50,66 +49,8 @@ const TAGS_API_URL = "/api/questions/tags/"
 const STORAGE_PREFIX = "axon-daily-practice"
 const AMBER = "#c8864a"
 
-// Handwritten answers are read into text before marking: the canvas by
-// MyScript (/api/ink/recognize), uploaded photos/PDFs by the vision model
-// (/api/questions/[id]/transcribe). This card shows the student exactly the
-// transcript the marking model receives, above the marking result.
-function ReadingCard({ state, onRetry }) {
-  if (!state) return null
-  const lines = String(state.data?.transcript || "")
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean)
-  return (
-    <div className="mt-5 rounded-[3px] border border-white/[0.06] bg-[#1a1714] p-5">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#dba476]">
-          {state.source === "photo" ? "Your work, as read" : "Your handwriting, as read"}
-        </p>
-        {state.data?.meta && <p className="text-[12px] text-[#6f6861]">{state.data.meta}</p>}
-      </div>
-      {state.loading && (
-        <p className="mt-4 inline-flex items-center gap-2 text-[13px] text-[#9b8f84]">
-          <Loader2 className="size-4 animate-spin" />
-          {state.source === "photo" ? "Reading your uploaded work..." : "Reading your handwriting..."}
-        </p>
-      )}
-      {state.error && (
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <p className="flex-1 text-[13px] text-[#d99658]">{state.error}</p>
-          {onRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="h-8 rounded-[3px] border border-white/[0.08] px-3 text-[11px] text-[#9b8f84] hover:text-[#dba476]"
-            >
-              Try again
-            </button>
-          )}
-        </div>
-      )}
-      {lines.length > 0 && (
-        <div className="mt-4 grid gap-1.5">
-          {/* Each line is exactly the text the marking model receives (maths in $...$). */}
-          {lines.map((line, i) =>
-            line === "---" || /^\[Page \d+\]$/.test(line) ? (
-              <p key={i} className="mt-2 text-[10px] uppercase tracking-[0.14em] text-[#6f6861]">
-                {line === "---" ? "Next page" : line.slice(1, -1)}
-              </p>
-            ) : (
-              <MarkdownMath key={i} className="text-[15px] leading-relaxed text-[#e8e4dc] [&_p]:my-0">
-                {line}
-              </MarkdownMath>
-            )
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
 // Photo tab limits (the backend enforces the same): scanned pages + uploaded files.
-const MAX_ANSWER_PAGES = 8
+const MAX_ANSWER_PAGES = 15
 const UPLOAD_MAX_BYTES = 15 * 1024 * 1024
 const UPLOAD_ACCEPT = "image/*,.pdf,application/pdf"
 
@@ -350,140 +291,6 @@ async function parseJsonResponse(response) {
       status: response.status,
     }
   }
-}
-
-// Short inline text with maths in $...$ (remark-math renders $...$ directly;
-// converting to \( \) made Markdown print the brackets literally).
-function TagWithLatex({ name, className }) {
-  const prepared = String(name || "")
-
-  return (
-    <span className={cn("inline", className)}>
-      <ReactMarkdown
-        remarkPlugins={[remarkMath]}
-        rehypePlugins={[rehypeKatex]}
-        components={{
-          p: ({ children }) => <span>{children}</span>,
-        }}
-      >
-        {prepared}
-      </ReactMarkdown>
-    </span>
-  )
-}
-
-function prepareMistakeLatex(value) {
-  const raw = String(value || "").trim()
-  if (!raw) return ""
-  if (raw.includes("$") || raw.startsWith("\\(") || raw.startsWith("\\[") || raw.startsWith("\\begin")) {
-    return raw
-  }
-  if (!looksLikeMathExcerpt(raw)) return raw
-  return `\\(${raw}\\)`
-}
-
-function looksLikeMathExcerpt(value) {
-  const raw = String(value || "")
-  return /\$|\\|[=^_√∫Σπ]|(?:\b(?:sin|cos|tan|cis|log|ln)\b)|(?:\d+\s*[+\-*/]\s*\d+)/i.test(raw)
-}
-
-function normaliseSillyMistake(item, index) {
-  const stepLatex = prepareMistakeLatex(item?.step_latex || item?.stepLatex)
-  const correctLatex = prepareMistakeLatex(item?.correct_latex || item?.correctLatex || item?.correct || item?.c)
-  if (item?.title) {
-    return {
-      number: index + 1,
-      label: item.title,
-      description: item.detail || "",
-      latex: prepareMistakeLatex(item.latex),
-      latexIsMath: looksLikeMathExcerpt(item.latex),
-      correctLatex,
-      correctLatexIsMath: looksLikeMathExcerpt(correctLatex),
-      stepLatex,
-      score: null,
-      maxScore: null,
-    }
-  }
-  return {
-    number: index + 1,
-    label: item?.label || item?.tag || "",
-    description: item?.description || item?.reason || "",
-    latex: prepareMistakeLatex(item?.latex),
-    latexIsMath: looksLikeMathExcerpt(item?.latex),
-    correctLatex,
-    correctLatexIsMath: looksLikeMathExcerpt(correctLatex),
-    stepLatex,
-    score: item?.score ?? null,
-    maxScore: item?.maxScore ?? item?.max_score ?? null,
-  }
-}
-
-function normaliseKnowledgeGap(item) {
-  const stepLatex = prepareMistakeLatex(item?.step_latex || item?.stepLatex)
-  const correctLatex = prepareMistakeLatex(item?.correct_latex || item?.correctLatex || item?.correct || item?.c)
-  if (item?.title) {
-    return {
-      label: item.title,
-      description: item.detail || "",
-      latex: prepareMistakeLatex(item.latex),
-      latexIsMath: looksLikeMathExcerpt(item.latex),
-      correctLatex,
-      correctLatexIsMath: looksLikeMathExcerpt(correctLatex),
-      stepLatex,
-      score: null,
-      maxScore: null,
-    }
-  }
-  return {
-    label: item?.label || item?.tag || "",
-    description: item?.description || item?.hint || "",
-    latex: prepareMistakeLatex(item?.latex),
-    latexIsMath: looksLikeMathExcerpt(item?.latex),
-    correctLatex,
-    correctLatexIsMath: looksLikeMathExcerpt(correctLatex),
-    stepLatex,
-    score: item?.score ?? null,
-    maxScore: item?.maxScore ?? item?.max_score ?? null,
-  }
-}
-
-function matchedTagsForResult(markingResult) {
-  const tags = [
-    ...(Array.isArray(markingResult?.all_matched_tags) ? markingResult.all_matched_tags : []),
-    ...(markingResult?.parts || []).flatMap((part) => part?.matched_tags || []),
-  ]
-  const seen = new Set()
-  return tags.filter((tag) => {
-    const id = tag?.id
-    const name = String(tag?.name || "").trim()
-    if (!id || !name || seen.has(id)) return false
-    seen.add(id)
-    return true
-  })
-}
-
-function TagDiagnosisPanel({ matchedTags }) {
-  if (!matchedTags?.length) return null
-  return (
-    <div className="rounded-[4px] border border-white/[0.06] bg-[#1a1714]">
-      <p className="border-b border-white/[0.06] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6f6258]">
-        Concepts assessed
-      </p>
-      <div className="flex flex-wrap gap-1.5 px-3 py-2.5">
-        {matchedTags.map((tag) => (
-          <span
-            key={tag.id}
-            className="inline-flex items-center rounded-full border border-[#3b2a22]/60 bg-[#181410] px-2.5 py-1 text-[11px] text-[#9b8f84]"
-          >
-            <span className="mr-1.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#5b5048]">
-              L{tag.layer || 3}
-            </span>
-            {tag.name}
-          </span>
-        ))}
-      </div>
-    </div>
-  )
 }
 
 function SelectionChip({ children, onRemove, muted = false }) {
@@ -990,6 +797,11 @@ function McqResultCard({ result, options = [] }) {
   )
 }
 
+/** Something to put right before the answer can be marked. */
+function AnswerProblem({ message }) {
+  return <p className="mt-5 rounded-[8px] border border-[#d9a15f]/25 bg-[#d9a15f]/[0.07] px-5 py-4 text-[15px] leading-relaxed text-[#eadccd]" role="alert">{message}</p>
+}
+
 function AnswerArea({
   betaSampleRevealed,
   markingDisabled,
@@ -998,6 +810,7 @@ function AnswerArea({
   markingResult,
   onBetaReveal,
   onNextQuestion,
+  onResult,
   onSubmit,
   onToggleQuestionLock,
   lockedQuestionHeight = 0,
@@ -1015,8 +828,7 @@ function AnswerArea({
   const [savingFavourite, setSavingFavourite] = useState(false)
   const [favouriteOverride, setFavouriteOverride] = useState(null)
   const handwritingRef = useRef(null)
-  // { source: "draw" | "photo", loading?, data?: { transcript, meta }, error? }
-  const [readingState, setReadingState] = useState(null)
+  const [problem, setProblem] = useState(null) // { tab, message }: nothing was sent for marking
   const [uploads, setUploads] = useState([])
   // Scanned pages (from the in-app scanner), in answer order. Temporary: they
   // live only while this question is open.
@@ -1027,6 +839,8 @@ function AnswerArea({
   // The Voice tutor has nothing to mark: once its conversation is finished or
   // stopped, the student can move on.
   const [voiceFinished, setVoiceFinished] = useState(false)
+  const [submittedStrokes, setSubmittedStrokes] = useState(null)
+  const [refusal, setRefusal] = useState(null) // { tab, result }: the marker found nothing to mark
   const pagesUsed = scans.length + uploads.length
   const isMcq = question?.question_type === "mcq"
   const locked = submitted && !markingDisabled
@@ -1045,7 +859,6 @@ function AnswerArea({
   const markingFailed = Boolean(submitted && markingError && !markingResult && !markingLoading)
   const voiceDone = activeAnswerTab === "voice" && voiceFinished
   const canMoveNext = marked || markingFailed || voiceDone
-  const readingHandwriting = Boolean(readingState?.loading)
   const favouriteStatusUrl =
     canMoveNext && questionId ? `${QUESTIONS_API_URL}favourites/${questionId}/exists/` : null
   const {
@@ -1058,7 +871,6 @@ function AnswerArea({
     favourited: false,
     note: "",
   }
-  const matchedTags = matchedTagsForResult(markingResult)
 
   useEffect(() => {
     // The question can stay pinned while writing on the canvas or the voice notepad.
@@ -1080,11 +892,43 @@ function AnswerArea({
 
   // "Try again" after marking failed: submit the same answer once more.
   async function retryMarking() {
-    if (markingLoading || readingHandwriting) return
-    await sendAnswer()
+    if (!markingLoading) await sendAnswer()
   }
 
-  async function sendAnswer() {
+  /** One request reads and marks the answer. kind: the address it is sent to. */
+  async function sendToMarking(kind, body, isForm = false) {
+    setProblem(null)
+    setRefusal(null)
+    const data = await onSubmit({ kind, body, isForm })
+    if (isRefusal(data)) {
+      setRefusal({ tab: activeAnswerTab, result: data })
+      setSubmitted(false)
+    }
+  }
+
+  /** Photo tab: scanned pages as one PDF, then the uploaded files, in order. */
+  async function photoForm(force) {
+    const formData = new FormData()
+    if (scans.length) formData.append("files", await pagesToPdf(scans), "scan.pdf")
+    uploads.forEach((item) => formData.append("files", item.file, item.file.name))
+    if (force) formData.append("force", "true")
+    return formData
+  }
+
+  async function markAgainWith(lines) {
+    const response = await fetch(`${QUESTIONS_API_URL}marking/responses/${markingResult.response_id}/reread`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ lines }),
+    })
+    const data = await parseJsonResponse(response)
+    if (!response.ok) throw new Error(data.detail || "This could not be marked again. Try once more.")
+    onResult({ ...data, images: markingResult.images })
+  }
+
+  // force: "Mark it anyway".
+  async function sendAnswer({ force = false } = {}) {
     if (isMcq) {
       if (!selectedMcqOption) {
         onSubmit({})
@@ -1106,57 +950,32 @@ function AnswerArea({
       if (!handwritingRef.current) return
       const { stroke_data: strokeData } = await handwritingRef.current.exportAnswer()
       if (!strokeDataHasInk(strokeData)) {
-        setReadingState({ source: "draw", error: "Nothing is written on the canvas yet." })
+        setProblem({ tab: "draw", message: "Nothing is written on the canvas yet." })
         return
       }
       setSubmitted(true)
       setSubmittedTab("draw")
-      // 1. MyScript reads the strokes. 2. The transcript is marked by the AI.
-      const reading = await readHandwriting(strokeData.pages)
-      if (!reading) {
-        setSubmitted(false)
-        return
-      }
-      if (!reading.transcript) {
-        setSubmitted(false)
-        setReadingState({
-          source: "draw",
-          data: reading,
-          error: "No text or maths could be read from the canvas. Check your writing and submit again.",
-        })
-        return
-      }
-      onSubmit({
-        submission_type: "draw",
-        response_text: reading.transcript,
-        stroke_data: await exportStrokeDataForStorage(strokeData),
-      })
+      setSubmittedStrokes(strokeData)
+      await sendToMarking("drawing", JSON.stringify({ stroke_data: await exportStrokeDataForStorage(strokeData), force }))
       return
     }
 
     if (activeAnswerTab === "photo") {
       if (!uploads.length && !scans.length) {
-        setReadingState({ source: "photo", error: "Scan or upload your working first." })
+        setProblem({ tab: "photo", message: "Scan or upload your working first." })
         return
       }
       setSubmitted(true)
       setSubmittedTab("photo")
-      // 1. The vision model reads the pages. 2. The transcript is marked like any other answer.
-      const reading = await readUploads(uploads, scans)
-      if (!reading) {
+      let form
+      try {
+        form = await photoForm(force)
+      } catch {
         setSubmitted(false)
+        setProblem({ tab: "photo", message: "Your scanned pages could not be prepared. Remove the last page and try again." })
         return
       }
-      if (!reading.transcript) {
-        setSubmitted(false)
-        setReadingState({
-          source: "photo",
-          data: reading,
-          error: "No written work could be found in the upload. Check the photo is clear and try again.",
-        })
-        return
-      }
-      onSubmit({ submission_type: "file", response_text: reading.transcript })
+      await sendToMarking("photos", form, true)
       return
     }
 
@@ -1164,35 +983,7 @@ function AnswerArea({
     if (!text) return
     setSubmitted(true)
     setSubmittedTab("type")
-    setReadingState(null)
-    onSubmit({ submission_type: "text", response_text: text })
-  }
-
-  // Photo tab: scanned pages (as one PDF, in order) + uploaded files → backend vision reader.
-  async function readUploads(items, scannedPages) {
-    setReadingState({ source: "photo", loading: true })
-    try {
-      const formData = new FormData()
-      if (scannedPages.length) formData.append("files", await pagesToPdf(scannedPages), "scan.pdf")
-      items.forEach((item) => formData.append("files", item.file, item.file.name))
-      const response = await fetch(`${QUESTIONS_API_URL}${questionId}/transcribe`, {
-        method: "POST",
-        credentials: "include",
-        headers: { Accept: "application/json" },
-        body: formData,
-      })
-      const data = await parseJsonResponse(response)
-      if (!response.ok) {
-        throw new Error(data.detail || "Could not read your work (HTTP " + response.status + ").")
-      }
-      const skipped = data.pages_blank ? ` · ${data.pages_blank} blank skipped` : ""
-      const meta = `${data.pages_sent || 0} page${data.pages_sent === 1 ? "" : "s"} read${skipped}`
-      setReadingState({ source: "photo", data: { ...data, meta } })
-      return data
-    } catch (error) {
-      setReadingState({ source: "photo", error: error.message || "Could not read your work." })
-      return null
-    }
+    await sendToMarking("text", JSON.stringify({ text }))
   }
 
   function addUploads(fileList) {
@@ -1213,7 +1004,7 @@ function AnswerArea({
     if (accepted.length > room) problems.push(`Upload at most ${MAX_ANSWER_PAGES} files.`)
     accepted.slice(room).forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl))
     setUploads([...uploads, ...accepted.slice(0, room)])
-    setReadingState(problems.length ? { source: "photo", error: problems.join(" ") } : null)
+    setProblem(problems.length ? { tab: "photo", message: problems.join(" ") } : null)
   }
 
   function commitScans(next) {
@@ -1240,7 +1031,7 @@ function AnswerArea({
       const [page] = pages
       commitScans(scans.map((existing) => (existing.id === task.page.id ? page : existing)))
     }
-    setReadingState(null)
+    setProblem(null)
   }
 
   function moveScan(index, step) {
@@ -1269,38 +1060,6 @@ function AnswerArea({
     const item = uploads.find((entry) => entry.id === id)
     if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl)
     setUploads(uploads.filter((entry) => entry.id !== id))
-  }
-
-  // Send the canvas strokes to MyScript (via our server route). Returns the
-  // reading ({ pages, transcript, ... }) or null if it failed.
-  async function readHandwriting(pages) {
-    setReadingState({ source: "draw", loading: true })
-    try {
-      const response = await fetch("/api/ink/recognize", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          pages: (pages || []).map((page) => ({
-            strokes: (page.strokes || []).map(({ id, tool, points }) => ({ id, tool, points })),
-          })),
-        }),
-      })
-      const data = await parseJsonResponse(response)
-      if (!response.ok) {
-        throw new Error(
-          data.code === "not.configured"
-            ? "Handwriting reading is not set up: add MYSCRIPT_APPLICATION_KEY and MYSCRIPT_HMAC_KEY to .env.local and restart the dev server."
-            : data.detail || "Could not read your handwriting (HTTP " + response.status + ")."
-        )
-      }
-      const meta = data.requests ? `${data.requests} page${data.requests === 1 ? "" : "s"} read` : ""
-      setReadingState({ source: "draw", data: { ...data, meta } })
-      return data
-    } catch (error) {
-      setReadingState({ source: "draw", error: error.message || "Could not read your handwriting." })
-      return null
-    }
   }
 
   async function openSaveModal() {
@@ -1381,6 +1140,7 @@ function AnswerArea({
           return
         }
 
+        const kept = forStorage(markingResult)
         const responseSave = await fetch(`${QUESTIONS_API_URL}favourites/responses/`, {
           method: "POST",
           credentials: "include",
@@ -1393,9 +1153,9 @@ function AnswerArea({
             submission_type: responseSubmissionType,
             text_response: responseText,
             stroke_data: strokeDataToSave || {},
-            marking_result: markingResult || {},
-            marks_awarded: markingResult?.marks_awarded ?? null,
-            marks_possible: markingResult?.marks_possible ?? null,
+            marking_result: kept.result || {},
+            marks_awarded: kept.awarded,
+            marks_possible: kept.possible,
             note: responsePayload.note || "",
           }),
         })
@@ -1715,18 +1475,12 @@ function AnswerArea({
         {(activeAnswerTab !== "voice" || canMoveNext) && (
         <button
           type="button"
-          disabled={markingLoading || readingHandwriting || (submitted && !canMoveNext)}
+          disabled={markingLoading || (submitted && !canMoveNext)}
           onClick={submitAnswer}
           className="inline-flex h-11 items-center justify-center gap-3 rounded-[2px] border border-[#9b673d]/42 bg-[#c8864a]/12 px-7 text-[12px] font-medium tracking-[0.06em] text-[#dba476] transition-colors hover:border-[#c8864a]/62 hover:bg-[#c8864a]/18 hover:text-[#efbd94] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {readingHandwriting
-            ? "Reading..."
-            : markingLoading
-              ? "Marking..."
-              : canMoveNext
-                ? "Next Question"
-                : "Submit Answer"}
-          {markingLoading || readingHandwriting ? (
+          {markingLoading ? "Marking..." : canMoveNext ? "Next Question" : "Submit Answer"}
+          {markingLoading ? (
             <Loader2 className="size-[18px] animate-spin" />
           ) : (
             <ArrowRight className="size-[18px]" />
@@ -1735,258 +1489,32 @@ function AnswerArea({
         )}
       </div>
 
-      {readingState?.source === activeAnswerTab && (
-        <ReadingCard state={readingState} onRetry={readingState.error ? submitAnswer : null} />
+      {problem?.tab === activeAnswerTab && <AnswerProblem message={problem.message} />}
+      {markingLoading && <MarkingProgress />}
+      {refusal?.tab === activeAnswerTab && !markingLoading && !markingResult && !markingError && (
+        <NotMarked onForce={submittedTab === "type" ? null : () => sendAnswer({ force: true })} refusal={refusal.result} />
       )}
-
-      {(markingError || markingResult) && (
-        <>
-          <div className="mt-5 rounded-[3px] border border-white/[0.06] bg-[#1a1714] p-5">
-            {markingError && (
-              <div className="flex items-center gap-4">
-                <p className="flex-1 text-[13px] text-[#d99658]">{markingError}</p>
-                {(!submitted || markingFailed) && (
-                  <button
-                    type="button"
-                    onClick={markingFailed ? retryMarking : submitAnswer}
-                    className="shrink-0 text-[12px] font-medium text-[#dba476] underline underline-offset-2"
-                  >
-                    Try again
-                  </button>
-                )}
-              </div>
-            )}
-            {markingResult && (
-              <div className="grid gap-4">
-                <div className="flex flex-wrap items-center gap-3 text-[13px] text-[#b7aca1]">
-                  <span className="font-serif text-[22px] text-[#eee9e4]">
-                    {markingResult.marks_awarded}/{markingResult.marks_possible}
-                  </span>
-                  <span className="text-[#4f4a45]">marks</span>
-                </div>
-                {(markingResult.feedback || markingResult.next_step_advice) && (
-                  <div className="rounded-[4px] border border-white/[0.06] bg-[#120f0d] px-4 py-3">
-                    {markingResult?.marking_parse_failed && (
-                      <p className="text-[13px] text-[#d99658]">
-                        Marking could not be scored for this response - see the sample answer below.
-                      </p>
-                    )}
-                    {markingResult.feedback && (
-                      <MarkdownMath className="text-[13px] leading-relaxed text-[#b7aca1] [&_.katex]:text-[#e8e4dc] [&_p]:my-0">
-                        {markingResult.feedback}
-                      </MarkdownMath>
-                    )}
-                    {markingResult.next_step_advice && (
-                      <MarkdownMath className="mt-2 text-[13px] leading-relaxed text-[#dba476] [&_.katex]:text-[#f0d8ba] [&_p]:my-0">
-                        {markingResult.next_step_advice}
-                      </MarkdownMath>
-                    )}
-                  </div>
-                )}
-                {markingResult?.response_empty && (
-                  <div className="rounded-[3px] border border-[#d99658]/25 bg-[#d99658]/8 p-5">
-                    <p className="text-[13px] text-[#d99658]">
-                      No answer was detected, so nothing was marked. Write or type your working and submit again.
-                    </p>
-                  </div>
-                )}
-                <TagDiagnosisPanel matchedTags={matchedTags} />
-                {(markingResult.parts || []).map((part) => {
-                    const rawSilly = part.silly_mistakes || []
-                    const rawGaps = part.knowledge_gaps || []
-                    const sillymistakes = rawSilly.map(normaliseSillyMistake)
-                    const knowledgeGaps = rawGaps.map(normaliseKnowledgeGap)
-                    const hasSilly = sillymistakes.length > 0
-                    const hasGaps = knowledgeGaps.length > 0
-                    const criteriaFeedback = String(part.criteria_feedback || "").trim()
-                    const successFeedback = String(part.success_feedback || "").trim()
-                    const showPartHeader = (markingResult.parts || []).length > 1 || part.label !== "question"
-                    if (!successFeedback && !criteriaFeedback && !hasSilly && !hasGaps) return null
-
-                    return (
-                      <div
-                        key={part.label}
-                        className={showPartHeader ? "grid gap-3 rounded-[4px] border border-white/[0.06] bg-[#15120f] p-3" : "grid gap-3"}
-                      >
-                        {showPartHeader && (
-                          <div className="flex items-center justify-between gap-3 border-b border-white/[0.05] pb-2">
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8f8378]">
-                              Part {partLabel(part.label)}
-                            </p>
-                            <p className="text-[12px] text-[#dba476]">
-                              {part.marks_awarded}/{part.marks_possible}
-                            </p>
-                          </div>
-                        )}
-                        {part.matched_concept && (
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#d49a71]">
-                            Concept: {part.matched_concept}
-                          </p>
-                        )}
-                        {successFeedback && (
-                          <p className="rounded-[3px] border border-white/[0.05] bg-[#120f0d] px-3 py-2 text-[13px] leading-relaxed text-[#b7aca1]">
-                            <TagWithLatex name={successFeedback} />
-                          </p>
-                        )}
-
-                        {criteriaFeedback ? (
-                          <p className="text-[13px] leading-relaxed text-[#9b8f84]"><TagWithLatex name={criteriaFeedback} /></p>
-                        ) : hasSilly && (
-                          <div className="rounded-[4px] border border-[#c8864a]/20 bg-[#c8864a]/[0.06]">
-                            <p className="border-b border-[#c8864a]/15 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c8864a]">
-                              Silly mistakes
-                            </p>
-                            <ul className="grid divide-y divide-white/[0.04]">
-                              {sillymistakes.map((item) => (
-                                <li key={`${item.label}-${item.number}`} className="flex items-start gap-3 px-3 py-2.5">
-                                  <span
-                                    className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-[3px] text-[10px] font-bold"
-                                    style={{
-                                      backgroundColor: "rgba(200,134,74,0.85)",
-                                      color: "#120c08",
-                                    }}
-                                  >
-                                    {item.number}
-                                  </span>
-                                  <div className="min-w-0 flex-1">
-                                    <div className="flex items-center gap-2 text-[12px]">
-                                      <TagWithLatex name={item.label} className="font-semibold text-[#dba476]" />
-                                      {item.score !== null && (
-                                        <span className="text-[#5b5048]">
-                                          {item.score}/{item.maxScore}
-                                        </span>
-                                      )}
-                                    </div>
-                                    <p className="mt-0.5 text-[12px] leading-relaxed text-[#9b8f84]">
-                                      <TagWithLatex name={item.description} />
-                                    </p>
-                                    {item.latex && (
-                                      item.latexIsMath ? (
-                                        <MarkdownMath className="mt-2 rounded-[3px] border border-[#c8864a]/15 bg-[#120f0d]/70 px-2.5 py-2 text-[13px] leading-relaxed text-[#d8c4b0] [&_.katex]:text-[#efd0b2] [&_p]:my-0">
-                                          {item.latex}
-                                        </MarkdownMath>
-                                      ) : (
-                                        <p className="mt-2 rounded-[3px] border border-[#c8864a]/15 bg-[#120f0d]/70 px-2.5 py-2 text-[13px] italic leading-relaxed text-[#d8c4b0]">
-                                          {item.latex}
-                                        </p>
-                                      )
-                                    )}
-                                    {item.stepLatex && (
-                                      <div className="mt-1.5 rounded-[3px] border border-[#c8864a]/15 bg-[#c8864a]/05 px-2.5 py-1.5">
-                                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#7a5a40]">
-                                          Your working
-                                        </p>
-                                        <MarkdownMath className="text-[13px] leading-relaxed text-[#dba476] [&_.katex]:text-[#f0d8ba] [&_p]:my-0">
-                                          {item.stepLatex}
-                                        </MarkdownMath>
-                                      </div>
-                                    )}
-                                    {item.correctLatex && (
-                                      <div className="mt-1.5 rounded-[3px] border border-emerald-500/15 bg-emerald-500/05 px-2.5 py-1.5">
-                                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-emerald-500/70">
-                                          Should be
-                                        </p>
-                                        {item.correctLatexIsMath ? (
-                                          <MarkdownMath className="text-[13px] leading-relaxed text-emerald-200 [&_.katex]:text-emerald-200 [&_p]:my-0">
-                                            {item.correctLatex}
-                                          </MarkdownMath>
-                                        ) : (
-                                          <p className="text-[13px] leading-relaxed text-emerald-200">
-                                            {item.correctLatex}
-                                          </p>
-                                        )}
-                                      </div>
-                                    )}
-                                  </div>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-
-                        {!criteriaFeedback && hasGaps && (
-                          <div className="rounded-[4px] border border-[#b24a4a]/20 bg-[#b24a4a]/[0.06]">
-                            <p className="border-b border-[#b24a4a]/15 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c66a6a]">
-                              Knowledge gaps
-                            </p>
-                            <ul className="grid divide-y divide-white/[0.04]">
-                              {knowledgeGaps.map((item) => (
-                                <li key={item.label} className="px-3 py-2.5">
-                                  <div className="flex items-center gap-2 text-[12px]">
-                                    <span className="size-1.5 shrink-0 rounded-full bg-[#b24a4a]/70" />
-                                    {item.score !== null ? (
-                                      <TagWithLatex
-                                        name={item.label}
-                                        className="font-semibold text-[#c98282]"
-                                      />
-                                    ) : (
-                                      <span className="font-semibold text-[#c98282]">{item.label}</span>
-                                    )}
-                                    {item.score !== null && (
-                                      <span className="text-[#7f5555]">
-                                        {item.score}/{item.maxScore}
-                                      </span>
-                                    )}
-                                  </div>
-                                  {item.description && (
-                                    <p className="mt-1 pl-4 text-[12px] leading-relaxed text-[#9b6f6f]">
-                                      <TagWithLatex name={item.description} />
-                                    </p>
-                                  )}
-                                  {item.latex && (
-                                    item.latexIsMath ? (
-                                      <MarkdownMath className="mt-2 rounded-[3px] border border-[#b24a4a]/15 bg-[#120f0d]/70 px-2.5 py-2 text-[13px] leading-relaxed text-[#d8b0b0] [&_.katex]:text-[#efb8b8] [&_p]:my-0">
-                                        {item.latex}
-                                      </MarkdownMath>
-                                    ) : (
-                                      <p className="mt-2 rounded-[3px] border border-[#b24a4a]/15 bg-[#120f0d]/70 px-2.5 py-2 text-[13px] italic leading-relaxed text-[#d8b0b0]">
-                                        {item.latex}
-                                      </p>
-                                    )
-                                  )}
-                                  {item.stepLatex && (
-                                    <div className="mt-1.5 rounded-[3px] border border-white/[0.05] bg-[#1b1713] px-2.5 py-1.5">
-                                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#5b5048]">
-                                        Where this appeared
-                                      </p>
-                                      <MarkdownMath className="text-[13px] leading-relaxed text-[#8f8378] [&_.katex]:text-[#d2c7bd] [&_p]:my-0">
-                                        {item.stepLatex}
-                                      </MarkdownMath>
-                                    </div>
-                                  )}
-                                  {item.correctLatex && (
-                                    <div className="mt-1.5 rounded-[3px] border border-emerald-500/15 bg-emerald-500/05 px-2.5 py-1.5">
-                                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-emerald-500/70">
-                                        Should be
-                                      </p>
-                                      {item.correctLatexIsMath ? (
-                                        <MarkdownMath className="text-[13px] leading-relaxed text-emerald-200 [&_.katex]:text-emerald-200 [&_p]:my-0">
-                                          {item.correctLatex}
-                                        </MarkdownMath>
-                                      ) : (
-                                        <p className="text-[13px] leading-relaxed text-emerald-200">
-                                          {item.correctLatex}
-                                        </p>
-                                      )}
-                                    </div>
-                                  )}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    )
-                  })}
-              </div>
-            )}
-          </div>
-        </>
+      {isMarkedAnswer(markingResult) && (
+        <MarkedAnswer key={`${markingResult.response_id}-${markingResult.corrections_left}`} onReread={markingResult.response_id ? markAgainWith : null} question={question} result={markingResult} strokeData={submittedStrokes} />
+      )}
+      {markingError && (
+        <div className="mt-5 flex items-center gap-4 rounded-[3px] border border-white/[0.06] bg-[#1a1714] p-5" role="alert">
+          <p className="flex-1 text-[13px] text-[#d99658]">{markingError}</p>
+          {(!submitted || markingFailed) && (
+            <button
+              type="button"
+              onClick={markingFailed ? retryMarking : submitAnswer}
+              className="min-h-11 shrink-0 px-2 text-[13px] font-medium text-[#dba476] underline underline-offset-2"
+            >
+              Try again
+            </button>
+          )}
+        </div>
       )}
       {(markingResult || betaSampleRevealed) && (
         <>
           <SampleAnswers markingResult={markingResult} question={question} />
-          <MarkingCriteriaSummary question={question} />
+          {!isMarkedAnswer(markingResult) && <MarkingCriteriaSummary question={question} />}
           {betaSampleRevealed && sampleAnswersForQuestion(question, markingResult).length === 0 && (
             <div className="mt-5 rounded-[3px] border border-white/[0.06] bg-[#1a1714] p-5 text-[13px] leading-relaxed text-[#9b8f84]">
               <p className="font-semibold text-[#dba476]">Sample solution</p>
@@ -2032,6 +1560,7 @@ function QuestionView({
   onBack,
   onBetaReveal,
   onNextQuestion,
+  onResult,
   onSelectMcqOption,
   onSubmitAnswer,
   practiceAttemptKey,
@@ -2295,6 +1824,7 @@ function QuestionView({
         lockedQuestionHeight={lockedQuestionHeight}
         onBetaReveal={onBetaReveal}
         onNextQuestion={onNextQuestion}
+        onResult={onResult}
         onToggleQuestionLock={() => setQuestionLocked((value) => !value)}
         onSubmit={onSubmitAnswer}
         question={question}
@@ -2506,17 +2036,17 @@ export default function DailyPracticePage() {
     setMarkingError("")
     setMarkingResult(null)
     try {
-      // payload: { submission_type: "text" | "draw", response_text, stroke_data? }
-      const response = await fetch(`${QUESTIONS_API_URL}${question.id}/mark/`, {
+      const response = await fetch(`${QUESTIONS_API_URL}marking/${question.id}/${payload.kind}`, {
         method: "POST",
         credentials: "include",
         headers: {
-          "Content-Type": "application/json",
+          ...(payload.isForm ? {} : { "Content-Type": "application/json" }),       // the browser writes the header for files
           Accept: "application/json",
         },
-        body: JSON.stringify(payload),
+        body: payload.body,
       })
       const data = await parseJsonResponse(response)
+      if (isRefusal(data)) return data
       if (!response.ok) {
         const hint =
           response.status === 502 || response.status === 504
@@ -2529,6 +2059,7 @@ export default function DailyPracticePage() {
         )
       }
       setMarkingResult(data)
+      return data
     } catch (error) {
       setMarkingError(error.message || "Could not mark this response.")
     } finally {
@@ -2569,6 +2100,7 @@ export default function DailyPracticePage() {
           onBack={backFromQuestion}
           onBetaReveal={revealBetaSample}
           onNextQuestion={loadQuestion}
+          onResult={setMarkingResult}
           onSelectMcqOption={(letter) => {
             setSelectedMcqOption(letter)
             setMarkingError("")

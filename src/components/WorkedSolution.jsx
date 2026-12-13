@@ -27,6 +27,11 @@ function Diagram({ visual, editing }) {
   return <p className="my-4 text-[13px] italic text-[#8f8378]">This diagram could not be shown.</p>
 }
 
+/** The diagram that belongs to one marking criterion. */
+export function CriterionDiagram({ visual }) {
+  return <Diagram visual={visual} />
+}
+
 /** A worked solution (or explanation) with each diagram at its place in the working. */
 export function WorkedSolution({ text, visuals = [], editing = false, className }) {
   return solutionBlocks(text, visuals).map((block, index) => (

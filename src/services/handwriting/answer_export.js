@@ -1,8 +1,7 @@
 // answer_export.js
 //
-// Turns the canvas pages into plain stroke data. Handwritten answers are read
-// by MyScript from these strokes (see /api/ink/recognize) and the same data is
-// stored with the response so the ink can be replayed later. No images.
+// Turns the canvas pages into plain stroke data. Django draws the pages from these strokes to mark
+// them, and the same data is stored with the response so the ink can be replayed later. No images.
 
 import { compressStrokeData } from "./stroke_compressor"
 

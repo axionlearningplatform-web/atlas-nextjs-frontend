@@ -11,7 +11,7 @@
 //   plainGrey      greyscale with gentle auto-levels only
 //   rotateQuarter  rotate by 90° steps
 
-// Same limits as the backend reader (services/vision/transcribe.py).
+// Same limits as the backend reader (services/marking/pages.py).
 export const PATCH = 32
 export const PATCH_BUDGET = 2500
 export const MAX_SIDE = 2048

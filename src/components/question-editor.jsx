@@ -9,7 +9,6 @@ import { errorLines } from "@/lib/formErrors"
 import { answersMissing, criteriaPayload, criteriaStatus, diagramsFor, isBlankSolution, preferredSolutionText, syncCriteria } from "@/lib/solutions"
 import { cn, createId } from "@/lib/utils"
 import fetcher from "@/lib/fetcher"
-import { subjectIsMathematics } from "@/lib/subjectMath"
 
 import { Button } from "@/components/ui/button"
 import { PreviewPanel } from "@/components/questionEditor/previewPanel"
@@ -17,7 +16,6 @@ import { MarkingCriteriaEditor, SolutionDiagrams } from "@/components/questionEd
 import { RichTextArea } from "@/components/questionEditor/RichTextArea"
 import { emptyTikzVisual, isSvgVisual, TikzVisualsEditor, visualHasContent } from "@/components/questionEditor/VisualsEditor"
 import { AnswerPreview, WorkedSolution } from "@/components/WorkedSolution"
-import { LatexSegmentPreview } from "@/components/questionEditor/LatexSegmentPreview"
 import {
   Card,
   CardContent,
@@ -41,60 +39,12 @@ const emptySolution = (name = "Main Solution", isPreferred = true) => ({
   sample_solution: "",
 })
 
-const answerModeOptions = [
-  { value: "procedural", label: "procedural" },
-  { value: "proof", label: "proof" },
-  { value: "conceptual", label: "conceptual" },
-]
-
-function defaultAnswerModes(isMathSubject = true) {
-  return isMathSubject ? ["proof"] : ["conceptual"]
-}
-
-function normalizeAnswerModes(modes = [], legacyType = "proof", isMathSubject = true) {
-  const aliases = {
-    value: "procedural",
-    numerical: "procedural",
-    procedural: "procedural",
-    proof: "proof",
-    explanation: "conceptual",
-    conceptual: "conceptual",
-  }
-  const incoming = Array.isArray(modes) ? modes : []
-  const selected = incoming.length ? incoming : [legacyType]
-  const seen = new Set()
-  const normalized = selected
-    .map((mode) => aliases[String(mode || "").toLowerCase()])
-    .filter((mode) => mode && !seen.has(mode) && seen.add(mode))
-    .filter((mode) => isMathSubject || mode !== "proof")
-
-  if (normalized.length) {
-    return answerModeOptions.map((option) => option.value).filter((mode) => normalized.includes(mode))
-  }
-  return defaultAnswerModes(isMathSubject)
-}
-
-function legacyAnswerTypeFromModes(modes = []) {
-  if (modes.includes("procedural") && modes.length === 1) return "value"
-  if (modes.includes("proof")) return "proof"
-  if (modes.includes("conceptual")) return "explanation"
-  return "proof"
-}
-
-function hasProceduralMode(modes = []) {
-  return modes.includes("procedural")
-}
-
-const emptyPart = (index = 0, answerModes = ["proof"]) => ({
+const emptyPart = (index = 0) => ({
   id: createId(),
   label: String.fromCharCode(97 + index),
   text: "",
   marks: 1,
   sample_solution: "",
-  answer_type: legacyAnswerTypeFromModes(answerModes),
-  answer_modes: answerModes,
-  answer_value: "",
-  use_tag_marking: true,
   tag_ids: [],
   solutions: [emptySolution()],
   attachments: [],
@@ -256,71 +206,9 @@ function LevelSegmentedControl({ value, onChange }) {
   )
 }
 
-function AnswerMetadataFields({
-  answerModes,
-  answerType,
-  answerValue,
-  onAnswerModesChange,
-  onAnswerValueChange,
-  isMathSubject = true,
-}) {
-  const modes = normalizeAnswerModes(answerModes, answerType, isMathSubject)
-  const visibleOptions = answerModeOptions.filter((option) => isMathSubject || option.value !== "proof")
-
-  function toggleMode(mode) {
-    const next = modes.includes(mode)
-      ? modes.filter((item) => item !== mode)
-      : [...modes, mode]
-    onAnswerModesChange?.(normalizeAnswerModes(next, legacyAnswerTypeFromModes(next), isMathSubject))
-  }
-
-  return (
-    <div className="grid gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="text-xs text-[#6f6861]">Answer modes:</span>
-        {visibleOptions.map((option) => (
-          <label key={option.value} className="flex items-center gap-1 text-xs text-[#9b8f84]">
-            <input
-              type="checkbox"
-              value={option.value}
-              checked={modes.includes(option.value)}
-              onChange={() => toggleMode(option.value)}
-              className="accent-[#c8864a]"
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-      {hasProceduralMode(modes) && (
-        <div className="grid gap-2">
-          <RichTextArea
-            className="min-h-[82px] px-3 py-2 text-[14px] leading-relaxed text-[#e8e4dc]"
-            value={answerValue || ""}
-            onValueChange={(value) => onAnswerValueChange?.(value)}
-            toolbarHint="LaTeX"
-            placeholder="Final procedural answer or value, with LaTeX if useful..."
-          />
-          {String(answerValue || "").trim() && (
-            <div className="rounded-[4px] border border-[#3b2a22]/50 bg-[#181410] px-3 py-2">
-              <LatexSegmentPreview value={answerValue} />
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
 function SampleSolutionEditor({
   value,
   onChange,
-  answerType = "proof",
-  answerModes = ["proof"],
-  answerValue = "",
-  onAnswerModesChange,
-  onAnswerValueChange,
-  isMathSubject = true,
-  showAnswerMetadata = true,
   compact = false,
   visuals = [],
 }) {
@@ -349,16 +237,6 @@ function SampleSolutionEditor({
         toolbarHint="LaTeX"
         placeholder="Write the sample solution (LaTeX environments do not need $$ wrappers)..."
       />
-      {showAnswerMetadata && (
-        <AnswerMetadataFields
-          answerModes={answerModes}
-          answerType={answerType || "proof"}
-          answerValue={answerValue || ""}
-          onAnswerModesChange={onAnswerModesChange}
-          onAnswerValueChange={onAnswerValueChange}
-          isMathSubject={isMathSubject}
-        />
-      )}
       {previewOpen && (
         <div className="rounded-[6px] border border-[#3b2a22]/55 bg-[#181410] p-4">
           {isBlankSolution(value) && !visuals.some(visualHasContent)
@@ -837,9 +715,6 @@ export function QuestionEditor({
   const [level, setLevel] = useState("exam_practice")
   const [questionText, setQuestionText] = useState("")
   const [sampleSolution, setSampleSolution] = useState("")
-  const [answerType, setAnswerType] = useState("proof")
-  const [answerModes, setAnswerModes] = useState(["proof"])
-  const [answerValue, setAnswerValue] = useState("")
   const [tikzCode, setTikzCode] = useState("")
   const [diagramSvg, setDiagramSvg] = useState("")
   const [tikzVisuals, setTikzVisuals] = useState([])
@@ -853,7 +728,6 @@ export function QuestionEditor({
   const [voiceGuidance, setVoiceGuidance] = useState("")
   const [aiTagging, setAiTagging] = useState(null)
   const [suggestionsApplied, setSuggestionsApplied] = useState(false)
-  const [useTagMarking, setUseTagMarking] = useState(true)
   const [rootMarkingCriteria, setRootMarkingCriteria] = useState(() => syncCriteria(1))
   const [solutionVisuals, setSolutionVisuals] = useState([])
   const [mcqOptions, setMcqOptions] = useState(defaultMcqOptions)
@@ -869,15 +743,6 @@ export function QuestionEditor({
   const isMcq = questionType === "mcq"
   const questionTypeLocked = Boolean(initialData?.id)
 
-  const resolvedSubject = useMemo(() => {
-    if (lockedSubject) return lockedSubject
-    return subjects.find((s) => String(s.id) === String(subjectId))
-  }, [lockedSubject, subjects, subjectId])
-
-  const isMathSubject = useMemo(
-    () => subjectIsMathematics(resolvedSubject),
-    [resolvedSubject]
-  )
 
   const tagsUrl = subjectId
     ? `/api/questions/tags/?subject_id=${subjectId}`
@@ -911,14 +776,6 @@ export function QuestionEditor({
     setLevel(initialData.level || "exam_practice")
     setQuestionText(initialData.question_text || "")
     setSampleSolution(initialData.sample_solution || "")
-    const initialAnswerModes = normalizeAnswerModes(
-      initialData.answer_modes || [],
-      initialData.answer_type || "proof",
-      subjectIsMathematics({ name: initialData.subject || "" })
-    )
-    setAnswerModes(initialAnswerModes)
-    setAnswerType(legacyAnswerTypeFromModes(initialAnswerModes))
-    setAnswerValue(initialData.answer_value || "")
     const incomingTikzVisuals = initialData.stem_tikz_visuals?.length
       ? initialData.stem_tikz_visuals
       : initialData.tikz_visuals?.length
@@ -943,18 +800,6 @@ export function QuestionEditor({
         text: part.text || "",
         marks: Number(part.marks || 1),
         sample_solution: part.sample_solution || "",
-        answer_modes: normalizeAnswerModes(
-          part.answer_modes || [],
-          part.answer_type || "proof",
-          subjectIsMathematics({ name: initialData.subject || "" })
-        ),
-        answer_type: legacyAnswerTypeFromModes(normalizeAnswerModes(
-          part.answer_modes || [],
-          part.answer_type || "proof",
-          subjectIsMathematics({ name: initialData.subject || "" })
-        )),
-        answer_value: part.answer_value || "",
-        use_tag_marking: part.use_tag_marking !== false,
         tag_ids: part.tag_ids || [],
         solutions: normalizeSolutionsForState(part.solutions || [], part.tag_requirements || [], part.sample_solution || ""),
         attachments: part.attachments || [],
@@ -972,7 +817,6 @@ export function QuestionEditor({
     setVoiceGuidance(initialData.voice_guidance || "")
     setAiTagging(initialData.ai_tagging || null)
     setSuggestionsApplied(false)
-    setUseTagMarking(initialData.use_tag_marking !== false)
     setRootMarkingCriteria(syncCriteria(initialData.marks || 1, initialData.marking_criteria || []))
     setSolutionVisuals(initialData.solution_visuals || [])
     setMcqOptions(
@@ -993,14 +837,6 @@ export function QuestionEditor({
     setSubjectId(lockedSubject.id ? String(lockedSubject.id) : "")
   }, [lockedSubject])
 
-  useEffect(() => {
-    if (initialData) return
-    const defaults = defaultAnswerModes(isMathSubject)
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAnswerModes(defaults)
-    setAnswerType(legacyAnswerTypeFromModes(defaults))
-    setAnswerValue((value) => hasProceduralMode(defaults) ? value : "")
-  }, [initialData, isMathSubject])
 
   function hasAnyTags() {
     return Boolean(tagIds.length || microSkillIds.length || parts.some((part) => (part.tag_ids || []).length))
@@ -1083,10 +919,6 @@ export function QuestionEditor({
         sample_solution: includeSolutionPathways
           ? (normalizeSolutionsForState(part.solutions || []).find((solution) => solution.is_preferred) || normalizeSolutionsForState(part.solutions || [])[0])?.sample_solution || ""
           : part.sample_solution || "",
-        answer_modes: normalizeAnswerModes(part.answer_modes || [], part.answer_type || "proof", isMathSubject),
-        answer_type: legacyAnswerTypeFromModes(normalizeAnswerModes(part.answer_modes || [], part.answer_type || "proof", isMathSubject)),
-        answer_value: hasProceduralMode(normalizeAnswerModes(part.answer_modes || [], part.answer_type || "proof", isMathSubject)) ? part.answer_value || "" : "",
-        use_tag_marking: part.use_tag_marking !== false,
         tag_ids: part.tag_ids || [],
         tag_requirements: (part.tag_ids || []).map((id) => ({ tag_id: id })),
         solutions: includeSolutionPathways ? solutionsPayload(part.solutions || []) : [],
@@ -1100,11 +932,7 @@ export function QuestionEditor({
       marking_criteria: isMcq || parts.length ? [] : criteriaPayload(rootMarkingCriteria),
       solution_visuals: !isMcq && parts.length ? [] : solutionVisuals,
       sample_solution: isMcq || parts.length ? "" : includeSolutionPathways ? preferredRootSolution?.sample_solution || "" : sampleSolution,
-      answer_modes: isMcq || parts.length ? [] : normalizeAnswerModes(answerModes, answerType, isMathSubject),
-      answer_type: isMcq || parts.length ? "proof" : legacyAnswerTypeFromModes(normalizeAnswerModes(answerModes, answerType, isMathSubject)),
-      answer_value: !isMcq && !parts.length && hasProceduralMode(normalizeAnswerModes(answerModes, answerType, isMathSubject)) ? answerValue : "",
       marking_enabled: !isMcq,
-      use_tag_marking: useTagMarking,
       mcq_options: isMcq ? normalizeOptionLetters(mcqOptions) : [],
       correct_option: isMcq ? correctOption : "",
       shuffle_options: isMcq ? shuffleOptions : false,
@@ -1192,7 +1020,7 @@ export function QuestionEditor({
     lastDraftPayloadRef.current = nextPayloadKey
     onDraftChange(nextPayload)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialData, subject, subjectId, marks, questionType, level, questionText, sampleSolution, answerType, answerModes, answerValue, tikzCode, diagramSvg, tikzVisuals, importSource, parts, attachments, tagIds, microSkillIds, voiceEnabled, voiceGuidance, solutions, tags, rootMarkingCriteria, solutionVisuals, useTagMarking, mcqOptions, correctOption, shuffleOptions, explanation])
+  }, [initialData, subject, subjectId, marks, questionType, level, questionText, sampleSolution, tikzCode, diagramSvg, tikzVisuals, importSource, parts, attachments, tagIds, microSkillIds, voiceEnabled, voiceGuidance, solutions, tags, rootMarkingCriteria, solutionVisuals, mcqOptions, correctOption, shuffleOptions, explanation])
 
   return (
     <div className={cn("grid gap-8", !hidePreview && "lg:grid-cols-2")}>
@@ -1463,7 +1291,7 @@ export function QuestionEditor({
   className="h-8 rounded-[6px] border border-[#3b2a22]/55 bg-transparent px-3 text-[13px] text-[#9a8880] hover:bg-transparent hover:border-[#5a3d2e]/70 hover:text-[#dba476]"
   type="button"
   variant="outline"
-  onClick={() => setParts([...parts, emptyPart(parts.length, defaultAnswerModes(isMathSubject))])}
+  onClick={() => setParts([...parts, emptyPart(parts.length)])}
 >
   <Plus className="size-4" />
   Add Part
@@ -1615,28 +1443,6 @@ export function QuestionEditor({
                                   if (validationMessage) setValidationMessage("")
                                 }}
                               />
-                              <AnswerMetadataFields
-                                answerModes={normalizeAnswerModes(part.answer_modes || [], part.answer_type || "proof", isMathSubject)}
-                                answerType={part.answer_type || "proof"}
-                                answerValue={part.answer_value || ""}
-                                isMathSubject={isMathSubject}
-                                onAnswerModesChange={(value) => {
-                                  const modes = normalizeAnswerModes(value, legacyAnswerTypeFromModes(value), isMathSubject)
-                                  const next = [...parts]
-                                  next[index] = {
-                                    ...part,
-                                    answer_modes: modes,
-                                    answer_type: legacyAnswerTypeFromModes(modes),
-                                    answer_value: hasProceduralMode(modes) ? part.answer_value || "" : "",
-                                  }
-                                  setParts(next)
-                                }}
-                                onAnswerValueChange={(value) => {
-                                  const next = [...parts]
-                                  next[index] = { ...part, answer_value: value }
-                                  setParts(next)
-                                }}
-                              />
                             </div>
                           ) : (
                             <SampleSolutionEditor
@@ -1648,26 +1454,6 @@ export function QuestionEditor({
                                 next[index] = { ...part, sample_solution: value }
                                 setParts(next)
                                 if (validationMessage) setValidationMessage("")
-                              }}
-                              answerType={part.answer_type || "proof"}
-                              answerModes={normalizeAnswerModes(part.answer_modes || [], part.answer_type || "proof", isMathSubject)}
-                              answerValue={part.answer_value || ""}
-                              isMathSubject={isMathSubject}
-                              onAnswerModesChange={(value) => {
-                                const modes = normalizeAnswerModes(value, legacyAnswerTypeFromModes(value), isMathSubject)
-                                const next = [...parts]
-                                next[index] = {
-                                  ...part,
-                                  answer_modes: modes,
-                                  answer_type: legacyAnswerTypeFromModes(modes),
-                                  answer_value: hasProceduralMode(modes) ? part.answer_value || "" : "",
-                                }
-                                setParts(next)
-                              }}
-                              onAnswerValueChange={(value) => {
-                                const next = [...parts]
-                                next[index] = { ...part, answer_value: value }
-                                setParts(next)
                               }}
                             />
                           )}
@@ -1705,27 +1491,6 @@ export function QuestionEditor({
                           />
                         </DropdownSection>
 
-                        {showTagging && taggingMode === "full" && (
-                          <label className="flex items-center gap-3 rounded-[6px] border border-[#3b2a22]/55 bg-[#15110f] p-3 text-sm text-[#9b8f84]">
-                            <input
-                              type="checkbox"
-                              checked={part.use_tag_marking !== false}
-                              onChange={(event) => {
-                                const next = [...parts]
-                                next[index] = { ...part, use_tag_marking: event.target.checked }
-                                setParts(next)
-                              }}
-                              className="size-4 accent-[#c8864a]"
-                            />
-                            <span>
-                              Use direct marking
-                              <span className="ml-2 text-xs text-[#6f6861]">
-                                (uncheck for criteria marking)
-                              </span>
-                            </span>
-                          </label>
-                        )}
-
                         {showTagging && (
                           <p className="text-xs text-[#8c8178]">
                             Concepts for this part: {selectedLayer3TagCount(part.tag_ids || [], tags)} selected — assign them in Tags below.
@@ -1759,19 +1524,6 @@ export function QuestionEditor({
                               if (validationMessage) setValidationMessage("")
                             }}
                           />
-                          <AnswerMetadataFields
-                            answerModes={answerModes}
-                            answerType={answerType}
-                            answerValue={answerValue}
-                            isMathSubject={isMathSubject}
-                            onAnswerModesChange={(value) => {
-                              const modes = normalizeAnswerModes(value, legacyAnswerTypeFromModes(value), isMathSubject)
-                              setAnswerModes(modes)
-                              setAnswerType(legacyAnswerTypeFromModes(modes))
-                              if (!hasProceduralMode(modes)) setAnswerValue("")
-                            }}
-                            onAnswerValueChange={setAnswerValue}
-                          />
                         </div>
                       ) : (
                         <SampleSolutionEditor
@@ -1781,17 +1533,6 @@ export function QuestionEditor({
                             setSampleSolution(value)
                             if (validationMessage) setValidationMessage("")
                           }}
-                          answerType={answerType}
-                          answerModes={answerModes}
-                          answerValue={answerValue}
-                          isMathSubject={isMathSubject}
-                          onAnswerModesChange={(value) => {
-                            const modes = normalizeAnswerModes(value, legacyAnswerTypeFromModes(value), isMathSubject)
-                            setAnswerModes(modes)
-                            setAnswerType(legacyAnswerTypeFromModes(modes))
-                            if (!hasProceduralMode(modes)) setAnswerValue("")
-                          }}
-                          onAnswerValueChange={setAnswerValue}
                         />
                       )}
                     </DropdownSection>
@@ -1879,24 +1620,6 @@ export function QuestionEditor({
                     aiTagging={aiTagging}
                   />
                 </Field>
-                )}
-
-                {showTagging && taggingMode === "full" && !isMcq && parts.length === 0 && (
-                  <label className="mt-4 flex items-center gap-3 rounded-2xl border border-[#3b2a22]/55 bg-[#181410] p-4 text-sm text-[#9b8f84]">
-                    <input
-                      id="use_tag_marking"
-                      type="checkbox"
-                      checked={useTagMarking ?? true}
-                      onChange={(event) => setUseTagMarking(event.target.checked)}
-                      className="size-4 accent-[#c8864a]"
-                    />
-                    <span>
-                      Use direct marking
-                      <span className="ml-2 text-xs text-[#6f6861]">
-                        (uncheck for criteria marking)
-                      </span>
-                    </span>
-                  </label>
                 )}
 
                 {validationMessage && (
