@@ -146,5 +146,6 @@ export function forStorage(result) {
   if (result?.schema !== 2) return { result, awarded: result?.marks_awarded ?? null, possible: result?.marks_possible ?? null }
   const kept = { ...result }
   delete kept.images
+  delete kept.cost
   return { result: kept, awarded: Math.floor(result.marks_awarded), possible: Math.ceil(result.marks_possible) }
 }

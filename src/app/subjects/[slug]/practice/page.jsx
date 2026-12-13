@@ -28,6 +28,7 @@ import { CriteriaList, WorkedSolution } from "@/components/WorkedSolution"
 import HandwritingCanvas from "@/components/answering/HandwritingCanvas"
 import { useAuth } from "@/components/authProvider"
 import { MarkedAnswer, MarkingProgress, NotMarked } from "@/components/marking/MarkedAnswer"
+import { MarkingCost } from "@/components/marking/MarkingCost"
 import SaveQuestionModal from "@/components/favourites/SaveQuestionModal"
 import fetcher from "@/lib/fetcher"
 import { forStorage, isMarkedAnswer, isRefusal } from "@/lib/markedAnswer"
@@ -1492,10 +1493,16 @@ function AnswerArea({
       {problem?.tab === activeAnswerTab && <AnswerProblem message={problem.message} />}
       {markingLoading && <MarkingProgress />}
       {refusal?.tab === activeAnswerTab && !markingLoading && !markingResult && !markingError && (
-        <NotMarked onForce={submittedTab === "type" ? null : () => sendAnswer({ force: true })} refusal={refusal.result} />
+        <>
+          <NotMarked onForce={submittedTab === "type" ? null : () => sendAnswer({ force: true })} refusal={refusal.result} />
+          <MarkingCost cost={refusal.result.cost} />
+        </>
       )}
       {isMarkedAnswer(markingResult) && (
-        <MarkedAnswer key={`${markingResult.response_id}-${markingResult.corrections_left}`} onReread={markingResult.response_id ? markAgainWith : null} question={question} result={markingResult} strokeData={submittedStrokes} />
+        <>
+          <MarkedAnswer key={`${markingResult.response_id}-${markingResult.corrections_left}`} onReread={markingResult.response_id ? markAgainWith : null} question={question} result={markingResult} strokeData={submittedStrokes} />
+          <MarkingCost cost={markingResult.cost} />
+        </>
       )}
       {markingError && (
         <div className="mt-5 flex items-center gap-4 rounded-[3px] border border-white/[0.06] bg-[#1a1714] p-5" role="alert">
