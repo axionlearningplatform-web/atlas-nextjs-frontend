@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { Loader2, Undo2 } from "lucide-react"
 import useSWR from "swr"
@@ -14,6 +15,7 @@ import { useArrange } from "@/components/bookletImport/useArrange"
 import { Button } from "@/components/ui/button"
 import { answerState, EMPTY_DECISIONS, isPending, plural, questionState } from "@/lib/bookletImport"
 import fetcher from "@/lib/fetcher"
+import { ACE_BOOKLET, scraperFor } from "@/lib/scrapers"
 
 async function submitQuestion(batchId, question, decisions) {
   try {
@@ -367,8 +369,20 @@ function Preview({ batch, slug, mutate, onReset }) {
   )
 }
 
-export default function BookletImportPage() {
+/** Each subject's own scraping workflow. Only the maths extension subjects have one so far. */
+export default function ScrapePage() {
   const { slug } = useParams()
+  if (scraperFor(slug) === ACE_BOOKLET) return <BookletImport slug={slug} />
+  return (
+    <main className="mx-auto w-full max-w-4xl px-4 py-8 text-[#e5e2e1] sm:px-6">
+      <h1 className="font-serif text-[30px] font-medium text-[#f0ebe4]">Scrape</h1>
+      <p className="mb-6 mt-2 max-w-[65ch] text-[14px] leading-relaxed text-[#9a8880]">Scraping is not available for this subject yet. You can write questions in the Creator.</p>
+      <Link className="text-[14px] text-[#dba476] underline-offset-4 hover:underline" href={`/subjects/${slug}/create`}>Open the Creator</Link>
+    </main>
+  )
+}
+
+function BookletImport({ slug }) {
   const router = useRouter()
   const importId = useSearchParams().get("import")
   const { data: subjects, isLoading: subjectsLoading } = useSWR("/api/subjects/", fetcher)

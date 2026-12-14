@@ -142,3 +142,51 @@ export function relabelOptions(text, options = []) {
     found.replace(/(?<![A-Za-z\\])[A-Z](?![A-Za-z])/g, (letter) => shown.get(letter) || letter)
   ))
 }
+
+// ── answers written by the AI in the editor ──────────────────────────────────
+
+/** What each answer of a question payload still lacks: [{label, solution, criteria, anyCriteria}]. */
+export function answerGaps(question) {
+  if (question.question_type === "mcq") return [{ label: "", solution: isBlankSolution(question.explanation), criteria: false, anyCriteria: false }]
+  const sources = question.parts?.length ? question.parts : [{ ...question, label: "" }]
+  return sources.map((source) => ({
+    label: source.label,
+    solution: isBlankSolution(preferredSolutionText(source)),
+    criteria: !source.marking_criteria?.length || Boolean(criteriaStatus(source.marks, source.marking_criteria).problem),
+    anyCriteria: (source.marking_criteria || []).some((row) => !isBlankRow(row)),
+  }))
+}
+
+/** The half that is missing everywhere, when the other half is already there. */
+export function defaultWrite(gaps) {
+  const solutions = gaps.some((gap) => gap.solution)
+  const criteria = gaps.some((gap) => gap.criteria)
+  return solutions === criteria ? "both" : solutions ? "solution" : "criteria"
+}
+
+/** Everything the answer depends on, so an answer to an older version of the question is noticed. */
+export function questionFingerprint(question) {
+  const drawn = (visuals) => (visuals || []).map((visual) => [visual.code, visual.alt_description])
+  return JSON.stringify([
+    question.subject_id, question.question_type, question.question_text, question.marks, drawn(question.stem_tikz_visuals),
+    (question.parts || []).map((part) => [part.label, part.lead_text, part.text, part.marks, drawn(part.tikz_visuals)]),
+    (question.mcq_options || []).map((option) => [option.letter, option.text, drawn(option.tikz_visuals)]),
+  ])
+}
+
+/**
+ * One written section as the editor holds it: {text, visuals, criteria}. Diagrams get new ids, and the
+ * ones that other solution pathways still place are kept.
+ */
+export function editorAnswer(section, source, newId) {
+  const ids = new Map((section.solution_visuals || []).map((visual) => [String(visual.id), newId()]))
+  const elsewhere = new Set((source?.solutions || []).filter((solution) => !solution.is_preferred).flatMap((solution) => placedDiagrams(solution.sample_solution)))
+  return {
+    text: String(section.sample_solution || "").replace(MARKER, (line, id) => (ids.has(id) ? diagramMarker(ids.get(id)) : "")),
+    visuals: [
+      ...(section.solution_visuals || []).map((visual) => ({ ...visual, id: ids.get(String(visual.id)) })),
+      ...(source?.solution_visuals || []).filter((visual) => elsewhere.has(String(visual.id))),
+    ],
+    criteria: syncCriteria(source?.marks, (section.marking_criteria || []).map((row) => (row.visual ? { ...row, visual: { ...row.visual, id: newId() } } : row))),
+  }
+}

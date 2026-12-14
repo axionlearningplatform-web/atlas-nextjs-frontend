@@ -6,13 +6,14 @@ import useSWR from "swr"
 
 import { optionHasContent } from "@/lib/questionText"
 import { errorLines } from "@/lib/formErrors"
-import { answersMissing, criteriaPayload, criteriaStatus, diagramsFor, isBlankSolution, preferredSolutionText, syncCriteria } from "@/lib/solutions"
+import { answersMissing, criteriaPayload, criteriaStatus, diagramsFor, editorAnswer, isBlankSolution, preferredSolutionText, syncCriteria } from "@/lib/solutions"
 import { cn, createId } from "@/lib/utils"
 import fetcher from "@/lib/fetcher"
 
 import { Button } from "@/components/ui/button"
 import { PreviewPanel } from "@/components/questionEditor/previewPanel"
 import { MarkingCriteriaEditor, SolutionDiagrams } from "@/components/questionEditor/AnswerFields"
+import { AnswerWriter } from "@/components/questionEditor/AnswerWriter"
 import { RichTextArea } from "@/components/questionEditor/RichTextArea"
 import { emptyTikzVisual, isSvgVisual, TikzVisualsEditor, visualHasContent } from "@/components/questionEditor/VisualsEditor"
 import { AnswerPreview, WorkedSolution } from "@/components/WorkedSolution"
@@ -955,14 +956,12 @@ export function QuestionEditor({
     onSubmit(payload())
   }
 
-  function validateQuestionDraft() {
+  /** What is missing in the question itself, apart from its tags and answers. */
+  function questionProblem() {
     if (!subjectId && !subject.trim()) return "Subject is required."
     if (!isMcq && (!Number(marks) || Number(marks) < 1)) return "Marks are required."
     if (!importSource.trim()) return "Source is required."
     if (!questionText.trim() && (isMcq || !parts.length)) return "Question text is required."
-    if (showTagging && !selectedTaxonomyCoversLayers(tagIds, tags, [1, 2])) {
-      return "Select at least one Layer 1 topic and Layer 2 subtopic."
-    }
     if (hasEmptySvgVisual(tikzVisuals)) {
       return "Generate every SVG visual from its image, or remove it."
     }
@@ -980,7 +979,7 @@ export function QuestionEditor({
       if (optionWithEmptySvg) return `Generate the SVG visual in option ${optionWithEmptySvg.letter} from its image, or remove it.`
       const optionWithoutAlt = normalizeOptionLetters(mcqOptions).find((option) => hasTikzVisualMissingAltDescription(option.tikz_visuals))
       if (optionWithoutAlt) return `Add an alt description for the diagram in option ${optionWithoutAlt.letter}.`
-      return answerVisualProblem({ solution_visuals: solutionVisuals }, "") || missingAnswers()
+      return ""
     }
 
     if (parts.length) {
@@ -1000,7 +999,70 @@ export function QuestionEditor({
       const missingPart = parts.find((part) => !String(part.text || "").trim())
       if (missingPart) return `Question text is required for part (${missingPart.label || "?"}).`
     }
+    return ""
+  }
 
+  /** An answer can only be written for a question that is finished and adds up. */
+  function problemBeforeWriting() {
+    const problem = questionProblem()
+    if (problem || isMcq || !parts.length) return problem
+    const labels = parts.map((part) => String(part.label || "").trim())
+    if (labels.some((label) => !label) || new Set(labels).size !== labels.length) return "Give every part its own letter."
+    return partMarksTotal === effectiveMarks ? "" : `The parts add up to ${partMarksTotal} marks, but the question is worth ${effectiveMarks}.`
+  }
+
+  /** Puts answers written by the AI into the editor. Returns the way back. */
+  function applyAnswers({ write, content }) {
+    const sections = new Map(content.sections.map((section) => [section.label, section]))
+    const withSolution = write !== "criteria"
+    const withCriteria = write !== "solution"
+    if (validationMessage) setValidationMessage("")
+
+    if (!isMcq && parts.length) {
+      const before = new Map()
+      const next = parts.map((part) => {
+        const section = sections.get(String(part.label || "").trim())
+        if (!section) return part
+        before.set(part.id, {
+          sample_solution: part.sample_solution, solutions: part.solutions, solution_visuals: part.solution_visuals, marking_criteria: part.marking_criteria,
+        })
+        const answer = editorAnswer(section, part, createId)
+        return {
+          ...part,
+          ...(withSolution && { sample_solution: answer.text, solutions: editPreferredSolution(part.solutions, () => answer.text), solution_visuals: answer.visuals }),
+          ...(withCriteria && { marking_criteria: answer.criteria }),
+        }
+      })
+      setParts(next)
+      return () => setParts((current) => current.map((part) => ({ ...part, ...before.get(part.id) })))
+    }
+
+    const answer = editorAnswer(sections.get("") || {}, { marks, solutions: isMcq ? [] : solutions, solution_visuals: solutionVisuals }, createId)
+    if (withSolution) {
+      setSolutionVisuals(answer.visuals)
+      if (isMcq) setExplanation(answer.text)
+      else {
+        setSampleSolution(answer.text)
+        setSolutions(editPreferredSolution(solutions, () => answer.text))
+      }
+    }
+    if (!isMcq && withCriteria) setRootMarkingCriteria(answer.criteria)
+    return () => {
+      setSolutionVisuals(solutionVisuals)
+      setExplanation(explanation)
+      setSampleSolution(sampleSolution)
+      setSolutions(solutions)
+      setRootMarkingCriteria(rootMarkingCriteria)
+    }
+  }
+
+  function validateQuestionDraft() {
+    const problem = questionProblem()
+    if (problem) return problem
+    if (showTagging && !selectedTaxonomyCoversLayers(tagIds, tags, [1, 2])) {
+      return "Select at least one Layer 1 topic and Layer 2 subtopic."
+    }
+    if (isMcq) return answerVisualProblem({ solution_visuals: solutionVisuals }, "") || missingAnswers()
     const answered = parts.length
       ? parts.map((part) => answerVisualProblem(part, ` of part (${part.label || "?"})`)).find(Boolean)
       : answerVisualProblem({ solution_visuals: solutionVisuals, marking_criteria: rootMarkingCriteria }, "")
@@ -1569,6 +1631,8 @@ export function QuestionEditor({
                     </DropdownSection>
                   </div>
                 )}
+
+                <AnswerWriter key={isMcq ? "mcq" : "saq"} problem={problemBeforeWriting()} question={payload()} onUse={applyAnswers} />
 
                 <VoiceModeFields
                   enabled={voiceEnabled}

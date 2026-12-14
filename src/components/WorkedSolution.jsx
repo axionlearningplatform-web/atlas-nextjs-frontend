@@ -72,13 +72,13 @@ export function CriteriaList({ rows, editing = false }) {
 }
 
 /** One answer: the solution, then its criteria. */
-export function AnswerSection({ title, text, visuals, criteria, editing = false }) {
+export function AnswerSection({ title, text, visuals, criteria, editing = false, hideMissing = false }) {
   const written = (criteria || []).some((row) => String(row.text || "").trim())
   return (
     <section className="grid gap-4">
       {title && <h3 className="text-[14px] font-semibold text-[#d8cfc6]">{title}</h3>}
       {isBlankSolution(text) && !visuals?.length
-        ? <p className="text-[13px] italic text-[#8f8378]">Nothing written yet.</p>
+        ? !hideMissing && <p className="text-[13px] italic text-[#8f8378]">Nothing written yet.</p>
         : <div><WorkedSolution editing={editing} text={text} visuals={visuals} /></div>}
       {written && (
         <div className="rounded-[6px] border border-white/[0.06] bg-[#120f0d] p-4">

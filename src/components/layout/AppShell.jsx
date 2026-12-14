@@ -20,6 +20,7 @@ import {
 
 import AccountDropdown from "@/components/layout/AccountDropdown"
 import { useAuth } from "@/components/authProvider"
+import { scraperFor } from "@/lib/scrapers"
 import { cn } from "@/lib/utils"
 
 const QUESTION_BANK_ROLES = ["head_coordinator", "teacher_analyst"]
@@ -289,13 +290,15 @@ export default function AppShell({ children }) {
                 active={pathname === `${subjectBase}/create`}
                 collapsed={collapsed}
               />
-              <NavItem
-                href={`${subjectBase}/scrape`}
-                icon={Upload}
-                label="Scrape"
-                active={pathname === `${subjectBase}/scrape`}
-                collapsed={collapsed}
-              />
+              {scraperFor(currentSubject?.subject.slug) && (
+                <NavItem
+                  href={`${subjectBase}/scrape`}
+                  icon={Upload}
+                  label="Scrape"
+                  active={pathname === `${subjectBase}/scrape`}
+                  collapsed={collapsed}
+                />
+              )}
               <NavItem
                 href={`${subjectBase}/questions`}
                 icon={Database}

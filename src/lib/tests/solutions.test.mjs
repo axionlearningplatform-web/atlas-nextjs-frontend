@@ -3,7 +3,7 @@ import test from "node:test"
 
 import { answerState } from "../bookletImport.js"
 import {
-  answersMissing, criteriaPayload, criteriaStatus, diagramsFor, isBlankSolution, placeDiagram, relabelOptions, removeDiagram, solutionBlocks, syncCriteria,
+  answerGaps, answersMissing, criteriaPayload, criteriaStatus, defaultWrite, diagramsFor, editorAnswer, isBlankSolution, placeDiagram, questionFingerprint, relabelOptions, removeDiagram, solutionBlocks, syncCriteria,
 } from "../solutions.js"
 
 const visual = (id) => ({ id, code: "\\draw (0,0);", svg: "<svg/>" })
@@ -65,4 +65,38 @@ test("answer states", () => {
   for (const status of ["queued", "generating", "validating"]) assert.equal(answerState({}, { status }), "running")
   assert.equal(answerState({ correct_option: "A" }, { status: "ready", correct_option: "B" }), "mismatch")
   assert.equal(answerState({}, { status: "ready", correct_option: "B" }), "ready")
+})
+
+test("the AI is offered for the half that is missing", () => {
+  const written = { sample_solution: "Working.", marks: 1, marking_criteria: [row("Obtains 1.")] }
+  const ask = (...parts) => defaultWrite(answerGaps({ question_type: "saq", parts }))
+  assert.equal(ask({ ...written, marking_criteria: [] }, written), "criteria")
+  assert.equal(ask({ ...written, sample_solution: "" }), "solution")
+  assert.equal(ask({ ...written, sample_solution: "" }, { ...written, marking_criteria: [] }), "both")
+  assert.equal(ask(written), "both")
+  assert.deepEqual(answerGaps({ question_type: "mcq", explanation: "" }).map((gap) => [gap.solution, gap.criteria]), [[true, false]])
+})
+
+test("a written answer gets its own diagram ids and keeps those of other pathways", () => {
+  let count = 0
+  const answer = editorAnswer(
+    { sample_solution: "See\n\n[[diagram:s1]]", solution_visuals: [visual("s1")], marking_criteria: [{ text: "Draws it.", marks: 1, visual: visual("c1") }] },
+    {
+      marks: 2,
+      solutions: [{ is_preferred: true, sample_solution: "[[diagram:old]]" }, { is_preferred: false, sample_solution: "[[diagram:s1]]" }],
+      solution_visuals: [visual("old"), visual("s1")],
+    },
+    () => `n${(count += 1)}`
+  )
+  assert.equal(answer.text, "See\n\n[[diagram:n1]]")
+  assert.deepEqual(answer.visuals.map((v) => v.id), ["n1", "s1"])
+  assert.equal(answer.criteria[0].visual.id, "n2")
+  // The allocation went up meanwhile: the new mark waits for its wording.
+  assert.equal(answer.criteria.length, 2)
+})
+
+test("only changes to the question itself make a written answer outdated", () => {
+  const question = { question_type: "saq", question_text: "Q", marks: 1, parts: [], sample_solution: "" }
+  assert.equal(questionFingerprint(question), questionFingerprint({ ...question, sample_solution: "New", import_source: "HSC" }))
+  assert.notEqual(questionFingerprint(question), questionFingerprint({ ...question, marks: 2 }))
 })
