@@ -13,6 +13,8 @@
 //         reply at every pause, and gpt-realtime speaks it the moment the turn ends.
 //         If the student carries on talking before the voice starts, the reply is
 //         cancelled and their turn continues. See services/voice/chatConversation.js.
+//         With VOICE_CHAT_PIPELINE=stream it works differently: live cloud transcription, the
+//         reply prepared while they talk, and they can talk over it. See streamConversation.js.
 //   live  continuous spoken conversation with VOICE_LIVE_MODEL (GPT-Live or
 //         gemini-3.8-live), which asks its own questions and decides when
 //         the student has got it.
@@ -41,6 +43,8 @@ import { ChatConversation, chatVoiceSupport } from "@/services/voice/chatConvers
 import { GeminiLiveConversation, geminiLiveSupport } from "@/services/voice/geminiLiveSession"
 import { LiveConversation, liveSupport } from "@/services/voice/liveSession"
 import { getLocalSpeech } from "@/services/voice/localSpeech"
+import { StreamConversation } from "@/services/voice/streamConversation"
+import { VoiceCost } from "@/components/voice/VoiceCost"
 
 const CONFIG_URL = "/api/questions/voice/config"
 
@@ -229,7 +233,17 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
     () => speech.state,
     () => speech.state
   )
+  const [cost, setCost] = useState(null) // what the finished conversation cost (staff, stream pipeline)
   const [speakOverride, setSpeakOverride] = useState(null) // student's speaker toggle
+
+  // TEMPORARY, to compare the two: voice replies early (quicker, some are thrown away) or once certain.
+  const [earlyVoice, setEarlyVoice] = useState(() => {
+    try {
+      return window.localStorage.getItem("axionVoiceEarly") === "1"
+    } catch {
+      return false
+    }
+  })
 
   const messagesRef = useRef([])
   const liveRef = useRef(null)
@@ -242,6 +256,8 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
   const ttsAvailable = Boolean(config?.tts) && mode === "chat"
   const speakReplies = ttsAvailable && (speakOverride ?? true)
   const canDictate = mode === "chat" && support.chat.supported
+  // VOICE_CHAT_PIPELINE=stream: no speech model on the device, and the student can talk over the tutor.
+  const streaming = mode === "chat" && config?.chat_pipeline === "stream"
   const showTyping = typing || (mode === "chat" && !canDictate)
   const started = messages.length > 0 || phase !== "idle"
 
@@ -265,9 +281,9 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
   // Download (first time) and load the speech model as soon as the Voice tab is
   // opened in chat mode, so it is ready by the first answer; it stays loaded.
   useEffect(() => {
-    if (!isVisible || !canDictate) return
+    if (!isVisible || !canDictate || !config || streaming) return
     speech.loadStt()
-  }, [isVisible, canDictate, speech])
+  }, [isVisible, canDictate, config, streaming, speech])
 
   // Leaving the tab stops listening / ends a live call (no spend while hidden).
   useEffect(() => {
@@ -306,12 +322,14 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
   // One engine per conversation; its callbacks are ignored once it is replaced ("Start over").
   function getChat() {
     if (chatRef.current) return chatRef.current
-    const engine = new ChatConversation({
+    const Conversation = streaming ? StreamConversation : ChatConversation
+    const engine = new Conversation({
       questionId,
       maxTurnSeconds: maxSpeechSeconds,
       maxTurns,
       pipeline: config?.chat_pipeline || "luna",
       speak: speakReplies,
+      earlyVoice,
       onState: (state) => {
         if (chatRef.current !== engine) return
         setPhase(state.phase)
@@ -345,6 +363,9 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
       },
       onNotice: (message) => {
         if (chatRef.current === engine) setNotice(message)
+      },
+      onCost: (value) => {
+        if (chatRef.current === engine) setCost(value)
       },
     })
     engine.setTyping(typingRef.current)
@@ -437,6 +458,7 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
     setError("")
     setNotice("")
     setOutcome(null)
+    setCost(null)
     setTurn(0)
     setTyped("")
     setCanRetry(false)
@@ -518,7 +540,7 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
             ? "Start speaking…"
             : "Pause to send, or tap to finish"
         : phase === "speaking"
-            ? "Speaking… tap to answer"
+            ? streaming ? "Speaking… talk over it any time" : "Speaking… tap to answer"
             : phase === "connecting"
               ? "Connecting…"
             : phase === "thinking"
@@ -548,7 +570,9 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
         <span className="rounded-full border border-white/[0.08] px-2.5 py-0.5 text-[10px] tracking-[0.06em] text-[#8f8378]">
           {mode === "live"
             ? `Live voice · ${config.live_model || "GPT-Live"}`
-            : `${canDictate ? "On-device transcription" : "Typed"} · ${ttsAvailable ? "GPT voice" : "text replies"}`}
+            : `${!canDictate ? "Typed" : streaming ? "Live transcription" : "On-device transcription"} · ${
+                !ttsAvailable ? "text replies" : streaming ? "AI voice" : "GPT voice"
+              }`}
         </span>
         {ttsAvailable && (
           <button
@@ -575,7 +599,31 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
         </span>
       </div>
 
-      {canDictate && !showTyping && <SpeechModelStatus state={speechState} />}
+      {streaming && ttsAvailable && (
+        <label className={cn("flex items-center gap-2.5 border-b border-white/[0.06] px-5 py-2.5 text-[13px] text-[#cfc4b9]", started ? "opacity-60" : "cursor-pointer")}>
+          <input
+            type="checkbox"
+            checked={earlyVoice}
+            disabled={started}
+            onChange={(event) => {
+              const { checked } = event.target
+              setEarlyVoice(checked)
+              if (chatRef.current) chatRef.current.earlyVoice = checked
+              try {
+                window.localStorage.setItem("axionVoiceEarly", checked ? "1" : "0")
+              } catch {
+                // private browsing: not remembered
+              }
+            }}
+            className="size-4 shrink-0 accent-[#c8864a]"
+          />
+          <span>
+            Start the voice early <span className="text-[#8f8378]">(quicker, but costs more)</span>
+          </span>
+        </label>
+      )}
+
+      {canDictate && !showTyping && !streaming && <SpeechModelStatus state={speechState} />}
 
       <div ref={scrollRef} className="max-h-[440px] min-h-[200px] space-y-3 overflow-y-auto px-5 py-5">
         {!started && (
@@ -653,6 +701,8 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
                 ? "That's the end of this conversation. Read the tutor's last point, then try explaining it again."
                 : outcome === "finished"
                   ? "That's the end of this conversation. Read the last point above, then try explaining it again if needed."
+                  : outcome === "off_topic"
+                    ? "Conversation ended because it wasn't about this question."
                   : outcome === "limit"
                     ? "Time's up for this conversation."
                   : outcome === "error"
@@ -670,6 +720,8 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
           </button>
         </div>
       )}
+
+      {phase === "done" && <VoiceCost cost={cost} />}
 
       {(error || notice) && (
         <div className="mx-5 mb-4 flex items-start gap-2 text-[12px] leading-relaxed">
@@ -775,7 +827,14 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
         </div>
       )}
 
-      {mode === "chat" && (
+      {streaming && canDictate && (
+        <p className="border-t border-white/[0.04] px-5 py-2 text-[10px] leading-relaxed text-[#5f5953]">
+          While you talk, your voice is sent to DeepInfra to be turned into text. The recording is not kept. The tutor&apos;s
+          voice is AI-generated by Fish Audio.
+        </p>
+      )}
+
+      {mode === "chat" && !streaming && (
         // Attribution required by CC BY 4.0 (Parakeet); full list in THIRD_PARTY_NOTICES.md.
         <p className="border-t border-white/[0.04] px-5 py-2 text-[10px] leading-relaxed text-[#5f5953]">
           On-device transcription: NVIDIA{" "}
