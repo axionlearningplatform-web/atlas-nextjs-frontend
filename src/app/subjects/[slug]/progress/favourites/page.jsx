@@ -30,7 +30,7 @@ export default function SubjectFavouritesPage() {
       <div className="mx-auto w-full max-w-[1600px] px-8 py-10">
         <div className="mb-8">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#ffb595]">
-            {subject.name}
+            {subject.title || subject.name}
           </p>
           <h1 className="mt-2 font-serif text-3xl font-bold text-[#e5e2e1]">
             Favourites

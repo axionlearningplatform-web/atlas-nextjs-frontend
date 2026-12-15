@@ -304,7 +304,7 @@ function TagFilterDropdown({
 export default function FavouritesTable({ subject }) {
   const router = useRouter()
   const params = useParams()
-  const subjectSlug = params?.slug
+  const subjectSlug = subject?.slug || params?.slug
   const subjectId = subject?.id
   const [searchInput, setSearchInput] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")

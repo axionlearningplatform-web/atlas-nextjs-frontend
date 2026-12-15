@@ -9,6 +9,8 @@ const protectedRoutes = [
   "/questions",
   "/create",
   "/subjects",
+  "/classes",
+  "/areas",
 ]
 
 export function proxy(request) {
@@ -42,5 +44,7 @@ export const config = {
     "/questions/:path*",
     "/create/:path*",
     "/subjects/:path*",
+    "/classes/:path*",
+    "/areas/:path*",
   ],
 }

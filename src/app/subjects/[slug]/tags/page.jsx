@@ -369,7 +369,7 @@ export default function SubjectTagsPage() {
       <section className="mx-auto flex w-full max-w-[1500px] flex-col gap-8">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c8864a]/55">
-            {subject.name} taxonomy
+            {subject.title || subject.name} taxonomy
           </p>
           <h1 className="mt-3 font-serif text-[34px] font-semibold text-[#eee9e4]">
             Question Tags

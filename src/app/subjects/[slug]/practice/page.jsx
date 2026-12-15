@@ -224,9 +224,14 @@ function splitTags(tags = []) {
   }
 }
 
+// The course decides the year: Year 11 and Year 12 of a subject are separate courses.
+function courseYear(subject) {
+  return subject?.year_level ? `Year ${subject.year_level}` : "Year 12"
+}
+
 function defaultConfig(subject) {
   return {
-    year: "Year 12",
+    year: courseYear(subject),
     course: subject?.name || "Mathematical Methods",
     topicIds: [],
     topicNames: [],
@@ -464,12 +469,11 @@ function PracticeModal({
 
             {activeSection === "year" && (
               <div className="flex flex-wrap gap-2">
-                <OptionButton disabled>Year 11</OptionButton>
                 <OptionButton
-                  active={config.year === "Year 12"}
-                  onClick={() => onChange({ ...config, year: "Year 12" })}
+                  active={config.year === courseYear(subject)}
+                  onClick={() => onChange({ ...config, year: courseYear(subject) })}
                 >
-                  Year 12
+                  {courseYear(subject)}
                 </OptionButton>
               </div>
             )}
@@ -590,7 +594,7 @@ function PracticeHome({ config, dataLoading, onGenerate, onOpenModal, subject, u
             className="min-w-0 px-6 py-5 text-left sm:px-7 sm:py-6"
           >
             <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#847165]">
-              {config.year || "Year 12"} · {subject?.name || config.course}{config.level ? ` · ${config.level}` : ""}
+              {config.year || courseYear(subject)} · {subject?.name || config.course}{config.level ? ` · ${config.level}` : ""}
             </span>
             <span className="mt-2 block truncate font-serif text-[26px] font-medium leading-tight text-[#f1e7dd]">
               {topicLine}
@@ -1843,8 +1847,10 @@ function QuestionView({
   )
 }
 
-export default function DailyPracticePage() {
+// Also used inside a class (/classes/[id]/practice), which passes the class's subject as `slug`.
+export default function DailyPracticePage({ slug: slugFromClass } = {}) {
   const params = useParams()
+  const slug = typeof slugFromClass === "string" ? slugFromClass : params.slug
   const auth = useAuth()
   const [mode, setMode] = useState("home")
   const [modalOpen, setModalOpen] = useState(false)
@@ -1861,7 +1867,7 @@ export default function DailyPracticePage() {
   const [practiceAttemptKey, setPracticeAttemptKey] = useState(0)
 
   const membership = auth.subjectMemberships?.find(
-    (item) => item.subject.slug === params.slug
+    (item) => item.subject.slug === slug
   )
   const subject = membership?.subject
   const subjectId = subject?.id
@@ -1915,25 +1921,25 @@ export default function DailyPracticePage() {
     const fallback = defaultConfig(subject)
     const timeout = window.setTimeout(() => {
       try {
-        const saved = window.localStorage.getItem(storageKey(params.slug))
+        const saved = window.localStorage.getItem(storageKey(slug))
         const parsed = saved ? JSON.parse(saved) : {}
         const migrated = {
           ...parsed,
           level: parsed.level || parsed.difficulty || "",
         }
         delete migrated.difficulty
-        setConfig(saved ? { ...fallback, ...migrated, course: subject.name } : fallback)
+        setConfig(saved ? { ...fallback, ...migrated, course: subject.name, year: fallback.year } : fallback)
       } catch {
         setConfig(fallback)
       }
     }, 0)
     return () => window.clearTimeout(timeout)
-  }, [params.slug, subject])
+  }, [slug, subject])
 
   useEffect(() => {
-    if (!config || !params.slug) return
-    window.localStorage.setItem(storageKey(params.slug), JSON.stringify(config))
-  }, [config, params.slug])
+    if (!config || !slug) return
+    window.localStorage.setItem(storageKey(slug), JSON.stringify(config))
+  }, [config, slug])
 
   useEffect(() => {
     if (mode !== "question") return
