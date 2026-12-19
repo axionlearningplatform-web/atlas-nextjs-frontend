@@ -196,7 +196,7 @@ function ThinkingDots() {
   )
 }
 
-export default function VoiceTutor({ questionId, isVisible = true, MathText, onFinishedChange }) {
+export default function VoiceTutor({ questionId, isVisible = true, MathText, onFinishedChange, onMessagesChange }) {
   const { data: config, error: configError } = useSWR(CONFIG_URL, fetcher, { revalidateOnFocus: false })
   const mode = config?.mode === "live" ? "live" : "chat"
   const maxSpeechSeconds = config?.max_speech_seconds || 60
@@ -270,6 +270,7 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
   function commitMessages(next) {
     messagesRef.current = next
     setMessages(next)
+    onMessagesChange?.(next) // kept by the page only for a Save the student chooses to make
   }
 
   // Keep the newest message in view.

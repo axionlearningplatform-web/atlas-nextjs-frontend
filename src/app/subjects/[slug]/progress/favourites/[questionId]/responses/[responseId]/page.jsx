@@ -7,8 +7,7 @@ import ReactMarkdown from "react-markdown"
 import remarkMath from "remark-math"
 import rehypeKatex from "rehype-katex"
 
-import HandwritingCanvasViewer from "@/components/answering/HandwritingCanvasViewer"
-import { MarkedAnswer } from "@/components/marking/MarkedAnswer"
+import SavedAnswer from "@/components/favourites/SavedAnswer"
 import fetcher from "@/lib/fetcher"
 import { isMarkedAnswer } from "@/lib/markedAnswer"
 import { optionsGridClass, partLabel, partVisuals } from "@/lib/questionText"
@@ -495,25 +494,8 @@ export default function FavouriteResponsePage() {
       <QuestionDisplay question={question} response={response} />
 
       <section className="border-t border-white/[0.06] px-6 py-6 md:px-12">
-        {/* A marked typed answer is shown with its marking below. */}
-        {!(response.submission_type === "text" && isMarkedAnswer(response.marking_result)) && (
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8f8982]">
-            Your Response
-          </p>
-        )}
-        {response.submission_type === "draw" ? (
-          <HandwritingCanvasViewer strokeData={response.stroke_data} />
-        ) : isMarkedAnswer(response.marking_result) ? null : (
-          <div className="rounded-[3px] border border-white/[0.06] bg-[#1b1713] p-5">
-            <MarkdownMath className="font-serif text-base leading-relaxed text-[#e8e4dc]">
-              {response.text_response || "No text response saved."}
-            </MarkdownMath>
-          </div>
-        )}
-
-        {isMarkedAnswer(response.marking_result)
-          ? <MarkedAnswer question={question} result={response.marking_result} strokeData={response.stroke_data} />
-          : <MarkingResultDetails result={response.marking_result} />}
+        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8f8982]">Your Response</p>
+        <SavedAnswer question={question} saved={response} MarkingDetails={MarkingResultDetails} />
 
         {response.note && (
           <section className="mt-6 rounded-[3px] border border-[#7c573a]/35 bg-[#1a1511] px-5 py-4">

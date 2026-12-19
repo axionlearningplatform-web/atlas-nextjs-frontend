@@ -29,7 +29,7 @@ import HandwritingCanvas from "@/components/answering/HandwritingCanvas"
 import { useAuth } from "@/components/authProvider"
 import { MarkedAnswer, MarkingProgress, NotMarked } from "@/components/marking/MarkedAnswer"
 import { MarkingCost } from "@/components/marking/MarkingCost"
-import SaveQuestionModal from "@/components/favourites/SaveQuestionModal"
+import SaveAttemptModal from "@/components/favourites/SaveAttemptModal"
 import fetcher from "@/lib/fetcher"
 import { forStorage, isMarkedAnswer, isRefusal } from "@/lib/markedAnswer"
 import { cn, createId as createUploadId } from "@/lib/utils"
@@ -567,7 +567,7 @@ function PracticeModal({
   )
 }
 
-function PracticeHome({ config, dataLoading, onGenerate, onOpenModal, subject, userName }) {
+function PracticeHome({ config, dataLoading, onGenerate, onOpenModal, subject, userName, testing = false }) {
   const greeting = greetingForNow()
   const displayName = String(userName || "there").trim() || "there"
   const topicLine = config.topicNames.length
@@ -580,7 +580,7 @@ function PracticeHome({ config, dataLoading, onGenerate, onOpenModal, subject, u
     <main className="relative flex min-h-[calc(100vh-64px)] items-center justify-center overflow-hidden bg-[#16130f] px-6 py-12 text-[#e8e4dc] before:absolute before:inset-0 before:bg-[radial-gradient(ellipse_58%_40%_at_50%_56%,rgba(212,154,113,0.055)_0%,transparent_70%)] before:content-['']">
       <section className="relative z-10 w-full max-w-3xl text-center">
         <p className="text-[13px] font-semibold uppercase tracking-[0.22em] text-[#74675d]">
-          Daily Practice
+          {testing ? "Testing · answers here are for checking questions" : "Daily Practice"}
         </p>
         <h1 className="mt-7 font-serif text-[clamp(3.2rem,5.1vw,5.35rem)] font-medium leading-[0.98] tracking-[-0.015em]">
           {greeting}
@@ -599,7 +599,7 @@ function PracticeHome({ config, dataLoading, onGenerate, onOpenModal, subject, u
             <span className="mt-2 block truncate font-serif text-[26px] font-medium leading-tight text-[#f1e7dd]">
               {topicLine}
             </span>
-            <span className="mt-4 flex items-center gap-2 text-[12px] font-medium tracking-[0.03em] text-[#76685e]">
+            <span className={cn("mt-4 flex items-center gap-2 text-[12px] font-medium tracking-[0.03em] text-[#76685e]", testing && "hidden")}>
               streak
               <span className="inline-flex gap-1.5">
                 {Array.from({ length: streakDots }).map((_, index) => (
@@ -823,16 +823,20 @@ function AnswerArea({
   questionId,
   questionLocked,
   selectedMcqOption,
+  testingSlug = null,
 }) {
   const [activeTab, setActiveTab] = useState("type")
   const [typedAnswer, setTypedAnswer] = useState("")
   const [submitted, setSubmitted] = useState(false)
   const [submittedTab, setSubmittedTab] = useState(null)
   const [saveModalOpen, setSaveModalOpen] = useState(false)
-  const [saveFavouriteNotice, setSaveFavouriteNotice] = useState("")
-  const [savingFavourite, setSavingFavourite] = useState(false)
-  const [favouriteOverride, setFavouriteOverride] = useState(null)
+  const [saveError, setSaveError] = useState("")
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [saveKind, setSaveKind] = useState(null)
   const handwritingRef = useRef(null)
+  const notepadRef = useRef(null)
+  const voiceMessagesRef = useRef([])
   const [problem, setProblem] = useState(null) // { tab, message }: nothing was sent for marking
   const [uploads, setUploads] = useState([])
   // Scanned pages (from the in-app scanner), in answer order. Temporary: they
@@ -864,19 +868,6 @@ function AnswerArea({
   const markingFailed = Boolean(submitted && markingError && !markingResult && !markingLoading)
   const voiceDone = activeAnswerTab === "voice" && voiceFinished
   const canMoveNext = marked || markingFailed || voiceDone
-  const favouriteStatusUrl =
-    canMoveNext && questionId ? `${QUESTIONS_API_URL}favourites/${questionId}/exists/` : null
-  const {
-    data: favouriteStatus,
-    mutate: mutateFavouriteStatus,
-  } = useSWR(favouriteStatusUrl, fetcher, {
-    revalidateOnFocus: false,
-  })
-  const resolvedFavouriteStatus = favouriteOverride || favouriteStatus || {
-    favourited: false,
-    note: "",
-  }
-
   useEffect(() => {
     // The question can stay pinned while writing on the canvas or the voice notepad.
     if (activeTab !== "draw" && activeTab !== "voice" && questionLocked) {
@@ -1067,13 +1058,81 @@ function AnswerArea({
     setUploads(uploads.filter((entry) => entry.id !== id))
   }
 
-  async function openSaveModal() {
-    setSaveFavouriteNotice("")
-    if (favouriteStatusUrl) {
-      const latest = await mutateFavouriteStatus()
-      if (latest) setFavouriteOverride(latest)
-    }
+  function openSaveModal() {
+    setSaveError("")
+    setSaveKind(attemptKind())
     setSaveModalOpen(true)
+  }
+
+  /** What kind of answer would be saved right now (null: only the question). */
+  function attemptKind() {
+    if (isMcq) return selectedMcqOption ? "mcq" : null
+    if (activeAnswerTab === "type") return typedAnswer.trim() ? "text" : canvasHasInk() ? "draw" : null
+    if (activeAnswerTab === "draw") return "draw"
+    if (activeAnswerTab === "photo") return markingResult ? "photo" : null
+    if (activeAnswerTab === "voice") return "voice"
+    return null
+  }
+
+  /** The answer as it stands, for saving. Nothing is sent anywhere until Save is pressed. */
+  async function collectAttempt() {
+    const kind = attemptKind()
+    if (!kind) return null
+    const kept = forStorage(markingResult)
+    const attempt = {
+      submission_type: kind, text_response: "", stroke_data: {}, extra: {},
+      marking_result: (testingSlug && markingResult?.cost ? { ...kept.result, cost: markingResult.cost } : kept.result) || {},
+      marks_awarded: kept.awarded ?? null, marks_possible: kept.possible ?? null,
+    }
+    if (kind === "text") attempt.text_response = typedAnswer.trim()
+    if (kind === "draw") {
+      const exported = await handwritingRef.current?.exportAnswer()
+      if (!strokeDataHasInk(exported?.stroke_data)) return null
+      attempt.stroke_data = await exportStrokeDataForStorage(exported.stroke_data)
+    }
+    if (kind === "photo") attempt.extra = { images: markingResult?.images || [] }
+    if (kind === "voice") {
+      attempt.extra = { messages: voiceMessagesRef.current.map((m) => ({ role: m.role, text: m.shown || m.text || "" })) }
+      const notes = await notepadRef.current?.exportAnswer?.()
+      if (strokeDataHasInk(notes?.stroke_data)) attempt.stroke_data = await exportStrokeDataForStorage(notes.stroke_data)
+    }
+    if (kind === "mcq") attempt.extra = { choice: selectedMcqOption }
+    return attempt
+  }
+
+  async function postJson(url, body) {
+    const response = await fetch(url, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body),
+    })
+    const data = await parseJsonResponse(response)
+    if (!response.ok) throw new Error(data.detail || `Could not save (HTTP ${response.status}).`)
+    return data
+  }
+
+  async function saveAttempt(note) {
+    if (!questionId) return
+    setSaving(true)
+    setSaveError("")
+    try {
+      const attempt = await collectAttempt()
+      if (testingSlug) {
+        if (!attempt) throw new Error("Answer the question first: the Test log keeps answers and their marking.")
+        await postJson(`/api/org/subjects/${testingSlug}/tests/`, { question_id: questionId, ...attempt, note })
+      } else if (attempt) {
+        await postJson(`${QUESTIONS_API_URL}favourites/responses/`, { question_id: questionId, ...attempt, note })
+      } else {
+        await postJson(`${QUESTIONS_API_URL}favourites/`, { question_id: questionId, note })
+      }
+      setSaved(true)
+      setSaveModalOpen(false)
+    } catch (err) {
+      setSaveError(err.message)
+    } finally {
+      setSaving(false)
+    }
   }
 
   function strokeDataHasInk(strokeData) {
@@ -1087,94 +1146,6 @@ function AnswerArea({
     return pages.some((page) =>
       (page?.strokes || []).some((stroke) => (stroke?.points || []).length > 0)
     )
-  }
-
-  async function saveFavourite(note, responsePayload = null) {
-    if (!questionId) return
-    setSavingFavourite(true)
-    try {
-      const response = await fetch(`${QUESTIONS_API_URL}favourites/`, {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          question_id: questionId,
-          note,
-        }),
-      })
-      const data = await parseJsonResponse(response)
-      if (!response.ok) {
-        throw new Error(data.detail || `Could not save this question (HTTP ${response.status}).`)
-      }
-      const nextStatus = {
-        favourited: true,
-        note: data.note || note || "",
-      }
-      if (responsePayload !== null) {
-        let responseSubmissionType = null
-        let responseText = ""
-        let strokeDataToSave = {}
-
-        if (activeAnswerTab === "draw" && handwritingRef.current) {
-          const exported = await handwritingRef.current.exportAnswer()
-          if (strokeDataHasInk(exported.stroke_data)) {
-            responseSubmissionType = "draw"
-            strokeDataToSave = await exportStrokeDataForStorage(exported.stroke_data)
-          }
-        } else if (activeAnswerTab === "type") {
-          const trimmedAnswer = typedAnswer.trim()
-          if (trimmedAnswer) {
-            responseSubmissionType = "text"
-            responseText = trimmedAnswer
-          } else if (canvasHasInk() && handwritingRef.current) {
-            const exported = await handwritingRef.current.exportAnswer()
-            if (strokeDataHasInk(exported.stroke_data)) {
-              responseSubmissionType = "draw"
-              strokeDataToSave = await exportStrokeDataForStorage(exported.stroke_data)
-            }
-          }
-        }
-
-        if (!responseSubmissionType) {
-          setFavouriteOverride(nextStatus)
-          mutateFavouriteStatus(nextStatus, false)
-          setSaveFavouriteNotice("No unique response data to store/save.")
-          return
-        }
-
-        const kept = forStorage(markingResult)
-        const responseSave = await fetch(`${QUESTIONS_API_URL}favourites/responses/`, {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            question_id: questionId,
-            submission_type: responseSubmissionType,
-            text_response: responseText,
-            stroke_data: strokeDataToSave || {},
-            marking_result: kept.result || {},
-            marks_awarded: kept.awarded,
-            marks_possible: kept.possible,
-            note: responsePayload.note || "",
-          }),
-        })
-        const responseSaveData = await parseJsonResponse(responseSave)
-        if (!responseSave.ok) {
-          throw new Error(responseSaveData.detail || `Could not save this response (HTTP ${responseSave.status}).`)
-        }
-      }
-      setFavouriteOverride(nextStatus)
-      mutateFavouriteStatus(nextStatus, false)
-      setSaveModalOpen(false)
-    } finally {
-      setSavingFavourite(false)
-    }
   }
 
   return (
@@ -1205,16 +1176,16 @@ function AnswerArea({
               onClick={openSaveModal}
               className={cn(
                 "inline-flex h-11 items-center justify-center gap-3 rounded-[2px] border border-[#9b673d]/42 bg-transparent px-7 text-[12px] font-medium tracking-[0.06em] text-[#dba476] transition-colors hover:border-[#c8864a]/62 hover:bg-[#c8864a]/10 hover:text-[#efbd94]",
-                resolvedFavouriteStatus.favourited && "border-[#c8864a]/62 bg-[#c8864a]/12 text-[#efbd94]"
+                saved && "border-[#c8864a]/62 bg-[#c8864a]/12 text-[#efbd94]"
               )}
             >
               <Bookmark
                 className={cn(
                   "size-[18px]",
-                  resolvedFavouriteStatus.favourited && "fill-current"
+                  saved && "fill-current"
                 )}
               />
-              Save Question
+              {saved ? "Saved" : testingSlug ? "Save to Test log" : "Save"}
             </button>
           )}
           <button
@@ -1309,8 +1280,10 @@ function AnswerArea({
             isVisible={activeAnswerTab === "voice"}
             MathText={MarkdownMath}
             onFinishedChange={setVoiceFinished}
+            onMessagesChange={(messages) => { voiceMessagesRef.current = messages }}
           />
           <HandwritingCanvas
+            ref={notepadRef}
             variant="notepad"
             isVisible={activeAnswerTab === "voice"}
             lockedQuestionHeight={lockedQuestionHeight}
@@ -1465,16 +1438,16 @@ function AnswerArea({
             onClick={openSaveModal}
             className={cn(
               "inline-flex h-11 items-center justify-center gap-3 rounded-[2px] border border-[#9b673d]/42 bg-transparent px-7 text-[12px] font-medium tracking-[0.06em] text-[#dba476] transition-colors hover:border-[#c8864a]/62 hover:bg-[#c8864a]/10 hover:text-[#efbd94]",
-              resolvedFavouriteStatus.favourited && "border-[#c8864a]/62 bg-[#c8864a]/12 text-[#efbd94]"
+              saved && "border-[#c8864a]/62 bg-[#c8864a]/12 text-[#efbd94]"
             )}
           >
             <Bookmark
               className={cn(
                 "size-[18px]",
-                resolvedFavouriteStatus.favourited && "fill-current"
+                saved && "fill-current"
               )}
             />
-            Save Question
+            {saved ? "Saved" : testingSlug ? "Save to Test log" : "Save"}
           </button>
         )}
         {(activeAnswerTab !== "voice" || canMoveNext) && (
@@ -1540,20 +1513,14 @@ function AnswerArea({
       </>
       )}
       {saveModalOpen && (
-        <SaveQuestionModal
-          canSaveResponse={Boolean(markingResult) && !markingLoading && !isMcq && (activeAnswerTab === "type" || activeAnswerTab === "draw")}
-          existingNote={resolvedFavouriteStatus.note || ""}
-          favourited={Boolean(resolvedFavouriteStatus.favourited)}
-          loading={savingFavourite}
-          markingResult={markingResult}
-          marksAwarded={markingResult?.marks_awarded ?? null}
-          marksPossible={markingResult?.marks_possible ?? null}
-          notice={saveFavouriteNotice}
+        <SaveAttemptModal
+          error={saveError}
+          kind={saveKind}
+          marks={markingResult?.marks_possible != null && markingResult?.marks_awarded != null ? `${markingResult.marks_awarded}/${markingResult.marks_possible} marks` : null}
           onClose={() => setSaveModalOpen(false)}
-          onSave={saveFavourite}
-          strokeData={null}
-          submissionType={activeAnswerTab === "draw" ? "draw" : activeAnswerTab === "type" ? "text" : null}
-          textResponse={activeAnswerTab === "type" ? typedAnswer : null}
+          onSave={saveAttempt}
+          saving={saving}
+          shared={Boolean(testingSlug)}
         />
       )}
     </section>
@@ -1577,6 +1544,7 @@ function QuestionView({
   practiceAttemptKey,
   question,
   selectedMcqOption,
+  testingSlug = null,
   timer,
 }) {
   const questionSectionRef = useRef(null)
@@ -1827,6 +1795,7 @@ function QuestionView({
 
       <AnswerArea
         key={`${question.id}-${practiceAttemptKey}`}
+        testingSlug={testingSlug}
         betaSampleRevealed={betaSampleRevealed}
         markingDisabled={markingDisabled}
         markingError={markingError}
@@ -1848,7 +1817,7 @@ function QuestionView({
 }
 
 // Also used inside a class (/classes/[id]/practice), which passes the class's subject as `slug`.
-export default function DailyPracticePage({ slug: slugFromClass } = {}) {
+export default function DailyPracticePage({ slug: slugFromClass, testing = false } = {}) {
   const params = useParams()
   const slug = typeof slugFromClass === "string" ? slugFromClass : params.slug
   const auth = useAuth()
@@ -2097,6 +2066,7 @@ export default function DailyPracticePage({ slug: slugFromClass } = {}) {
           onGenerate={generate}
           onOpenModal={() => setModalOpen(true)}
           subject={subject}
+          testing={testing}
           userName={auth.username}
         />
       )}
@@ -2122,6 +2092,7 @@ export default function DailyPracticePage({ slug: slugFromClass } = {}) {
           practiceAttemptKey={practiceAttemptKey}
           question={question}
           selectedMcqOption={selectedMcqOption}
+          testingSlug={testing ? slug : null}
           timer={timer}
         />
       )}

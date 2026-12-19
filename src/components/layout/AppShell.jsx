@@ -9,8 +9,10 @@ import {
   BarChart3,
   CalendarDays,
   ChevronsUpDown,
+  ClipboardCheck,
   ClipboardList,
   Database,
+  FlaskConical,
   Home,
   LayoutGrid,
   LibraryBig,
@@ -340,6 +342,8 @@ export default function AppShell({ children }) {
             <>
               <NavItem href={subjectBase} icon={Home} label="Overview" active={pathname === subjectBase} collapsed={collapsed} />
               <NavItem href={`${subjectBase}/announcements`} icon={Megaphone} label="Announcements" active={pathname === `${subjectBase}/announcements`} collapsed={collapsed} />
+              <NavItem href={`${subjectBase}/testing`} icon={FlaskConical} label="Testing" active={pathname === `${subjectBase}/testing`} collapsed={collapsed} />
+              <NavItem href={`${subjectBase}/test-log`} icon={ClipboardCheck} label="Test log" active={pathname === `${subjectBase}/test-log`} collapsed={collapsed} />
             </>
           )}
 

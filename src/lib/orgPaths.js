@@ -2,7 +2,8 @@
 
 const RULES = [
   ["GET", /^me$/],
-  ["GET", /^subjects\/[a-z0-9-]{1,100}(\/(students|people))?$/],
+  ["GET", /^subjects\/[a-z0-9-]{1,100}(\/(students|people|tests|tests\/\d+))?$/],
+  ["POST", /^subjects\/[a-z0-9-]{1,100}\/tests(\/\d+\/(note|remove))?$/],
   ["POST", /^subjects\/[a-z0-9-]{1,100}\/(classes|students\/\d+\/remove)$/],
   ["GET", /^areas\/[a-z0-9-]{1,100}$/],
   ["GET", /^classes\/\d+(\/(members|statistics|prescriptions|course-students))?$/],

@@ -27,6 +27,10 @@ test("the org proxy forwards only the paths the website uses", () => {
   assert.ok(!orgPathAllowed("GET", "canvas/../exchange"))
   assert.equal(djangoPath("canvas/connect"), "lti/canvas/connect/")
   assert.equal(djangoPath("me"), "org/me/")
+  assert.ok(orgPathAllowed("GET", "subjects/economics/tests/4"))
+  assert.ok(orgPathAllowed("POST", "subjects/economics/tests"))
+  assert.ok(orgPathAllowed("POST", "subjects/economics/tests/4/remove"))
+  assert.ok(!orgPathAllowed("POST", "subjects/economics/tests/4"))
 })
 
 test("after a Canvas launch the browser only goes to a page of this website", () => {
