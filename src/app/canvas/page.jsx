@@ -25,7 +25,7 @@ function Step({ n, title, who, done, children }) {
           {done ? <Check className="size-4" /> : n}
         </span>
         <h2 className="font-serif text-[21px] text-[#eee9e4]">{title}</h2>
-        <Pill tone={who === "In Canvas" ? "quiet" : "accent"}>{who}</Pill>
+        <Pill tone={who.startsWith("In Canvas") ? "quiet" : "accent"}>{who}</Pill>
       </div>
       <div className="mt-4 text-[14px] leading-relaxed text-[#a99d92]">{children}</div>
     </section>
@@ -36,7 +36,7 @@ function CopyRow({ label, value }) {
   const [copied, setCopied] = useState(false)
   return (
     <div className="flex items-center gap-3 border-t border-white/[0.05] py-2.5 first:border-t-0">
-      <span className="w-48 shrink-0 text-[13px] text-[#7b7067]">{label}</span>
+      <span className="w-56 shrink-0 text-[13px] text-[#7b7067]">{label}</span>
       <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-[#eee9e4]">{value}</code>
       <button
         type="button"
@@ -166,30 +166,40 @@ export default function CanvasPage() {
   return (
     <Page eyebrow="Head Coordinator" title="Canvas" subtitle="Connect Canvas once, then link each Canvas stream to an Axion course." wide>
       <div className="grid gap-5">
-        <Step n={1} title="Make a developer key" who="In Canvas" done={connected}>
-          <p>
-            A Canvas admin goes to <b>Admin → Developer Keys → + Developer Key → LTI Key</b>, sets Method to{" "}
-            <b>Enter URL</b> and pastes the first address below. That fills in everything else. They switch the key{" "}
-            <b>On</b> and copy its <b>Client ID</b> (the long number).
-          </p>
+        <Step n={1} title="Create the Axion key" who="In Canvas · admin · once" done={connected}>
+          <ol className="list-decimal space-y-1.5 pl-5">
+            <li>
+              Go to <b>Admin → Developer Keys</b> and click <b>+ Developer Key → + LTI Key</b>.
+            </li>
+            <li>
+              Paste <b>link A</b> into <b>Redirect URIs</b>.
+            </li>
+            <li>
+              Set <b>Method</b> to <b>Enter URL</b>, paste <b>link B</b>, and click <b>Save</b>.
+            </li>
+            <li>
+              Switch the new key to <b>ON</b>, then copy the number in its <b>Details</b> column (the Client ID) into step 2.
+            </li>
+          </ol>
           <div className="mt-4 rounded-xl border border-white/[0.06] px-4">
-            <CopyRow label="Configuration URL" value={data.axion.config_url} />
-            <CopyRow label="Redirect URI / Target link" value={data.axion.redirect_uri} />
-            <CopyRow label="Login (OIDC) URL" value={data.axion.login_url} />
-            <CopyRow label="Public JWK URL" value={data.axion.jwk_url} />
+            <CopyRow label="A · Redirect URIs" value={data.axion.redirect_uri} />
+            <CopyRow label="B · Enter URL" value={data.axion.config_url} />
           </div>
-          <p className="mt-3 text-[13px] text-[#7b7067]">
-            The other three addresses are only for typing the key in by hand. Tick <b>Names and Roles</b> so “Pull students
-            now” works.
-          </p>
+          <details className="mt-3 text-[13px] text-[#7b7067]">
+            <summary className="cursor-pointer">Typing the key in by hand (Manual Entry)? Use these too</summary>
+            <div className="mt-2 rounded-xl border border-white/[0.06] px-4">
+              <CopyRow label="Target Link URI" value={data.axion.target_link_uri} />
+              <CopyRow label="OpenID Connect Initiation Url" value={data.axion.login_url} />
+              <CopyRow label="Public JWK URL" value={data.axion.jwk_url} />
+            </div>
+          </details>
         </Step>
 
-        <Step n={2} title="Connect it to Axion" who="Here" done={connected}>
+        <Step n={2} title="Connect it to Axion" who="Here · once" done={connected}>
           {connected ? (
             data.connections.map((c) => (
               <p key={c.id}>
-                Connected to <b>{c.canvas_url}</b> · Client ID <span className="font-mono">{c.client_id}</span> ·{" "}
-                {c.deployments_seen ? `installed in ${c.deployments_seen} place${c.deployments_seen === 1 ? "" : "s"}` : "not opened yet"}
+                Connected to <b>{c.canvas_url}</b> · Client ID <span className="font-mono">{c.client_id}</span>
               </p>
             ))
           ) : (
@@ -200,18 +210,26 @@ export default function CanvasPage() {
           )}
         </Step>
 
-        <Step n={3} title="Add Axion to the Canvas course" who="In Canvas" done={opened}>
-          <p>
-            In the Canvas course: <b>Settings → Apps → + App</b>, choose <b>By Client ID</b> and paste the Client ID. Then
-            open Axion once from the course (for example from the course menu or a module item). The course then appears
-            below.
-          </p>
+        <Step n={3} title="Add Axion to a Canvas course" who="In Canvas · teacher · each course" done={opened}>
+          <ol className="list-decimal space-y-1.5 pl-5">
+            <li>
+              In the Canvas course, go to <b>Settings → Apps → + App</b>.
+            </li>
+            <li>
+              Choose <b>By Client ID</b>, paste{" "}
+              {connected ? <span className="font-mono text-[#eee9e4]">{data.connections[0]?.client_id}</span> : "the Client ID"}, and click{" "}
+              <b>Submit</b>, then <b>Install</b>.
+            </li>
+            <li>
+              Click <b>Axion</b> in the course menu on the left. The course then appears below.
+            </li>
+          </ol>
         </Step>
 
-        <Step n={4} title="Link each Canvas course to an Axion course" who="Here" done={linked}>
+        <Step n={4} title="Choose its Axion course" who="Here · each course" done={linked}>
           <p>
-            Pick the Axion course for each Canvas stream. Students who open Axion from it join that course&apos;s list, and
-            teachers put them into classes from the class&apos;s Students page.
+            Pick the Axion course next to the Canvas course below. That&apos;s it: students who click <b>Axion</b> in Canvas
+            land on that course&apos;s list, ready for their teacher to add them to a class.
           </p>
         </Step>
       </div>
