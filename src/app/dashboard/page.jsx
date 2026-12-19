@@ -7,7 +7,7 @@ import { ArrowUpRight, BookOpen, GraduationCap, Layers, Presentation } from "luc
 import { useAuth } from "@/components/authProvider"
 import { AnnouncementList, EmptyState, Loading, SectionTitle, useOrgMe } from "@/components/org/OrgUI"
 import fetcher from "@/lib/fetcher"
-import { subjectMark } from "@/lib/subjectMarks"
+import { courseSummary, subjectMark } from "@/lib/subjectMarks"
 
 function greeting() {
   const hour = new Date().getHours()
@@ -127,7 +127,7 @@ export default function DashboardPage() {
                 key={area.id}
                 href={`/areas/${area.slug}`}
                 mark={subjectMark(area)}
-                eyebrow={area.courses.map((c) => (c.year_level ? `Year ${c.year_level}` : c.name)).join(" · ")}
+                eyebrow={courseSummary(area)}
                 title={area.name}
               />
             ))}

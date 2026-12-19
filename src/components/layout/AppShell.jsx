@@ -28,7 +28,7 @@ import { useAuth } from "@/components/authProvider"
 import { useClassDetail } from "@/components/org/OrgUI"
 import fetcher from "@/lib/fetcher"
 import { scraperFor } from "@/lib/scrapers"
-import { compactSubjectName, subjectMark, yearLabel } from "@/lib/subjectMarks"
+import { compactSubjectName, courseLabel, courseSummary, subjectMark, yearLabel } from "@/lib/subjectMarks"
 import { cn } from "@/lib/utils"
 
 const QUESTION_BANK_ROLES = ["head_coordinator", "teacher_analyst"]
@@ -160,7 +160,7 @@ function switcherOptions(me, legacy) {
   const sections = []
   const hubs = (me?.areas || []).map((area) => ({
     key: `area:${area.slug}`, href: `/areas/${area.slug}`, mark: subjectMark(area), title: area.name,
-    detail: area.courses.map((c) => yearLabel(c) || c.name).join(" · "),
+    detail: courseSummary(area),
   }))
   const teaching = (me?.teaching || []).map((c) => ({
     key: `class:${c.id}`, href: `/classes/${c.id}`, mark: subjectMark(c.course), title: c.code, detail: `Teaching · ${c.course.title}`,
@@ -328,7 +328,7 @@ export default function AppShell({ children }) {
                   key={course.id}
                   href={`/subjects/${course.slug}`}
                   mark={course.year_level || subjectMark(course)}
-                  label={yearLabel(course) || course.name}
+                  label={course.stream && course.stream.name !== area.name ? courseLabel(course) : yearLabel(course) || course.name}
                   collapsed={collapsed}
                 />
               ))}

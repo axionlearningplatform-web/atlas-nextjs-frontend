@@ -18,7 +18,7 @@ import {
 import fetcher from "@/lib/fetcher"
 import { cn } from "@/lib/utils"
 
-function CourseCard({ course }) {
+function CourseCard({ course, label }) {
   const running = course.classes_running
   return (
     <Link
@@ -29,7 +29,7 @@ function CourseCard({ course }) {
         <div>
           <p className="font-mono text-[12px] text-[#7b7067]">{course.code}</p>
           <h3 className="mt-2 font-serif text-[30px] leading-none text-[#eee9e4]">
-            {course.year_level ? `Year ${course.year_level}` : course.name}
+            {label || (course.year_level ? `Year ${course.year_level}` : course.name)}
           </h3>
         </div>
         <ArrowUpRight className="size-4 text-[#5f564f] transition-colors group-hover:text-[#c8864a]" />
@@ -65,6 +65,50 @@ function CourseCard({ course }) {
   )
 }
 
+// A subject with tracks inside it (Mathematics): a track with one course is one card named after the track
+// (straight to its classes); a track with several years gets its own row.
+function Streams({ streams, area }) {
+  const nested = streams.some((stream) => stream.id !== area.id)
+  if (!nested) {
+    return (
+      <>
+        <SectionTitle>Courses</SectionTitle>
+        <CourseGrid>{streams.flatMap((stream) => stream.courses.map((course) => <CourseCard key={course.id} course={course} />))}</CourseGrid>
+      </>
+    )
+  }
+  const singles = streams.filter((stream) => stream.courses.length === 1)
+  const multi = streams.filter((stream) => stream.courses.length > 1)
+  return (
+    <div className="grid gap-12">
+      {!!singles.length && (
+        <section>
+          <SectionTitle>Courses</SectionTitle>
+          <CourseGrid>
+            {singles.map((stream) => (
+              <CourseCard key={stream.id} course={stream.courses[0]} label={stream.name} />
+            ))}
+          </CourseGrid>
+        </section>
+      )}
+      {multi.map((stream) => (
+        <section key={stream.id}>
+          <SectionTitle>{stream.name}</SectionTitle>
+          <CourseGrid>
+            {stream.courses.map((course) => (
+              <CourseCard key={course.id} course={course} />
+            ))}
+          </CourseGrid>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function CourseGrid({ children }) {
+  return <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{children}</div>
+}
+
 export default function SubjectAreaPage() {
   const params = useParams()
   const { data, error, isLoading, mutate } = useSWR(`/api/org/areas/${params.slug}/`, fetcher, { revalidateOnFocus: false })
@@ -86,13 +130,8 @@ export default function SubjectAreaPage() {
       subtitle="Each year is its own course, with its own question bank, classes and statistics."
       wide
     >
-      <SectionTitle>Courses</SectionTitle>
       {data.courses.length ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {data.courses.map((course) => (
-            <CourseCard key={course.id} course={course} />
-          ))}
-        </div>
+        <Streams streams={data.streams} area={data.area} />
       ) : (
         <EmptyState icon={BookOpen} title="No courses yet">
           A Head Coordinator adds courses such as &ldquo;Year 11 {data.area.name}&rdquo; in Django Admin.

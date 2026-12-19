@@ -111,10 +111,10 @@ function CourseHub({ hub, mutate }) {
       }
       actions={
         <Link
-          href={`/areas/${hub.area.slug}`}
+          href={`/areas/${course.stream && !course.stream.single ? course.stream.slug : hub.area.slug}`}
           className="inline-flex items-center gap-2 rounded-xl border border-white/[0.09] px-4 py-2.5 text-[14px] font-semibold text-[#ddd5cd] hover:border-[#c8864a]/40"
         >
-          All years of {hub.area.name}
+          {course.stream && !course.stream.single ? `All years of ${course.stream.name}` : `All of ${hub.area.name}`}
         </Link>
       }
       wide
