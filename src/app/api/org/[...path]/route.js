@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 
 import { DJANGO_API_ENDPOINT } from "@/config/defaults"
 import { getToken } from "@/lib/auth"
-import { orgPathAllowed } from "@/lib/orgPaths"
+import { djangoPath, orgPathAllowed } from "@/lib/orgPaths"
 
 export const runtime = "nodejs"
 
@@ -24,7 +24,7 @@ async function forward(request, context, method) {
   const query = new URL(request.url).search
   let upstream
   try {
-    upstream = await fetch(`${DJANGO_API_ENDPOINT}/org/${path}/${query}`, { method, headers, body, cache: "no-store" })
+    upstream = await fetch(`${DJANGO_API_ENDPOINT}/${djangoPath(path)}${query}`, { method, headers, body, cache: "no-store" })
   } catch {
     return NextResponse.json({ detail: "The Axion server could not be reached. Try again." }, { status: 502 })
   }

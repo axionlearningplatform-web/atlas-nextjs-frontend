@@ -11,6 +11,7 @@ const protectedRoutes = [
   "/subjects",
   "/classes",
   "/areas",
+  "/canvas",
 ]
 
 export function proxy(request) {
@@ -46,5 +47,6 @@ export const config = {
     "/subjects/:path*",
     "/classes/:path*",
     "/areas/:path*",
+    "/canvas/:path*",
   ],
 }

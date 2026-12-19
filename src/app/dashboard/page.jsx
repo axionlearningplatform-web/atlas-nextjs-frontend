@@ -60,6 +60,7 @@ export default function DashboardPage() {
   const areas = me?.areas || []
   const teaching = me?.teaching || []
   const learning = me?.learning || []
+  const waiting = me?.waiting || []
   const covered = new Set([
     ...(me?.subjects || []).map((s) => s.slug),
     ...teaching.map((c) => c.course.slug),
@@ -83,7 +84,17 @@ export default function DashboardPage() {
           <span className="block italic text-[#c8864a]">{auth.username || "there"}.</span>
         </h1>
 
-        {nothing && (
+        {!!waiting.length && (
+          <div className="mt-14 rounded-2xl border border-[#c8864a]/25 bg-[#c8864a]/[0.06] p-6">
+            <p className="font-serif text-[20px] text-[#eee9e4]">You&apos;re signed up. Your class is on its way.</p>
+            <p className="mt-2 text-[14px] leading-relaxed text-[#a99d92]">
+              You joined {waiting.map((w) => w.title).join(", ")} from Canvas. Your teacher will add you to your class
+              soon, and it will appear here.
+            </p>
+          </div>
+        )}
+
+        {nothing && !waiting.length && (
           <EmptyState icon={GraduationCap} title="You are not in any class yet" className="mt-14">
             Your teacher adds you with your email address, or you join automatically when you open Axion from your Canvas
             course.

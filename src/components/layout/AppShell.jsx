@@ -14,6 +14,7 @@ import {
   Home,
   LayoutGrid,
   LibraryBig,
+  Link2,
   Megaphone,
   Menu,
   PenSquare,
@@ -365,6 +366,9 @@ export default function AppShell({ children }) {
           {place.kind === "home" && (
             <>
               <NavItem href="/dashboard" icon={Home} label="My Axion" active={pathname === "/dashboard"} collapsed={collapsed} />
+              {me?.head_coordinator && (
+                <NavItem href="/canvas" icon={Link2} label="Canvas" active={pathname === "/canvas"} collapsed={collapsed} />
+              )}
               {options.map((section) => (
                 <div key={section.title} className="grid gap-1">
                   <NavHeading collapsed={collapsed}>{section.title}</NavHeading>

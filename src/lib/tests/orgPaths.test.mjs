@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { orgPathAllowed, safeDestination } from "../orgPaths.js"
+import { djangoPath, orgPathAllowed, safeDestination } from "../orgPaths.js"
 
 test("the org proxy forwards only the paths the website uses", () => {
   assert.ok(orgPathAllowed("GET", "me"))
@@ -19,6 +19,14 @@ test("the org proxy forwards only the paths the website uses", () => {
   assert.ok(!orgPathAllowed("GET", "classes/12/../../admin"))
   assert.ok(!orgPathAllowed("GET", "subjects/Economics?x=1"))
   assert.ok(!orgPathAllowed("GET", "classes/abc"))
+  assert.ok(orgPathAllowed("GET", "subjects/economics/students"))
+  assert.ok(orgPathAllowed("POST", "subjects/economics/classes"))
+  assert.ok(orgPathAllowed("GET", "classes/12/course-students"))
+  assert.ok(orgPathAllowed("GET", "canvas"))
+  assert.ok(orgPathAllowed("POST", "canvas/courses/3/sync"))
+  assert.ok(!orgPathAllowed("GET", "canvas/../exchange"))
+  assert.equal(djangoPath("canvas/connect"), "lti/canvas/connect/")
+  assert.equal(djangoPath("me"), "org/me/")
 })
 
 test("after a Canvas launch the browser only goes to a page of this website", () => {
@@ -28,4 +36,5 @@ test("after a Canvas launch the browser only goes to a page of this website", ()
   assert.equal(safeDestination("https://evil.example"), "/dashboard")
   assert.equal(safeDestination("/classes/7/../../x"), "/dashboard")
   assert.equal(safeDestination(undefined), "/dashboard")
+  assert.equal(safeDestination("/subjects/mathematics-extension-2"), "/subjects/mathematics-extension-2")
 })

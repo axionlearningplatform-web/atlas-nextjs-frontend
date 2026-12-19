@@ -6,6 +6,10 @@
 export const ACE_BOOKLET = "ace-booklet"
 
 const SCRAPERS = {
+  "mathematics-year-10": ACE_BOOKLET,
+  "mathematics-advanced-year-11": ACE_BOOKLET,
+  "mathematics-advanced": ACE_BOOKLET,
+  "mathematics-extension-1-year-11": ACE_BOOKLET,
   "mathematics-extension-1": ACE_BOOKLET,
   "mathematics-extension-2": ACE_BOOKLET,
 }
