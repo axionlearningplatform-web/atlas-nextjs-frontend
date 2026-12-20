@@ -185,7 +185,7 @@ export default function DashboardPage() {
           {role ? ` · ${role}` : ""}
         </p>
         <h1 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]" suppressHydrationWarning>
-          {greeting()} <span className="text-[#A7B1D4]">{auth.username || "there"}.</span>
+          {greeting()} <span className="bg-gradient-to-r from-[#6F80CC] via-[#9AA8E0] to-[#C6CEF2] bg-clip-text text-transparent">{auth.username || "there"}.</span>
         </h1>
         {summary({ areas, teaching, learning, waiting }) && (
           <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#ADA898]">{summary({ areas, teaching, learning, waiting })}</p>

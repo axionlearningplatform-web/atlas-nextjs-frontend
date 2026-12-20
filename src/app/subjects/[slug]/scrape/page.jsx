@@ -12,7 +12,7 @@ import { ImportQuestion } from "@/components/bookletImport/ImportQuestion"
 import { ImportReport } from "@/components/bookletImport/ImportReport"
 import { useLeaveGuard } from "@/components/bookletImport/LeaveGuard"
 import { SavedScrapes } from "@/components/bookletImport/SavedScrapes"
-import { generateAnswers } from "@/components/bookletImport/SolutionPanel"
+import { generateAnswers, ScrapeSubject } from "@/components/bookletImport/SolutionPanel"
 import { useArrange } from "@/components/bookletImport/useArrange"
 import { Button } from "@/components/ui/button"
 import { answerState, EMPTY_DECISIONS, isPending, plural, questionState } from "@/lib/bookletImport"
@@ -493,7 +493,11 @@ function BookletImport({ slug }) {
           </div>
         </div>
       )}
-      {importId && batch && <Preview batch={batch} key={batch.id} mutate={mutate} slug={slug} />}
+      {importId && batch && (
+        <ScrapeSubject.Provider value={subject?.id ?? null}>
+          <Preview batch={batch} key={batch.id} mutate={mutate} slug={slug} />
+        </ScrapeSubject.Provider>
+      )}
     </main>
   )
 }

@@ -59,7 +59,7 @@ function TikzPreviewStatus({ children }) {
   )
 }
 
-function useDebouncedValue(value, delay = 650) {
+function useDebouncedValue(value, delay) {
   const [debounced, setDebounced] = useState(value)
 
   useEffect(() => {
@@ -70,19 +70,8 @@ function useDebouncedValue(value, delay = 650) {
   return debounced
 }
 
-function tikzSource(code) {
-  const source = String(code || "").trim()
-  if (!source) return ""
-  if (source.includes("\\documentclass") || source.includes("\\begin{tikzpicture}")) {
-    return source
-  }
-  if (source.includes("\\begin{axis}")) {
-    return `\\begin{tikzpicture}\n${source}\n\\end{tikzpicture}`
-  }
-  return `\\begin{tikzpicture}\n${source}\n\\end{tikzpicture}`
-}
-
-// Diagrams already drawn, by code: the same one shown again (edited, split or copied questions) appears at once.
+// Diagrams already drawn, by code: the same one shown again (edited, split or copied questions, or
+// undoing an edit) appears at once.
 const drawn = new Map()
 const drawing = new Map()
 const DRAWN_LIMIT = 300
@@ -98,7 +87,7 @@ function drawOnServer(code) {
   }).then(async (response) => {
     const data = await response.json().catch(() => ({}))
     if (!response.ok) {
-      const error = new Error(data.latex_error || data.detail || "TikZ backend preview failed.")
+      const error = new Error(data.latex_error || data.detail || "TikZ could not render.")
       error.generatedTex = data.generated_tex || ""
       error.compilerOutput = data.compiler_output || ""
       throw error
@@ -113,172 +102,83 @@ function drawOnServer(code) {
   return job
 }
 
-/** `server`: skip the in-browser renderer and show exactly what the server will save. */
-export function TikzInlinePreview({ code, server = false }) {
-  const debouncedCode = useDebouncedValue(code, 650)
-  const browserCode = useMemo(() => tikzSource(debouncedCode), [debouncedCode])
-  const [renderStatus, setRenderStatus] = useState({ code: "", failed: false })
-  const [backendPreview, setBackendPreview] = useState(() => ({
-    code: server && drawn.has(code) ? tikzSource(code) : "",
-    status: server && drawn.has(code) ? "success" : "idle",
-    svg: (server && drawn.get(code)) || "",
-    error: "",
-    generatedTex: "",
-    compilerOutput: "",
-  }))
-  const renderFailed = server || (renderStatus.code === browserCode && renderStatus.failed)
-  const browserSucceeded = Boolean(browserCode) &&
-    renderStatus.code === browserCode &&
-    !renderStatus.failed
-  const browserPending = Boolean(browserCode) && renderStatus.code !== browserCode
+function TikzError({ error, compact = false }) {
+  return (
+    <div className={cn("rounded-[8px] border border-[#433F37] bg-[#24221E] px-4 py-3 text-sm text-[#ECE8DF]", compact ? "mt-2" : "my-6")}>
+      <p className="font-semibold">{compact ? "This edit does not compile yet. The last working picture is shown above." : "TikZ could not render."}</p>
+      <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap rounded-md bg-black/20 p-3 text-[12px] text-[#ECE8DF]/80">
+        {error.message}
+      </pre>
+      {error.compilerOutput && (
+        <details className="mt-3 rounded-md border border-[#433F37] bg-black/10 p-3">
+          <summary className="cursor-pointer text-xs font-semibold text-[#ECE8DF]/85">Compiler output</summary>
+          <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap text-[12px] text-[#ECE8DF]/75">{error.compilerOutput}</pre>
+        </details>
+      )}
+      {error.generatedTex && (
+        <details className="mt-3 rounded-md border border-[#433F37] bg-black/10 p-3">
+          <summary className="cursor-pointer text-xs font-semibold text-[#ECE8DF]/85">Generated TeX</summary>
+          <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap text-[12px] text-[#ECE8DF]/75">{error.generatedTex}</pre>
+        </details>
+      )}
+    </div>
+  )
+}
 
-  const srcDoc = useMemo(() => {
-    const escapedCode = browserCode.replace(/<\/script/gi, "<\\/script")
-    return `<!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="https://tikzjax.com/v1/fonts.css" />
-    <script src="https://tikzjax.com/v1/tikzjax.js"></script>
-    <style>
-      html, body { margin: 0; width: 100%; min-height: 100%; background: transparent; color: #eee9e4; }
-      body { display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; overflow: hidden; }
-      svg { display: block; margin-left: auto; margin-right: auto; max-width: 100%; height: auto; }
-    </style>
-  </head>
-  <body>
-    <script type="text/tikz">${escapedCode}</script>
-    <script>
-      window.setTimeout(function () {
-        window.parent.postMessage({
-          type: "atlas-tikz-render",
-          code: ${JSON.stringify(browserCode)},
-          ok: Boolean(document.querySelector("svg"))
-        }, "*");
-      }, 1600);
-    </script>
-  </body>
-</html>`
-  }, [browserCode])
+/**
+ * A TikZ diagram, compiled by the server, so it looks exactly as it will be saved. While an edit
+ * compiles, or when it has an error, the last picture that worked stays up instead of vanishing.
+ */
+export function TikzInlinePreview({ code }) {
+  const source = String(code || "").trim()
+  const settled = useDebouncedValue(source, drawn.has(source) ? 0 : 250)
+  const [result, setResult] = useState(() => ({ code: source, svg: drawn.get(source) || "", error: null }))
+  const [lastGood, setLastGood] = useState(() => drawn.get(source) || "")
 
   useEffect(() => {
-    function onMessage(event) {
-      // Every diagram on the page posts here: only react to this one's.
-      if (event.data?.type !== "atlas-tikz-render" || event.data.code !== browserCode) return
-      setRenderStatus({ code: browserCode, failed: !event.data.ok })
-    }
-
-    window.addEventListener("message", onMessage)
-    return () => window.removeEventListener("message", onMessage)
-  }, [browserCode])
-
-  useEffect(() => {
-    if (!renderFailed || !debouncedCode?.trim()) return
+    if (!settled) return
     let current = true
-    const timeout = window.setTimeout(() => {
-      if (!drawn.has(debouncedCode)) setBackendPreview({
-        code: browserCode,
-        status: "loading",
-        svg: "",
-        error: "",
-        generatedTex: "",
-        compilerOutput: "",
+    drawOnServer(settled)
+      .then((svg) => {
+        if (!current) return
+        setResult({ code: settled, svg, error: null })
+        if (svg) setLastGood(svg)
       })
-
-      drawOnServer(debouncedCode)
-        .then((svg) => {
-          if (!current) return
-          setBackendPreview({
-            code: browserCode,
-            status: "success",
-            svg,
-            error: "",
-            generatedTex: "",
-            compilerOutput: "",
-          })
+      .catch((error) => {
+        if (!current) return
+        setResult({
+          code: settled,
+          svg: "",
+          error: { message: error.message || "TikZ could not render.", compilerOutput: error.compilerOutput || "", generatedTex: error.generatedTex || "" },
         })
-        .catch((error) => {
-          if (!current) return
-          setBackendPreview({
-            code: browserCode,
-            status: "error",
-            svg: "",
-            error: error.message || "TikZ could not render.",
-            generatedTex: error.generatedTex || "",
-            compilerOutput: error.compilerOutput || "",
-          })
-        })
-    }, 0)
-
+      })
     return () => {
-      window.clearTimeout(timeout)
       current = false
     }
-  }, [browserCode, debouncedCode, renderFailed])
+  }, [settled])
 
-  if (!browserCode) return null
+  if (!source) return null
+  const svg = result.code === source ? result.svg : drawn.get(source)
+  if (svg) return <DiagramSvg svg={svg} />
 
-  if (backendPreview.code === browserCode && backendPreview.status === "success" && backendPreview.svg) {
-    return <DiagramSvg svg={backendPreview.svg} />
+  const failed = result.code === source && result.error
+  if (!lastGood) {
+    return failed ? <TikzError error={result.error} /> : <TikzPreviewStatus>Compiling TikZ preview...</TikzPreviewStatus>
   }
-
-  if (renderFailed && backendPreview.code === browserCode) {
-    if (backendPreview.status === "loading") {
-      return <TikzPreviewStatus>Compiling TikZ preview...</TikzPreviewStatus>
-    }
-
-    if (backendPreview.status === "error") {
-      return (
-        <div className="my-6 rounded-[8px] border border-[#433F37] bg-[#24221E] px-4 py-3 text-sm text-[#ECE8DF]">
-          <p className="font-semibold">TikZ could not render.</p>
-          <p className="mt-1 text-[#ECE8DF]/75">
-            {server ? "The TikZ has an error." : "Browser preview failed, and backend compilation returned an error."}
-          </p>
-          <pre className="mt-3 max-h-40 overflow-auto whitespace-pre-wrap rounded-md bg-black/20 p-3 text-[12px] text-[#ECE8DF]/80">
-            {backendPreview.error}
-          </pre>
-          {backendPreview.compilerOutput && (
-            <details className="mt-3 rounded-md border border-[#433F37] bg-black/10 p-3">
-              <summary className="cursor-pointer text-xs font-semibold text-[#ECE8DF]/85">
-                Compiler output
-              </summary>
-              <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap text-[12px] text-[#ECE8DF]/75">
-                {backendPreview.compilerOutput}
-              </pre>
-            </details>
-          )}
-          {backendPreview.generatedTex && (
-            <details className="mt-3 rounded-md border border-[#433F37] bg-black/10 p-3">
-              <summary className="cursor-pointer text-xs font-semibold text-[#ECE8DF]/85">
-                Generated TeX
-              </summary>
-              <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap text-[12px] text-[#ECE8DF]/75">
-                {backendPreview.generatedTex}
-              </pre>
-            </details>
-          )}
-        </div>
-      )
-    }
-  }
-
   return (
-    <figure className="relative mx-auto my-6 flex w-full max-w-full justify-center overflow-hidden">
-      {(browserPending || renderFailed) && (
-        <TikzPreviewStatus>
-          {renderFailed ? "Compiling TikZ preview..." : "Preparing TikZ preview..."}
-        </TikzPreviewStatus>
+    <div className="relative">
+      <div className="opacity-50 transition-opacity">
+        <DiagramSvg svg={lastGood} />
+      </div>
+      {failed ? (
+        <TikzError compact error={result.error} />
+      ) : (
+        <span className="absolute right-2 top-2 flex items-center gap-2 rounded-full border border-[#333029] bg-[#16140F]/90 px-2.5 py-1 text-[12px] text-[#9DA6D0]">
+          <span className="size-1.5 animate-pulse rounded-full bg-[#8D9AC4]" />
+          Updating
+        </span>
       )}
-      {!server && <iframe
-        className={cn(
-          "mx-auto h-[300px] w-full bg-transparent",
-          !browserSucceeded && "pointer-events-none absolute inset-0 h-px w-px opacity-0"
-        )}
-        sandbox="allow-scripts"
-        srcDoc={srcDoc}
-        title="TikZ inline preview"
-      />}
-    </figure>
+    </div>
   )
 }
 

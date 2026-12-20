@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { createContext, useContext, useState } from "react"
 import { Loader2 } from "lucide-react"
 import useSWR from "swr"
 
@@ -10,6 +10,9 @@ import { AnswerSection } from "@/components/WorkedSolution"
 import { Button } from "@/components/ui/button"
 import { answerLabel, answerState, EMPTY_DECISIONS, openPoints, plural } from "@/lib/bookletImport"
 import { criteriaPayload, syncCriteria } from "@/lib/solutions"
+
+// The subject of the scrape, for the diagram tools in the answer editor (they are paid per subject).
+export const ScrapeSubject = createContext(null)
 
 const BUTTON = "h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[13px] text-[#ADA898]"
 
@@ -58,6 +61,7 @@ function saved(draft) {
 
 function Editor({ question, draft, setDraft }) {
   const mcq = question.type === "mcq"
+  const subjectId = useContext(ScrapeSubject)
 
   function update(index, change) {
     setDraft((current) => ({
@@ -94,6 +98,7 @@ function Editor({ question, draft, setDraft }) {
               onValueChange={(value) => update(index, () => ({ sample_solution: value }))}
             />
             <SolutionDiagrams
+              subjectId={subjectId}
               text={section.sample_solution}
               visuals={section.solution_visuals || []}
               onChange={(visuals) => update(index, () => ({ solution_visuals: visuals }))}
@@ -103,7 +108,7 @@ function Editor({ question, draft, setDraft }) {
           {!mcq && (
             <div className="grid gap-2">
               <p className="text-[13px] font-semibold text-[#ADA898]">Marking criteria</p>
-              <MarkingCriteriaEditor marks={section.marks} rows={section.marking_criteria} onChange={(rows) => update(index, () => ({ marking_criteria: rows }))} />
+              <MarkingCriteriaEditor subjectId={subjectId} marks={section.marks} rows={section.marking_criteria} onChange={(rows) => update(index, () => ({ marking_criteria: rows }))} />
             </div>
           )}
         </section>

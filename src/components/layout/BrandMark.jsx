@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils"
 // "Atlas" in Outfit with a cut in its A. `letter` draws only the A, for the collapsed sidebar.
 // Units: the ACE letters run from y=30 to the baseline at y=280.
 
-const FROM = "#8494D0"
-const TO = "#A9B4DE"
+// A diagonal periwinkle gradient, deeper at the bottom left and paler at the top right.
+const STOPS = [["0", "#6F80CC"], ["0.5", "#9AA8E0"], ["1", "#C6CEF2"]]
 // Thin enough to read as a double line, thick enough to stay visible at sidebar size.
 const HAIR = 9
 
@@ -21,8 +21,9 @@ function A({ paint }) {
   return (
     <>
       <polygon points="148,30 186,30 130,280 84,280" fill={paint} />
-      <line x1="198" y1="30" x2="262" y2="280" stroke={paint} strokeWidth={HAIR} />
-      <line x1="222" y1="30" x2="304" y2="280" stroke={paint} strokeWidth={HAIR} />
+      {/* The two thin lines are parallel. */}
+      <line x1="194" y1="30" x2="264" y2="280" stroke={paint} strokeWidth={HAIR} />
+      <line x1="224" y1="30" x2="294" y2="280" stroke={paint} strokeWidth={HAIR} />
       <rect x="118" y="186" width="120" height="22" fill={paint} />
     </>
   )
@@ -61,9 +62,8 @@ export default function BrandMark({ className, letter = false }) {
       aria-hidden
     >
       <defs>
-        <linearGradient id={`ace-${id}`} x1="80" x2="790" y1="0" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={FROM} />
-          <stop offset="1" stopColor={TO} />
+        <linearGradient id={`ace-${id}`} x1="80" y1="280" x2={letter ? 310 : 790} y2="30" gradientUnits="userSpaceOnUse">
+          {STOPS.map(([offset, colour]) => <stop key={offset} offset={offset} stopColor={colour} />)}
         </linearGradient>
         {!letter && (
           <mask id={cut} maskUnits="userSpaceOnUse" x="1100" y="0" width="900" height="300">
