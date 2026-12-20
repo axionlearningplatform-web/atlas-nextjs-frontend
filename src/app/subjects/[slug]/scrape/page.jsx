@@ -77,6 +77,7 @@ function Summary({ batch }) {
   )
 }
 
+// "" when saved; otherwise a sentence saying what went wrong.
 async function saveScrape(batchId, picks, decisions) {
   try {
     const response = await fetch(`/api/questions/imports/${batchId}/save/`, {
@@ -85,9 +86,12 @@ async function saveScrape(batchId, picks, decisions) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ picks, decisions }),
     })
-    return response.ok
+    if (response.ok) return ""
+    if (response.status === 401) return "The scrape could not be saved: you are signed out. Sign in again in a new tab, then save"
+    const data = await response.json().catch(() => ({}))
+    return `The scrape could not be saved${typeof data?.detail === "string" ? `: ${data.detail.replace(/\.$/, "")}` : ""}`
   } catch {
-    return false
+    return "The scrape could not be saved: the server could not be reached"
   }
 }
 
@@ -107,6 +111,7 @@ function Preview({ batch, slug, mutate }) {
   const [savedAs, setSavedAs] = useState(() => (batch.saved ? snapshot(kept.picks || {}, kept.decisions || {}) : NOTHING))
   const [touched, setTouched] = useState(false) // an unsaved scrape had splits, answers or sends
   const [saveState, setSaveState] = useState("") // "" | "saving" | "saved" | "failed"
+  const [saveProblem, setSaveProblem] = useState("")
   const [editing, setEditing] = useState(null) // id of the question being changed
   const [fresh, setFresh] = useState(() => new Set()) // made by a split just now, so shown open
   const [history, setHistory] = useState([]) // what undo goes back to
@@ -271,7 +276,9 @@ function Preview({ batch, slug, mutate }) {
       setSaveState("failed")
       return false
     }
-    const ok = await saveScrape(batch.id, picks, decisions)
+    const problem = await saveScrape(batch.id, picks, decisions)
+    const ok = !problem
+    setSaveProblem(problem)
     if (ok) {
       setListed(true)
       setSavedAs(current)
@@ -390,7 +397,7 @@ function Preview({ batch, slug, mutate }) {
                   toReview && `${plural(toReview, "answer")} to review`,
                   unwritten.length && `${plural(unwritten.length, "answer")} not written`,
                   startError,
-                  saveState === "failed" && "The scrape could not be saved",
+                  saveState === "failed" && (saveProblem || "The scrape could not be saved"),
                   answersError && !answers && "The state of the answers could not be loaded",
                 ].filter(Boolean).join(". ") || (queue.length ? `${plural(queue.length, "question")} ready to send` : "Select the questions you are happy with")}
           </p>
