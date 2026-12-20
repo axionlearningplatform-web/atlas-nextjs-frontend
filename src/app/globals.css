@@ -3,8 +3,8 @@
 @import "shadcn/tailwind.css";
 @import "katex/dist/katex.min.css";
 
-/* Soften KaTeX error styling inside Axion previews (default is harsh red). */
-.axion-question-math .katex-error {
+/* Soften KaTeX error styling inside Atlas previews (default is harsh red). */
+.atlas-question-math .katex-error {
   color: #8C877A !important;
 }
 
@@ -16,8 +16,9 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-heading: var(--font-sans);
+  --font-brand: var(--font-outfit), var(--font-inter), ui-sans-serif, sans-serif;
 
-  /* Axion palette. Warm charcoal surfaces from the logo's darks, ivory text, periwinkle for
+  /* Atlas palette. Warm charcoal surfaces from the logo's darks, ivory text, periwinkle for
      links/active/focus, the deep brand blue only for the logo mark, yellow for one mark per screen. */
   --color-ax-sidebar: #161511;
   --color-ax-page: #1B1A16;
@@ -194,11 +195,11 @@
 }
 
 @layer components {
-  .axion-question-math .katex .msupsub .mfrac {
+  .atlas-question-math .katex .msupsub .mfrac {
     font-size: 0.9em;
   }
 
-  .axion-question-math .katex .msupsub .frac-line {
+  .atlas-question-math .katex .msupsub .frac-line {
     border-bottom-width: 0.035em;
   }
 }

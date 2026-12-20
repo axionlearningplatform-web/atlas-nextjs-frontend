@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation"
 
 import { useAuth } from "@/components/authProvider"
-import BrandMark from "@/components/layout/BrandMark"
 
 const LOGOUT_URL = "/api/logout/"
 
@@ -26,8 +25,8 @@ export default function LogoutPage() {
   return (
     <main className="flex min-h-svh items-center justify-center bg-[#1B1A16] px-6 text-[#ECE8DF]">
       <section className="ax-rise w-full max-w-[340px] text-center">
-        <BrandMark size="lg" className="mx-auto" />
-        <h1 className="mt-8 text-[28px] font-semibold leading-tight text-[#ECE8DF]">
+        <p className="font-mono text-[12.5px] text-[#8C877A]">Atlas</p>
+        <h1 className="mt-3 text-[28px] font-semibold leading-tight text-[#ECE8DF]">
           Sign out?
         </h1>
         <div className="mt-9 grid grid-cols-2 gap-3">

@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useEffect, useState } from "react"
 
-import BrandMark from "@/components/layout/BrandMark"
+import { BrandLockup } from "@/components/layout/BrandMark"
 import SubjectFigure from "@/components/org/SubjectFigure"
 import { cn } from "@/lib/utils"
 
@@ -28,9 +28,8 @@ function Showcase() {
 
   return (
     <aside className="relative hidden min-h-svh flex-col justify-between border-r border-[#2E2C26] bg-[#161511] px-12 py-10 lg:flex xl:px-16">
-      <Link href="/login" className="flex w-fit items-center gap-3">
-        <BrandMark />
-        <span className="text-[18px] text-[#ECE8DF] font-semibold">Axion</span>
+      <Link href="/login" className="flex w-fit items-center" aria-label="ACE Atlas">
+        <BrandLockup />
       </Link>
 
       <div className="ax-rise max-w-[36rem]">
@@ -76,15 +75,14 @@ function Showcase() {
   )
 }
 
-// The frame around login and signup: what Axion is on the left (large screens), the form on the right.
+// The frame around login and signup: what Atlas is on the left (large screens), the form on the right.
 export default function AuthFrame({ title, subtitle, children, footer }) {
   return (
     <main className="grid min-h-svh bg-[#1B1A16] text-[#ECE8DF] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       <Showcase />
       <div className="flex min-h-svh flex-col px-6 py-10 sm:px-10">
-        <Link href="/login" className="flex w-fit items-center gap-3 lg:hidden">
-          <BrandMark />
-          <span className="text-[18px] text-[#ECE8DF] font-semibold">Axion</span>
+        <Link href="/login" className="flex w-fit items-center lg:hidden" aria-label="ACE Atlas">
+          <BrandLockup />
         </Link>
         <div className="flex flex-1 items-center justify-center py-12">
           <section className="ax-rise w-full max-w-[380px]">

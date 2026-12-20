@@ -151,7 +151,7 @@ export function TikzInlinePreview({ code, server = false }) {
     <script>
       window.setTimeout(function () {
         window.parent.postMessage({
-          type: "axion-tikz-render",
+          type: "atlas-tikz-render",
           code: ${JSON.stringify(browserCode)},
           ok: Boolean(document.querySelector("svg"))
         }, "*");
@@ -164,7 +164,7 @@ export function TikzInlinePreview({ code, server = false }) {
   useEffect(() => {
     function onMessage(event) {
       // Every diagram on the page posts here: only react to this one's.
-      if (event.data?.type !== "axion-tikz-render" || event.data.code !== browserCode) return
+      if (event.data?.type !== "atlas-tikz-render" || event.data.code !== browserCode) return
       setRenderStatus({ code: browserCode, failed: !event.data.ok })
     }
 
@@ -294,7 +294,7 @@ function Visuals({ visuals }) {
 
 function MarkdownBlock({ children }) {
   return (
-    <div className="axion-question-math prose prose-invert max-w-none overflow-hidden break-words text-[15px] leading-[1.7] text-[#ECE8DF]">
+    <div className="atlas-question-math prose prose-invert max-w-none overflow-hidden break-words text-[15px] leading-[1.7] text-[#ECE8DF]">
       <LatexSegmentPreview value={children} />
     </div>
   )

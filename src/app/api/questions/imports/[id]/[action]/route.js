@@ -6,7 +6,8 @@ import ApiProxy from "../../../../proxy"
 // submit: creates one question. suggest: asks the AI where one unclear text belongs.
 // arrange: splits, joins or changes questions before they are sent.
 // generate: queues AI answers. solution: reads, or saves the teacher's version of, one answer.
-const POSTS = new Set(["submit", "suggest", "generate", "solution", "arrange"])
+// save: keeps the import on the saved list, with its ticks and decisions.
+const POSTS = new Set(["submit", "suggest", "generate", "solution", "arrange", "save"])
 // solutions: the state of every answer, and the tokens used
 const GETS = new Set(["solutions"])
 

@@ -1042,7 +1042,7 @@ export function renderScene(scene, { palette = "css", annotate = false } = {}) {
   const background = palette === "print" ? `<rect x="${fmt(vb[0])}" y="${fmt(vb[1])}" width="${fmt(vb[2])}" height="${fmt(vb[3])}" fill="#ffffff"/>` : ""
   const inner = (defs.length ? `<defs>${defs.join("")}</defs>` : "") + out.join("")
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.map(fmt).join(" ")}" width="${fmt(vb[2])}" height="${fmt(vb[3])}" role="img" aria-label="${label}" class="axion-svg-diagram">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.map(fmt).join(" ")}" width="${fmt(vb[2])}" height="${fmt(vb[3])}" role="img" aria-label="${label}" class="atlas-svg-diagram">` +
     `<title>${label}</title>` +
     background + inner +
     `</svg>`

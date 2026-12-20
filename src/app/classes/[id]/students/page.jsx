@@ -40,7 +40,7 @@ function AddByEmail({ cls, onAdded }) {
   return (
     <div className="rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-6">
       <p className="text-[16px] text-[#ECE8DF] font-semibold">Add people by email</p>
-      <p className="mt-1 text-[13px] leading-relaxed text-[#8C877A]">They need an Axion account first.</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-[#8C877A]">They need an Atlas account first.</p>
       <textarea
         className={cn(field, "mt-4 min-h-[96px] resize-y font-mono text-[13px]")}
         placeholder={"student@school.edu.au\nanother@school.edu.au"}
@@ -195,7 +195,7 @@ function AssignTeacher({ cls, onAdded }) {
   return (
     <div className="rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-6">
       <p className="text-[16px] text-[#ECE8DF] font-semibold">Assign a teacher</p>
-      <p className="mt-1 text-[13px] text-[#8C877A]">Anyone with an Axion account, including you.</p>
+      <p className="mt-1 text-[13px] text-[#8C877A]">Anyone with an Atlas account, including you.</p>
       <div className="relative mt-4">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#5B5850]" />
         <input className={cn(inputCls, "pl-9")} placeholder="Name or email" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -271,7 +271,7 @@ function Roster({ cls }) {
   const teachers = members.filter((m) => m.role === "teacher")
 
   async function remove(member) {
-    if (!window.confirm(`Remove ${member.user.name} from ${cls.code}? Their work stays in Axion.`)) return
+    if (!window.confirm(`Remove ${member.user.name} from ${cls.code}? Their work stays in Atlas.`)) return
     setBusy(member.id)
     setError("")
     try {

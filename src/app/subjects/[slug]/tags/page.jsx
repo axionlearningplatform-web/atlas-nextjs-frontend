@@ -34,7 +34,7 @@ function MarkdownInline({ value, fallback = "" }) {
   if (!content) return null
 
   return (
-    <span className="axion-question-math min-w-0 break-words [overflow-wrap:anywhere] [&_.katex]:whitespace-normal">
+    <span className="atlas-question-math min-w-0 break-words [overflow-wrap:anywhere] [&_.katex]:whitespace-normal">
       <ReactMarkdown
         remarkPlugins={[remarkMath]}
         rehypePlugins={[rehypeKatex]}

@@ -65,7 +65,7 @@ const nextId = () => `s${Date.now().toString(36)}${(idCounter += 1)}`
 
 function timelineOn() {
   try {
-    return window.localStorage?.getItem("axionVoiceTimeline") === "1"
+    return window.localStorage?.getItem("atlasVoiceTimeline") === "1"
   } catch {
     return false
   }
@@ -226,7 +226,7 @@ export class StreamConversation {
     this.onMessages(messages)
   }
 
-  // Timing readout for real devices: localStorage.axionVoiceTimeline = "1", then reload.
+  // Timing readout for real devices: localStorage.atlasVoiceTimeline = "1", then reload.
   // Every step in ms after the student's last sound.
   log(event, since = this.ear?.lastSoundAt) {
     if (since && timelineOn()) console.info(`[voice stream] +${Math.round(performance.now() - since)} ms ${event}`)

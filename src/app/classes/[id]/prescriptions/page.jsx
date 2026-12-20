@@ -34,7 +34,7 @@ function Prescriptions({ cls }) {
         </div>
       ) : (
         <EmptyState icon={ClipboardList} title="Prescriptions are coming">
-          Axion already stores them, but there is no way to create one on this website yet. A Head Coordinator can
+          Atlas already stores them, but there is no way to create one on this website yet. A Head Coordinator can
           add one in Django Admin for testing.
         </EmptyState>
       )}

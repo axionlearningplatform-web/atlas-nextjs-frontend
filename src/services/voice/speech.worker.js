@@ -28,6 +28,7 @@ env.useBrowserCache = true
 const MODEL = "onnx-community/moonshine-base-ONNX" // v1 fallback
 const V2_REVISION = "3c59ebafc67091803df529732365a259b0cc7b8a" // pinned
 const V2_URL = `https://huggingface.co/Masterx/moonshine-streaming-medium-ONNX/resolve/${V2_REVISION}/`
+// Named before the rename to Atlas; kept so students do not download the model again.
 const V2_CACHE = "axion-moonshine-v2-medium"
 // Download sizes, for the progress bar before each file's own size is known.
 const V2_SIZES = {

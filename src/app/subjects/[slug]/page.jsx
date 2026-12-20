@@ -173,7 +173,7 @@ function CourseStudents({ course }) {
         <Loader2 className="size-5 animate-spin text-[#8C877A]" />
       ) : !students.length ? (
         <EmptyState icon={Users} title="Nobody yet">
-          Students appear here when they open Axion from the linked Canvas course.
+          Students appear here when they open Atlas from the linked Canvas course.
         </EmptyState>
       ) : (
         <div className="max-h-[560px] overflow-auto rounded-2xl border border-[#2E2C26] bg-[#1F1D19]">

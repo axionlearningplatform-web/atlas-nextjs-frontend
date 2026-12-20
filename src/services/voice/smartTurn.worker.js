@@ -17,6 +17,7 @@ import * as ort from "onnxruntime-web"
 
 const REVISION = "f766f81d3cfdf7737ac64aad813d91bbfd56bf93" // pinned: v3.2
 const MODEL_URL = `https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/${REVISION}/smart-turn-v3.2-gpu.onnx`
+// Named before the rename to Atlas; kept so students do not download the model again.
 const CACHE = "axion-smart-turn-v3.2"
 const SAMPLES = 8 * 16000
 

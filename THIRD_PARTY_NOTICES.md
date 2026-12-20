@@ -1,7 +1,7 @@
 # Third-party models and notices
 
-Model files that Axion downloads into the student's browser for the voice tutor (they are fetched
-from Hugging Face at runtime and cached on the device; Axion does not redistribute them itself).
+Model files that Atlas downloads into the student's browser for the voice tutor (they are fetched
+from Hugging Face at runtime and cached on the device; Atlas does not redistribute them itself).
 
 | Model | Used for | Author | Licence | Changes |
 | --- | --- | --- | --- | --- |
@@ -15,6 +15,6 @@ the work is used.
 ## Cloud AI models (server side)
 
 Curriculum tag suggestions and the TikZ diagram assistant call models hosted by DeepInfra from
-Axion's backend (`meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo` and `Qwen/Qwen3.5-9B`, and `deepseek-ai/DeepSeek-V4.1-Flash-1017` (DeepSeek, licence as listed on deepinfra.com) when "Complex image" is ticked). Nothing is
+Atlas's backend (`meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo` and `Qwen/Qwen3.5-9B`, and `deepseek-ai/DeepSeek-V4.1-Flash-1017` (DeepSeek, licence as listed on deepinfra.com) when "Complex image" is ticked). Nothing is
 downloaded to teachers' or students' devices. Their use is governed by DeepInfra's terms and each
 model's licence (Llama 3.1 Community License; Qwen3.5: Apache 2.0) as listed on deepinfra.com.

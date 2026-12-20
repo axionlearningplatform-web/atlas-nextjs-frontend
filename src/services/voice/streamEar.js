@@ -104,7 +104,7 @@ class StreamEar extends AudioWorkletProcessor {
     return true
   }
 }
-registerProcessor("axion-stream-ear", StreamEar)
+registerProcessor("atlas-stream-ear", StreamEar)
 `
 
 function toBase64(frames) {
@@ -216,7 +216,7 @@ export class StreamEar {
       URL.revokeObjectURL(url)
     }
     const source = this.context.createMediaStreamSource(this.microphone)
-    this.capture = new AudioWorkletNode(this.context, "axion-stream-ear")
+    this.capture = new AudioWorkletNode(this.context, "atlas-stream-ear")
     this.capture.port.onmessage = ({ data }) => this.onFrame(data)
     source.connect(this.capture) // never to the speakers
     await connected

@@ -88,7 +88,7 @@ export function NotAvailable({ title = "Not available", children }) {
         {children || "This page does not exist, or your account cannot open it. If you think it should, ask your coordinator."}
       </p>
       <Link href="/dashboard" className="mt-6 inline-flex items-center gap-2 text-[15px] font-medium text-[#A7B1D4] hover:text-[#C3CAE4]">
-        Back to My Axion <ArrowRight className="size-4" />
+        Back to My Atlas <ArrowRight className="size-4" />
       </Link>
     </Page>
   )

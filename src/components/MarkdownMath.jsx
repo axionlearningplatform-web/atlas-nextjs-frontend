@@ -40,7 +40,7 @@ export function MarkdownMath({ children, className }) {
   const markdown = prepareMarkdown(latexFirstPrepare(formatQuestionText(children, { markdown: true })))
 
   return (
-    <div className={cn("axion-question-math prose prose-invert max-w-none text-[#ECE8DF]", className)}>
+    <div className={cn("atlas-question-math prose prose-invert max-w-none text-[#ECE8DF]", className)}>
       <ReactMarkdown
         remarkPlugins={[remarkMath]}
         rehypePlugins={[[rehypeKatex, { macros: BOOKLET_MACROS, strict: "ignore" }]]}

@@ -17,6 +17,7 @@ import { modelBytes } from "./modelStore"
 
 const REVISION = "db4a768f5795e0f508187a34241fbeeef6ebb0d3" // pinned
 const BASE = `https://huggingface.co/ysdede/parakeet-tdt-0.6b-v2-onnx/resolve/${REVISION}/`
+// Named before the rename to Atlas; kept so students do not download the model again.
 const CACHE = "axion-parakeet-tdt-0.6b-v2"
 // parakeet.js's own onnxruntime-web (it needs 1.24.1, not the app's build)
 const WASM_PATHS = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.1/dist/"

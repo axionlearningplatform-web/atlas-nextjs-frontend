@@ -687,11 +687,11 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
             onContextMenu={(event) => event.preventDefault()}
           >
             <defs>
-              <pattern id="axion-diagram-editor-grid" width={GRID} height={GRID} patternUnits="userSpaceOnUse">
+              <pattern id="atlas-diagram-editor-grid" width={GRID} height={GRID} patternUnits="userSpaceOnUse">
                 <path d={`M ${GRID} 0 L 0 0 0 ${GRID}`} fill="none" stroke="var(--diagram-muted, #8f8378)" strokeOpacity="0.18" strokeWidth={0.6 * scale} />
               </pattern>
             </defs>
-            {grid && <rect x={view.x} y={view.y} width={view.w} height={view.h} fill="url(#axion-diagram-editor-grid)" pointerEvents="none" />}
+            {grid && <rect x={view.x} y={view.y} width={view.w} height={view.h} fill="url(#atlas-diagram-editor-grid)" pointerEvents="none" />}
             <rect x={0} y={0} width={shown.width} height={shown.height} fill="none" stroke="var(--diagram-muted, #8f8378)" strokeOpacity="0.35" strokeDasharray={`${6 * scale} ${5 * scale}`} strokeWidth={strokeW} pointerEvents="none" />
             {/* The diagram, rendered from the scene by our renderer (validated numbers, escaped text). */}
             <g dangerouslySetInnerHTML={{ __html: render.inner }} />

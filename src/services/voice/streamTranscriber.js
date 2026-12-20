@@ -95,7 +95,7 @@ class MicCapture extends AudioWorkletProcessor {
     return true
   }
 }
-registerProcessor("axion-stream-transcriber", MicCapture)
+registerProcessor("atlas-stream-transcriber", MicCapture)
 `
 
 export function streamTranscriberSupport() {
@@ -248,7 +248,7 @@ export class StreamTranscriber {
       URL.revokeObjectURL(url)
     }
     const source = this.audioContext.createMediaStreamSource(microphone)
-    this.capture = new AudioWorkletNode(this.audioContext, "axion-stream-transcriber")
+    this.capture = new AudioWorkletNode(this.audioContext, "atlas-stream-transcriber")
     this.capture.port.onmessage = ({ data }) => this.onMicSamples(data)
     source.connect(this.capture) // never to the speakers
     this.inputRate = this.audioContext.sampleRate

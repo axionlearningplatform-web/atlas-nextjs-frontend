@@ -3,6 +3,7 @@
 // against a Mac on the LAN) has no Cache API, so those browsers keep them in IndexedDB instead
 // of downloading hundreds of MB on every visit. Runs in workers and pages alike.
 
+// Named before the rename to Atlas; kept so students do not download the models again.
 const DB_NAME = "axion-models"
 const STORE = "files"
 

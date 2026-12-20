@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils"
 const STATE = {
   needs_decision: ["Needs a decision", "text-[#E0D4B0]"],
   blocked: ["Cannot import", "text-[#EDBDB5]"],
-  imported: ["In Axion", "text-[#8C877A]"],
+  imported: ["In Atlas", "text-[#8C877A]"],
 }
 
 const ANSWER_TONE = {
@@ -320,7 +320,7 @@ export const ImportQuestion = memo(function ImportQuestion({ question, batchId, 
         <button aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-3 py-3 pr-2 text-left" type="button" onClick={() => { if (open && editing) onEdit(null); setOpen(!open) }}>
           <span className="min-w-7 shrink-0 text-[14px] font-semibold text-[#D4D0C8]">{question.number}</span>
           <span className="min-w-0 flex-1">
-            <span className="block h-7 overflow-hidden [&_.axion-question-math]:truncate [&_.katex-display]:my-0">
+            <span className="block h-7 overflow-hidden [&_.atlas-question-math]:truncate [&_.katex-display]:my-0">
               <LatexSegmentPreview className="text-[14px] leading-7 text-[#CAC6BE]" value={first.replace(/\$\$/g, "$").replace(/\\d?frac(?![A-Za-z])/g, "\\tfrac").replace(/\\displaystyle(?![A-Za-z])|\s*\n\s*/g, " ")} />
             </span>
             <span className="mt-0.5 block text-[12px] text-[#8C877A]">

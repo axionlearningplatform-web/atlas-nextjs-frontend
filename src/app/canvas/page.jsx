@@ -145,7 +145,7 @@ function CanvasCourseRow({ item, courses, onChanged }) {
       </td>
       <td className="px-5 py-4 text-right">
         {(item.course || classLinked) && (
-          <Button variant="ghost" disabled={busy || !item.can_sync} onClick={sync} title={item.can_sync ? "" : "Turn on Names and Roles in the developer key, then open Axion once from this course"}>
+          <Button variant="ghost" disabled={busy || !item.can_sync} onClick={sync} title={item.can_sync ? "" : "Turn on Names and Roles in the developer key, then open Atlas once from this course"}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} Pull students now
           </Button>
         )}
@@ -166,7 +166,7 @@ export default function CanvasPage() {
   return (
     <Page eyebrow="Head Coordinator" title="Canvas" wide>
       <div className="grid gap-5">
-        <Step n={1} title="Create the Axion key" who="In Canvas · admin · once" done={connected}>
+        <Step n={1} title="Create the Atlas key" who="In Canvas · admin · once" done={connected}>
           <ol className="list-decimal space-y-1.5 pl-5">
             <li>
               Go to <b>Admin → Developer Keys</b> and click <b>+ Developer Key → + LTI Key</b>.
@@ -182,20 +182,20 @@ export default function CanvasPage() {
             </li>
           </ol>
           <div className="mt-4 rounded-xl border border-[#2E2C26] px-4">
-            <CopyRow label="A · Redirect URIs" value={data.axion.redirect_uri} />
-            <CopyRow label="B · Enter URL" value={data.axion.config_url} />
+            <CopyRow label="A · Redirect URIs" value={data.atlas.redirect_uri} />
+            <CopyRow label="B · Enter URL" value={data.atlas.config_url} />
           </div>
           <details className="mt-3 text-[13px] text-[#8C877A]">
             <summary className="cursor-pointer">Typing the key in by hand (Manual Entry)? Use these too</summary>
             <div className="mt-2 rounded-xl border border-[#2E2C26] px-4">
-              <CopyRow label="Target Link URI" value={data.axion.target_link_uri} />
-              <CopyRow label="OpenID Connect Initiation Url" value={data.axion.login_url} />
-              <CopyRow label="Public JWK URL" value={data.axion.jwk_url} />
+              <CopyRow label="Target Link URI" value={data.atlas.target_link_uri} />
+              <CopyRow label="OpenID Connect Initiation Url" value={data.atlas.login_url} />
+              <CopyRow label="Public JWK URL" value={data.atlas.jwk_url} />
             </div>
           </details>
         </Step>
 
-        <Step n={2} title="Connect it to Axion" who="Here · once" done={connected}>
+        <Step n={2} title="Connect it to Atlas" who="Here · once" done={connected}>
           {connected ? (
             data.connections.map((c) => (
               <p key={c.id}>
@@ -210,7 +210,7 @@ export default function CanvasPage() {
           )}
         </Step>
 
-        <Step n={3} title="Add Axion to a Canvas course" who="In Canvas · teacher · each course" done={opened}>
+        <Step n={3} title="Add Atlas to a Canvas course" who="In Canvas · teacher · each course" done={opened}>
           <ol className="list-decimal space-y-1.5 pl-5">
             <li>
               In the Canvas course, go to <b>Settings → Apps → + App</b>.
@@ -221,14 +221,14 @@ export default function CanvasPage() {
               <b>Submit</b>, then <b>Install</b>.
             </li>
             <li>
-              Click <b>Axion</b> in the course menu on the left. The course then appears below.
+              Click <b>Atlas</b> in the course menu on the left. The course then appears below.
             </li>
           </ol>
         </Step>
 
-        <Step n={4} title="Choose its Axion course" who="Here · each course" done={linked}>
+        <Step n={4} title="Choose its Atlas course" who="Here · each course" done={linked}>
           <p>
-            Pick the Axion course next to the Canvas course below. That&apos;s it: students who click <b>Axion</b> in Canvas
+            Pick the Atlas course next to the Canvas course below. That&apos;s it: students who click <b>Atlas</b> in Canvas
             land on that course&apos;s list, ready for their teacher to add them to a class.
           </p>
         </Step>
@@ -248,7 +248,7 @@ export default function CanvasPage() {
           </div>
         ) : (
           <EmptyState icon={Link2} title="No Canvas courses yet">
-            A Canvas course shows up here the first time someone opens Axion from it.
+            A Canvas course shows up here the first time someone opens Atlas from it.
           </EmptyState>
         )}
       </section>

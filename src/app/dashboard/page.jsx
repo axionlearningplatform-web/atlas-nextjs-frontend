@@ -206,7 +206,7 @@ export default function DashboardPage() {
 
         {nothing && !waiting.length && (
           <EmptyState icon={GraduationCap} title="You are not in any class yet" className="mt-14">
-            Your teacher adds you with your email address, or you join automatically when you open Axion from your Canvas
+            Your teacher adds you with your email address, or you join automatically when you open Atlas from your Canvas
             course.
           </EmptyState>
         )}

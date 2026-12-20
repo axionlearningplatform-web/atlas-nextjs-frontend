@@ -11,9 +11,9 @@ export default function BrandLink({displayName, className}){
     >
         <Package2 className="h-6 w-6" />
         {displayName ? 
-             <span>Axion</span>
+             <span>Atlas</span>
             : 
-            <span className="sr-only">Axion</span>
+            <span className="sr-only">Atlas</span>
         }
     </Link>
 }

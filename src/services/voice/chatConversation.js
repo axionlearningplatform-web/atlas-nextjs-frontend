@@ -83,12 +83,12 @@ const REALTIME_DRAFT_POLICY = {
 const WRAP_UP_WORDS = /\b(miss(ed|ing)|needed to|should have|forgot|not|recalculate|however|actually|instead|rather than)\b|[.,;]\s*but\b/i
 
 // Timing readout for real devices (e.g. iPad Safari): in the browser console run
-//   localStorage.axionVoiceTimeline = "1"   (then reload; delete it to switch off)
+//   localStorage.atlasVoiceTimeline = "1"   (then reload; delete it to switch off)
 // and each reply logs, in ms after the student's last sound: turn end, the reply's first
 // words, its first audio, and when that audio is scheduled to be heard.
 function timelineOn() {
   try {
-    return typeof window !== "undefined" && window.localStorage?.getItem("axionVoiceTimeline") === "1"
+    return typeof window !== "undefined" && window.localStorage?.getItem("atlasVoiceTimeline") === "1"
   } catch {
     return false
   }

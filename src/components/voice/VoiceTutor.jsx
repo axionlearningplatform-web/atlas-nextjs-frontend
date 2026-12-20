@@ -239,7 +239,7 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
   // TEMPORARY, to compare the two: voice replies early (quicker, some are thrown away) or once certain.
   const [earlyVoice, setEarlyVoice] = useState(() => {
     try {
-      return window.localStorage.getItem("axionVoiceEarly") === "1"
+      return window.localStorage.getItem("atlasVoiceEarly") === "1"
     } catch {
       return false
     }
@@ -611,7 +611,7 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
               setEarlyVoice(checked)
               if (chatRef.current) chatRef.current.earlyVoice = checked
               try {
-                window.localStorage.setItem("axionVoiceEarly", checked ? "1" : "0")
+                window.localStorage.setItem("atlasVoiceEarly", checked ? "1" : "0")
               } catch {
                 // private browsing: not remembered
               }

@@ -10,6 +10,8 @@ import { AiUsage } from "@/components/bookletImport/AiUsage"
 import { ImportForm } from "@/components/bookletImport/ImportForm"
 import { ImportQuestion } from "@/components/bookletImport/ImportQuestion"
 import { ImportReport } from "@/components/bookletImport/ImportReport"
+import { useLeaveGuard } from "@/components/bookletImport/LeaveGuard"
+import { SavedScrapes } from "@/components/bookletImport/SavedScrapes"
 import { generateAnswers } from "@/components/bookletImport/SolutionPanel"
 import { useArrange } from "@/components/bookletImport/useArrange"
 import { Button } from "@/components/ui/button"
@@ -75,22 +77,36 @@ function Summary({ batch }) {
   )
 }
 
-/** Ticks and typed decisions of an import, kept in this browser so that a reload loses nothing. */
-function remembered(batchId) {
+async function saveScrape(batchId, picks, decisions) {
   try {
-    return JSON.parse(window.localStorage.getItem(`axion-import-${batchId}`)) || {}
+    const response = await fetch(`/api/questions/imports/${batchId}/save/`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ picks, decisions }),
+    })
+    return response.ok
   } catch {
-    return {}
+    return false
   }
 }
 
+const snapshot = (picks, decisions) => JSON.stringify({ picks, decisions })
+const NOTHING = snapshot({}, {})
+
 const shorten = (text) => text.replace(/\s+/g, " ").trim().slice(0, 70)
 
-function Preview({ batch, slug, mutate, onReset }) {
-  const [kept] = useState(() => remembered(batch.id))
-  // Nothing is chosen until a teacher has looked at it.
+function Preview({ batch, slug, mutate }) {
+  // A saved scrape opens where it was saved; otherwise nothing is chosen until a teacher has looked at it.
+  const kept = batch.saved ? batch.progress || {} : {}
   const [picks, setPicks] = useState(kept.picks || {}) // question id -> bool
   const [decisions, setDecisions] = useState(kept.decisions || {})
+  // Saving keeps the scrape on the list. Splits and answers are stored as they happen; what saving
+  // adds is the ticks and decisions, so for a saved scrape only those can be unsaved.
+  const [listed, setListed] = useState(Boolean(batch.saved))
+  const [savedAs, setSavedAs] = useState(() => (batch.saved ? snapshot(kept.picks || {}, kept.decisions || {}) : NOTHING))
+  const [touched, setTouched] = useState(false) // an unsaved scrape had splits, answers or sends
+  const [saveState, setSaveState] = useState("") // "" | "saving" | "saved" | "failed"
   const [editing, setEditing] = useState(null) // id of the question being changed
   const [fresh, setFresh] = useState(() => new Set()) // made by a split just now, so shown open
   const [history, setHistory] = useState([]) // what undo goes back to
@@ -105,14 +121,6 @@ function Preview({ batch, slug, mutate, onReset }) {
     refreshInterval: (latest) => (Object.values(latest?.jobs || {}).some(isPending) ? 4000 : 0),
   })
   const jobs = answers?.jobs
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(`axion-import-${batch.id}`, JSON.stringify({ picks, decisions }))
-    } catch {
-      // Private mode or a full disk: the page still works.
-    }
-  }, [batch.id, decisions, picks])
 
   const onFailed = useCallback(() => {
     setHistory([])
@@ -142,6 +150,7 @@ function Preview({ batch, slug, mutate, onReset }) {
     setHistory((current) => [...current.slice(-49), { before, typed, after: next.map((question) => question.id) }])
     setNotice({ message, without })
     setFresh((current) => new Set([...current, ...made]))
+    setTouched(true)
     if (next.length > 2) setEditing(null) // split completely: there is nothing left to take apart
     forget(replace)
     refreshAfter(change(replace, next))
@@ -151,6 +160,7 @@ function Preview({ batch, slug, mutate, onReset }) {
     const last = history[history.length - 1]
     if (!last) return
     setHistory(history.slice(0, -1))
+    setTouched(true)
     setNotice(history.length > 1 ? { message: "Undone." } : null)
     forget(last.after, last.typed)
     refreshAfter(change(last.after, last.before.map((question) => ({ ...question, from: last.after }))))
@@ -168,6 +178,7 @@ function Preview({ batch, slug, mutate, onReset }) {
 
   const onRestore = useCallback((id) => {
     setEditing(null)
+    setTouched(true)
     const job = restore(id)
     job.then((data) => {
       if (!data) return
@@ -216,10 +227,14 @@ function Preview({ batch, slug, mutate, onReset }) {
   const following = open && rows[rows.indexOf(open) + 1]
   const nextOne = following?.question.section_id === open?.question.section_id ? others.find((item) => item.question === following?.question) : undefined
 
-  const onAnswered = useCallback(() => refreshAnswers(), [refreshAnswers])
+  const onAnswered = useCallback(() => {
+    setTouched(true)
+    return refreshAnswers()
+  }, [refreshAnswers])
 
   async function writeAnswers() {
     setStarting(true)
+    setTouched(true)
     setStartError("")
     try {
       if (saving && !await saved()) throw new Error("A change was not saved. Check the questions and try again.")
@@ -235,6 +250,7 @@ function Preview({ batch, slug, mutate, onReset }) {
   async function send() {
     if (saving && !await saved()) return
     stopRef.current = false
+    setTouched(true)
     setProgress({ done: 0, total: queue.length })
     for (let index = 0; index < queue.length && !stopRef.current; index += 1) {
       const { question } = queue[index]
@@ -245,8 +261,43 @@ function Preview({ batch, slug, mutate, onReset }) {
     setProgress(null)
   }
 
+  const current = snapshot(picks, decisions)
+  const finished = rows.length > 0 && rows.every((row) => row.entryId)
+  const dirty = !finished && (listed ? current !== savedAs : touched || current !== NOTHING)
+
+  async function saveNow() {
+    setSaveState("saving")
+    if (saving && !await saved()) {
+      setSaveState("failed")
+      return false
+    }
+    const ok = await saveScrape(batch.id, picks, decisions)
+    if (ok) {
+      setListed(true)
+      setSavedAs(current)
+      setTouched(false)
+    }
+    setSaveState(ok ? "saved" : "failed")
+    return ok
+  }
+
+  const { leave, dialog } = useLeaveGuard({ dirty, listed, onSave: saveNow })
+  const exit = () => leave(`/subjects/${slug}/scrape`)
+
   return (
     <div className="grid gap-8 pb-28">
+      {dialog}
+      {finished && (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] px-5 py-4">
+          <div>
+            <p className="flex items-center gap-2 text-[15px] font-medium text-[#ECE8DF]"><span className="size-1.5 rounded-full bg-[#9DBF98]" aria-hidden />Every question from this booklet is in moderation.</p>
+            <p className="mt-1 text-[13px] text-[#8C877A]">This scrape is closed. Make further changes in moderation.</p>
+          </div>
+          <Button className="h-10 rounded-xl border-[#ECE8DF] bg-[#ECE8DF] px-4 text-[13.5px] font-medium text-[#1B1A16] hover:bg-[#F7F4EE]" type="button" onClick={exit}>
+            Back to scrapes
+          </Button>
+        </div>
+      )}
       <Summary batch={batch} />
       <ImportReport batch={batch} />
 
@@ -270,7 +321,7 @@ function Preview({ batch, slug, mutate, onReset }) {
               {open.length > 0 && (
                 <button
                   className="h-9 text-[13px] text-[#A7B1D4] underline-offset-4 hover:underline disabled:opacity-40"
-                  disabled={Boolean(progress)}
+                  disabled={Boolean(progress) || finished}
                   type="button"
                   onClick={() => setPicks((current) => ({ ...current, ...Object.fromEntries(open.map((row) => [row.question.id, !all])) }))}
                 >
@@ -289,7 +340,7 @@ function Preview({ batch, slug, mutate, onReset }) {
                 targets={editing === question.id ? others : undefined}
                 job={jobs?.[question.id]}
                 key={question.id}
-                locked={Boolean(progress)}
+                locked={Boolean(progress) || finished}
                 picked={picked}
                 question={question}
                 result={results[question.id]}
@@ -339,6 +390,7 @@ function Preview({ batch, slug, mutate, onReset }) {
                   toReview && `${plural(toReview, "answer")} to review`,
                   unwritten.length && `${plural(unwritten.length, "answer")} not written`,
                   startError,
+                  saveState === "failed" && "The scrape could not be saved",
                   answersError && !answers && "The state of the answers could not be loaded",
                 ].filter(Boolean).join(". ") || (queue.length ? `${plural(queue.length, "question")} ready to send` : "Select the questions you are happy with")}
           </p>
@@ -349,15 +401,27 @@ function Preview({ batch, slug, mutate, onReset }) {
               </Button>
             ) : (
               <>
-                <Button className="h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[#ADA898]" type="button" variant="outline" onClick={onReset}>
-                  New import
+                <Button className="h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[#ADA898]" type="button" variant="outline" onClick={exit}>
+                  Exit
                 </Button>
-                {unwritten.length > 0 && (
+                {!finished && (
+                  <Button
+                    className="h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[#ADA898]"
+                    disabled={saveState === "saving" || (listed && !dirty)}
+                    type="button"
+                    variant="outline"
+                    onClick={saveNow}
+                  >
+                    {saveState === "saving" ? <Loader2 className="size-4 animate-spin" /> : null}
+                    {listed && !dirty ? "Saved" : listed ? "Save progress" : "Save scrape"}
+                  </Button>
+                )}
+                {unwritten.length > 0 && !finished && (
                   <Button className="h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[#A7B1D4]" disabled={starting} type="button" variant="outline" onClick={writeAnswers}>
                     Write {plural(unwritten.length, "answer")} with AI
                   </Button>
                 )}
-                <Button className="h-10 rounded-[6px] bg-[#ECE8DF] px-5 font-semibold text-[#191711] hover:bg-[#ECE8DF]" disabled={!queue.length} type="button" onClick={send}>
+                <Button className="h-10 rounded-[6px] bg-[#ECE8DF] px-5 font-semibold text-[#191711] hover:bg-[#ECE8DF]" disabled={!queue.length || finished} type="button" onClick={send}>
                   Send {queue.length} to moderation
                 </Button>
               </>
@@ -403,7 +467,10 @@ function BookletImport({ slug }) {
           : "Upload an ACE Maths LaTeX booklet."}
       </p>
       {!importId && (subject ? (
-        <ImportForm subject={subject} onDone={(data) => show(data.id)} />
+        <>
+          <ImportForm subject={subject} onDone={(data) => show(data.id)} />
+          <SavedScrapes subject={subject} onOpen={show} />
+        </>
       ) : !subjectsLoading && (
         <p className="text-[14px] text-[#8C877A]">You need access to this subject to import questions.</p>
       ))}
@@ -415,11 +482,11 @@ function BookletImport({ slug }) {
           <p>This import could not be opened.</p>
           <div className="flex gap-2">
             <Button type="button" variant="outline" onClick={() => mutate()}>Try again</Button>
-            <Button type="button" variant="outline" onClick={() => show("")}>New import</Button>
+            <Button type="button" variant="outline" onClick={() => show("")}>Back to scrapes</Button>
           </div>
         </div>
       )}
-      {importId && batch && <Preview batch={batch} key={batch.id} mutate={mutate} slug={slug} onReset={() => show("")} />}
+      {importId && batch && <Preview batch={batch} key={batch.id} mutate={mutate} slug={slug} />}
     </main>
   )
 }

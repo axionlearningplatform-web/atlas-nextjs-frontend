@@ -26,7 +26,7 @@ async function forward(request, context, method) {
   try {
     upstream = await fetch(`${DJANGO_API_ENDPOINT}/${djangoPath(path)}${query}`, { method, headers, body, cache: "no-store" })
   } catch {
-    return NextResponse.json({ detail: "The Axion server could not be reached. Try again." }, { status: 502 })
+    return NextResponse.json({ detail: "The Atlas server could not be reached. Try again." }, { status: 502 })
   }
   const data = await upstream.json().catch(() => ({ detail: `The server returned HTTP ${upstream.status}.` }))
   return NextResponse.json(data, { status: upstream.status, headers: { "Cache-Control": "no-store" } })

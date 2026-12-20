@@ -27,7 +27,7 @@ import {
 } from "lucide-react"
 
 import AccountDropdown from "@/components/layout/AccountDropdown"
-import BrandMark from "@/components/layout/BrandMark"
+import { BrandLockup } from "@/components/layout/BrandMark"
 import { useAuth } from "@/components/authProvider"
 import { useClassDetail } from "@/components/org/OrgUI"
 import fetcher from "@/lib/fetcher"
@@ -335,7 +335,7 @@ function ContextSwitcher({ collapsed, current, options }) {
           )}
         >
           <div onMouseEnter={() => hide()}>
-            <SwitcherRow mark={<Home className="size-3.5" strokeWidth={1.6} />} title="My Axion" detail="Home" active={current.key === "home"} onClick={() => go("/dashboard")} />
+            <SwitcherRow mark={<Home className="size-3.5" strokeWidth={1.6} />} title="My Atlas" detail="Home" active={current.key === "home"} onClick={() => go("/dashboard")} />
           </div>
           {options.map((section) => (
             <div key={section.title}>
@@ -526,8 +526,8 @@ export default function AppShell({ children }) {
 
   // Who you are here, shown with your name at the bottom of the sidebar.
   let access = me?.head_coordinator ? "Head Coordinator" : "Member"
-  let current = { key: "home", mark: <Home className="size-4" strokeWidth={1.6} />, title: "My Axion", detail: "Workspace" }
-  const trail = [{ label: "My Axion", href: "/dashboard" }]
+  let current = { key: "home", mark: <Home className="size-4" strokeWidth={1.6} />, title: "My Atlas", detail: "Workspace" }
+  const trail = [{ label: "My Atlas", href: "/dashboard" }]
 
   if (place.kind === "class") {
     if (cls) {
@@ -593,9 +593,8 @@ export default function AppShell({ children }) {
         )}
       >
         <div className={cn("flex h-16 shrink-0 items-center px-5", collapsed && "justify-center px-0")}>
-          <Link href="/dashboard" className="flex items-center gap-3" aria-label="Axion home">
-            <BrandMark />
-            {!collapsed && <span className="text-[19px] leading-none tracking-[-0.01em] text-[#ECE8DF] font-semibold">Axion</span>}
+          <Link href="/dashboard" className="flex items-center" aria-label="ACE Atlas home">
+            <BrandLockup collapsed={collapsed} />
           </Link>
         </div>
 
@@ -646,7 +645,7 @@ export default function AppShell({ children }) {
 
           {place.kind === "home" && (
             <>
-              <NavItem href="/dashboard" icon={Home} label="My Axion" active={pathname === "/dashboard"} collapsed={collapsed} />
+              <NavItem href="/dashboard" icon={Home} label="My Atlas" active={pathname === "/dashboard"} collapsed={collapsed} />
               {me?.head_coordinator && (
                 <NavItem href="/canvas" icon={Link2} label="Canvas" active={pathname === "/canvas"} collapsed={collapsed} />
               )}

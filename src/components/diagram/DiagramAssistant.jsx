@@ -5,7 +5,7 @@
 // image, and the diagram updates in place.
 //
 // Privacy: the reference image lives only in this component's memory (and a revocable object
-// URL for the thumbnail). It is sent once with the request to Axion's server, which passes it to
+// URL for the thumbnail). It is sent once with the request to Atlas's server, which passes it to
 // the AI model for that request only and never stores or logs it. Cleared after every run,
 // including failures and Cancel. Later edits use a short text description of it instead.
 

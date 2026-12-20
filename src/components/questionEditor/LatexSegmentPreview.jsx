@@ -25,7 +25,7 @@ function KaTeXBlock({ tex }) {
         errorColor: "#76736B",
       })
     } catch {
-      return `<span class="axion-katex-fallback">${escapeTextHtml(tex)}</span>`
+      return `<span class="atlas-katex-fallback">${escapeTextHtml(tex)}</span>`
     }
   }, [tex])
   return (
@@ -45,7 +45,7 @@ function KaTeXInline({ tex }) {
         errorColor: "#76736B",
       })
     } catch {
-      return `<span class="axion-katex-fallback">${escapeTextHtml(tex)}</span>`
+      return `<span class="atlas-katex-fallback">${escapeTextHtml(tex)}</span>`
     }
   }, [tex])
   return (
@@ -73,7 +73,7 @@ export function LatexSegmentPreview({ value, className, emptyMessage }) {
   return (
     <div
       className={cn(
-        "axion-question-math max-w-none break-words text-[15px] leading-[1.7] text-[#ECE8DF]",
+        "atlas-question-math max-w-none break-words text-[15px] leading-[1.7] text-[#ECE8DF]",
         className
       )}
     >
