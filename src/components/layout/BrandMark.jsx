@@ -1,75 +1,95 @@
+"use client"
+
+import { useId } from "react"
 import { cn } from "@/lib/utils"
 
-// The ACE mark, drawn for the sidebar: the tutoring centre's split letters (solid strokes against thin
-// double lines), set side by side instead of staggered so they fit a sidebar row, in the site's
-// periwinkle, upright. `letter` draws only the A, for the collapsed sidebar.
+// The ACE Atlas logo, drawn for the sidebar: the tutoring centre's split letters (solid strokes against
+// thin double lines) set side by side in the site's periwinkle, a thin rule as tall as the E, then
+// "Atlas" in Outfit with a cut in its A. `letter` draws only the A, for the collapsed sidebar.
+// Units: the ACE letters run from y=30 to the baseline at y=280.
 
-const SOLID = "#8D9AC4"
-const THIN = "#A7B1D4"
-// The A's left leg starts just left of x=0; this shift keeps it inside the box.
-const SHIFT = "translate(1 0)"
+const FROM = "#8494D0"
+const TO = "#A9B4DE"
 // Thin enough to read as a double line, thick enough to stay visible at sidebar size.
-const HAIR = 2.3
+const HAIR = 9
 
-function A() {
+// "Atlas": Outfit at this size puts its capitals just under the ACE letters.
+const WORD_X = 1210
+const WORD_SIZE = 326
+
+function A({ paint }) {
   return (
     <>
-      <polygon points="13.2,1 20.8,1 6.8,56 -0.8,56" fill={SOLID} />
-      <line x1="27" y1="1" x2="38.4" y2="56" stroke={THIN} strokeWidth={HAIR} />
-      <line x1="22.4" y1="9" x2="29.6" y2="45.6" stroke={THIN} strokeWidth={HAIR} />
-      <rect x="6" y="39.4" width="22.4" height="6.2" fill={SOLID} />
+      <polygon points="148,30 186,30 130,280 84,280" fill={paint} />
+      <line x1="198" y1="30" x2="262" y2="280" stroke={paint} strokeWidth={HAIR} />
+      <line x1="222" y1="30" x2="304" y2="280" stroke={paint} strokeWidth={HAIR} />
+      <rect x="118" y="186" width="120" height="22" fill={paint} />
     </>
   )
 }
 
-function C() {
+function C({ paint }) {
   return (
     <>
-      <path d="M74.82 13.22 A15 24 0 0 0 48 28" fill="none" stroke={SOLID} strokeWidth="7.2" />
-      <path d="M44.63 32.32 A18.6 27.6 0 0 0 78.05 44.22" fill="none" stroke={THIN} strokeWidth={HAIR} />
-      <path d="M51.74 31.19 A11.4 20.4 0 0 0 72.22 39.99" fill="none" stroke={THIN} strokeWidth={HAIR} />
+      <path d="M525.23 88.51 A98 108 0 0 0 350.54 166.29" fill="none" stroke={paint} strokeWidth="30" />
+      <path d="M341.05 171.7 A108 120 0 0 0 536.47 223.83" fill="none" stroke={paint} strokeWidth={HAIR} />
+      <path d="M368.78 167.53 A80 90 0 0 0 509.28 212.85" fill="none" stroke={paint} strokeWidth={HAIR} />
     </>
   )
 }
 
-function E() {
+function E({ paint }) {
   return (
     <>
-      <path d="M118 0.9 H88.9 V26" fill="none" stroke={THIN} strokeWidth={HAIR} />
-      <path d="M116 7.1 H95.1 V26" fill="none" stroke={THIN} strokeWidth={HAIR} />
-      <rect x="88" y="30" width="7.2" height="26" fill={SOLID} />
-      <rect x="88" y="30" width="26" height="6.4" fill={SOLID} />
-      <rect x="88" y="49.6" width="32" height="6.4" fill={SOLID} />
+      <path d="M785 34.5 H609.5 V140" fill="none" stroke={paint} strokeWidth={HAIR} />
+      <path d="M770 68.5 H643.5 V140" fill="none" stroke={paint} strokeWidth={HAIR} />
+      <rect x="605" y="160" width="36" height="120" fill={paint} />
+      <rect x="605" y="160" width="180" height="26" fill={paint} />
+      <rect x="605" y="254" width="180" height="26" fill={paint} />
     </>
   )
 }
 
 export default function BrandMark({ className, letter = false }) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "")
+  const paint = `url(#ace-${id})`
+  const cut = `cut-${id}`
   return (
     <svg
-      viewBox={letter ? "0 -1 41 59" : "0 -1 122 59"}
+      viewBox={letter ? "74 22 240 266" : "74 22 1880 266"}
       className={cn("h-6 w-auto shrink-0 overflow-visible", className)}
       aria-hidden
     >
-      <g transform={SHIFT}>
-        <A />
-        {!letter && <C />}
-        {!letter && <E />}
-      </g>
+      <defs>
+        <linearGradient id={`ace-${id}`} x1="80" x2="790" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={FROM} />
+          <stop offset="1" stopColor={TO} />
+        </linearGradient>
+        {!letter && (
+          <mask id={cut} maskUnits="userSpaceOnUse" x="1100" y="0" width="900" height="300">
+            <rect x="1100" y="0" width="900" height="300" fill="#fff" />
+            {/* The gap across the A's left leg, just above its crossbar. */}
+            <rect x={WORD_X - 20} y={280 - 0.296 * WORD_SIZE} width={0.4 * WORD_SIZE} height={0.053 * WORD_SIZE} fill="#000" />
+          </mask>
+        )}
+      </defs>
+      <A paint={paint} />
+      {!letter && (
+        <>
+          <C paint={paint} />
+          <E paint={paint} />
+          <rect x="1015" y="30" width="10" height="250" fill="#5A564C" />
+          <text x={WORD_X} y="280" mask={`url(#${cut})`} className="font-brand" fontSize={WORD_SIZE} fontWeight="400" fill="#ECE8DF">
+            Atlas
+          </text>
+        </>
+      )}
     </svg>
   )
 }
 
-// The full name next to the mark: "ACE" is the mark itself, "Atlas" is set in type.
+// The whole logo is one drawing; collapsed, only the A.
 export function BrandLockup({ collapsed = false, className }) {
   if (collapsed) return <BrandMark letter className={cn("h-7", className)} />
-  return (
-    <span className={cn("flex items-center", className)}>
-      <BrandMark className="h-[24px]" />
-      {/* A thin rule between the mark and the name, as tall as the E. */}
-      <span aria-hidden className="mx-3.5 h-[22px] w-px bg-[#5A564C]" />
-      {/* Outfit, light and geometric; its capitals sit below the ACE letters. */}
-      <span className="font-brand text-[25px] font-light leading-none tracking-[-0.005em] text-[#ECE8DF]">Atlas</span>
-    </span>
-  )
+  return <BrandMark className={cn("h-[24px]", className)} />
 }

@@ -16,7 +16,7 @@ const sans = Inter({
 const brand = Outfit({
   variable: "--font-outfit",
   subsets: ["latin"],
-  weight: ["300"],
+  weight: ["400"],
 });
 
 const mono = IBM_Plex_Mono({
