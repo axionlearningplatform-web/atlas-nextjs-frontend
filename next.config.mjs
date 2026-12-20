@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactCompiler: true,
+  // Don't advertise the framework in every response.
+  poweredByHeader: false,
   // Dev only: let other devices on the home Wi-Fi (e.g. the iPad) load Next's JS.
   allowedDevOrigins: ["192.168.*.*"],
   /**
@@ -25,6 +27,9 @@ const nextConfig = {
         headers: [
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Cross-Origin-Embedder-Policy", value: "credentialless" },
+          // Browsers must not guess file types (blocks a class of upload/XSS tricks).
+          // No X-Frame-Options: Canvas shows the site inside an iframe.
+          { key: "X-Content-Type-Options", value: "nosniff" },
         ],
       },
     ];
