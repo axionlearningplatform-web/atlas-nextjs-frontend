@@ -129,11 +129,12 @@ function TikzError({ error, compact = false }) {
  * A TikZ diagram, compiled by the server, so it looks exactly as it will be saved. While an edit
  * compiles, or when it has an error, the last picture that worked stays up instead of vanishing.
  */
-export function TikzInlinePreview({ code }) {
+export function TikzInlinePreview({ code, previous = "" }) {
   const source = String(code || "").trim()
   const settled = useDebouncedValue(source, drawn.has(source) ? 0 : 250)
   const [result, setResult] = useState(() => ({ code: source, svg: drawn.get(source) || "", error: null }))
-  const [lastGood, setLastGood] = useState(() => drawn.get(source) || "")
+  // `previous`: a picture to keep showing until this code has compiled (e.g. the diagram before an edit).
+  const [lastGood, setLastGood] = useState(() => drawn.get(source) || previous || "")
 
   useEffect(() => {
     if (!settled) return

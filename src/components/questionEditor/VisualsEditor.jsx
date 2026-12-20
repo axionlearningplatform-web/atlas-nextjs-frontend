@@ -4,6 +4,7 @@ import { useState } from "react"
 import { ChevronDown, Plus, Trash2 } from "lucide-react"
 
 import { DiagramAssistant } from "@/components/diagram/DiagramAssistant"
+import { TikzInlinePreview } from "@/components/questionEditor/previewPanel"
 import { SvgSourcePreview } from "@/components/diagram/SvgSourcePreview"
 import { SvgVisualEditor } from "@/components/diagram/SvgVisualEditor"
 import { Button } from "@/components/ui/button"
@@ -39,6 +40,8 @@ export function TikzVisualsEditor({ visuals, onChange, subjectId = null, questio
   const normalized = Array.isArray(visuals) ? visuals : []
   // "Clear editor" on an SVG visual remounts its editor, so its undo history starts fresh too.
   const [clears, setClears] = useState({})
+  // The picture each TikZ visual had before its code was edited, shown until the edit has compiled.
+  const [before, setBefore] = useState({})
 
   function updateVisual(index, updates) {
     const next = [...normalized]
@@ -163,6 +166,12 @@ export function TikzVisualsEditor({ visuals, onChange, subjectId = null, questio
                 aria-label="Rendered diagram"
                 dangerouslySetInnerHTML={{ __html: uniqueSvgIds(visual.svg) }}
               />
+            ) : !isSvgVisual(visual) && visual.code?.trim() ? (
+              // Editing the code clears the saved picture (the server draws it again on save), so show the
+              // live preview of the code as it is now: the last working picture stays up while it compiles.
+              <div className="rounded-2xl border border-[#2E2C26]/55 bg-[#1B1A16] px-3 [&_svg]:max-h-[260px]" aria-label="Rendered diagram">
+                <TikzInlinePreview code={visual.code} previous={before[visual.id]} />
+              </div>
             ) : null}
             {!isSvgVisual(visual) && (
             <details className="group/code" open={Boolean(visual.code?.trim()) && !visual.ai_spec}>
@@ -175,7 +184,10 @@ export function TikzVisualsEditor({ visuals, onChange, subjectId = null, questio
                 placeholder="Paste TikZ code here, e.g. \\begin{tikzpicture} ..."
                 spellCheck={false}
                 value={visual.code || ""}
-                onChange={(event) => updateVisual(index, { code: event.target.value, svg: "" })}
+                onChange={(event) => {
+                  if (visual.svg) setBefore((current) => ({ ...current, [visual.id]: visual.svg }))
+                  updateVisual(index, { code: event.target.value, svg: "" })
+                }}
               />
             </details>
             )}
