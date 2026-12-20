@@ -8,7 +8,7 @@ export default function ClassProgressPage() {
   return (
     <ClassFrame>
       {(cls) => (
-        <Page eyebrow={`${cls.course.title} · ${cls.code}`} title="Progress" subtitle="Questions you saved, with your answers and marks." wide>
+        <Page eyebrow={`${cls.course.title} · ${cls.code}`} title="Progress" wide>
           <FavouritesTable subject={cls.course} />
         </Page>
       )}

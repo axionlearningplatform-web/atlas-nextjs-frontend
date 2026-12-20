@@ -1,56 +1,53 @@
 "use client"
 
 import Link from "next/link"
-import { BarChart3, CalendarDays, ClipboardList, Megaphone, Users } from "lucide-react"
+import { BarChart3, ChevronRight, ClipboardList, Users } from "lucide-react"
 
-import { useAuth } from "@/components/authProvider"
 import ClassFrame from "@/components/org/ClassFrame"
-import { AnnouncementComposer, AnnouncementList, Page, SectionTitle, Stat } from "@/components/org/OrgUI"
+import { AnnouncementComposer, AnnouncementList, Page, SectionTitle, StatRow } from "@/components/org/OrgUI"
+import StudentHome from "@/components/org/StudentHome"
 
-function Tile({ href, icon: Icon, label, title, cta }) {
+function Tile({ href, icon: Icon, title, detail }) {
   return (
     <Link
       href={href}
-      className="group flex flex-col rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6 transition-colors hover:border-[#c8864a]/40"
+      className="group flex items-center gap-4 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] px-6 py-5 transition-colors hover:border-[#433F37]"
     >
-      <span className="flex size-10 items-center justify-center rounded-xl bg-[#c8864a]/[0.08] text-[#e0a46c]">
-        <Icon className="size-[18px]" />
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#2E2C26] text-[#8C877A] transition-colors group-hover:text-[#A7B1D4]">
+        <Icon className="size-[18px]" strokeWidth={1.6} />
       </span>
-      <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7b7067]">{label}</p>
-      <h3 className="mt-1.5 font-serif text-[21px] leading-snug text-[#eee9e4]">{title}</h3>
-      <p className="mt-5 text-[14px] font-semibold text-[#c8864a]">{cta}</p>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[16.5px] text-[#ECE8DF] font-semibold">{title}</span>
+        <span className="block truncate text-[13.5px] text-[#8C877A]">{detail}</span>
+      </span>
+      <ChevronRight className="size-4 text-[#5B5850] transition-colors group-hover:text-[#ECE8DF]" strokeWidth={1.6} />
     </Link>
   )
-}
-
-function greeting() {
-  const hour = new Date().getHours()
-  if (hour < 12) return "Good morning,"
-  if (hour < 18) return "Good afternoon,"
-  return "Good evening,"
 }
 
 function TeacherOverview({ cls, mutate }) {
   const base = `/classes/${cls.id}`
   return (
     <Page
-      eyebrow={`${cls.course.area.name} · ${cls.course.title}`}
-      title={cls.code}
-      subtitle={cls.teachers.length ? `Taught by ${cls.teachers.join(", ")}` : "No teacher assigned yet."}
+      eyebrow={`${cls.code} · ${cls.course.title}`}
+      title={cls.title || cls.code}
+      subtitle={cls.teachers.length ? `Taught by ${cls.teachers.join(", ")}.` : "No teacher assigned yet."}
       actions={<AnnouncementComposer targets={[{ scope: "class", id: cls.id, label: cls.code }]} onPosted={mutate} />}
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Students" value={cls.students} />
-        <Stat label="Teachers" value={cls.teachers.length} />
-        <Stat label="Announcements" value={cls.announcements.length} />
-        <Stat label="Status" value={cls.is_live ? "Live" : "Paused"} />
+      <StatRow
+        items={[
+          { label: "Students", value: cls.students },
+          { label: "Teachers", value: cls.teachers.length },
+          { label: "Announcements", value: cls.announcements.length },
+          { label: "Status", value: cls.is_live ? "Live" : "Paused", accent: cls.is_live },
+        ]}
+      />
+      <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <Tile href={`${base}/students`} icon={Users} title="Students" detail="Who is in this class" />
+        <Tile href={`${base}/statistics`} icon={BarChart3} title="Statistics" detail="How the class is going" />
+        <Tile href={`${base}/prescriptions`} icon={ClipboardList} title="Prescriptions" detail="Question sets" />
       </div>
-      <div className="mt-10 grid gap-4 md:grid-cols-3">
-        <Tile href={`${base}/students`} icon={Users} label="Students" title="Who is in this class" cta="Manage →" />
-        <Tile href={`${base}/statistics`} icon={BarChart3} label="Statistics" title="How the class is going" cta="Open →" />
-        <Tile href={`${base}/prescriptions`} icon={ClipboardList} label="Prescriptions" title="Question sets" cta="Open →" />
-      </div>
-      <section className="mt-14">
+      <section className="mt-16">
         <SectionTitle>Announcements</SectionTitle>
         <AnnouncementList items={cls.announcements} onChanged={mutate} empty="Nothing posted to this class yet." />
       </section>
@@ -59,26 +56,23 @@ function TeacherOverview({ cls, mutate }) {
 }
 
 function StudentOverview({ cls, mutate }) {
-  const auth = useAuth()
   const base = `/classes/${cls.id}`
   return (
-    <Page eyebrow={`${cls.course.title} · ${cls.code}`} title={greeting()} accent={`${auth.username || "there"}.`}>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Tile href={`${base}/practice`} icon={CalendarDays} label="Daily Practice" title="Keep your streak alive." cta="Begin session →" />
-        <Tile href={`${base}/progress`} icon={BarChart3} label="Progress" title="Questions you saved and answered." cta="Open →" />
-      </div>
-      <section className="mt-14">
-        <SectionTitle>
-          <span className="inline-flex items-center gap-2">
-            <Megaphone className="size-3.5" /> From your teachers
-          </span>
-        </SectionTitle>
+    <StudentHome
+      subject={cls.course}
+      courseTitle={cls.course.title}
+      code={cls.code}
+      practiceHref={`${base}/practice`}
+      progressHref={`${base}/progress`}
+    >
+      <section className="mt-16">
+        <SectionTitle>From your teachers</SectionTitle>
         <AnnouncementList items={cls.announcements} onChanged={mutate} empty="No announcements yet." />
       </section>
       {!!cls.teachers.length && (
-        <p className="mt-10 text-[13px] text-[#6c625a]">Your teachers: {cls.teachers.join(", ")}</p>
+        <p className="mt-8 text-[13.5px] text-[#8C877A]">Your teachers: {cls.teachers.join(", ")}</p>
       )}
-    </Page>
+    </StudentHome>
   )
 }
 

@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import {
   Box, Check, ChevronDown, ChevronsDown, ChevronsUp, ChevronUp, Circle, Copy, Egg, Eye, EyeOff, Grid3x3, Group, Hand,
-  Cone, Cylinder, Globe, Loader2, Lock, LockOpen, Magnet, Maximize, Minus, MousePointer2, MoveRight, Redo2, RotateCcw, Sparkles, Square,
+  Cone, Cylinder, Globe, Loader2, Lock, LockOpen, Magnet, Maximize, Minus, MousePointer2, MoveRight, Redo2, RotateCcw, Square,
   Spline, Trash2, Triangle, Type, Undo2, Ungroup, X, ZoomIn, ZoomOut,
 } from "lucide-react"
 
@@ -77,7 +77,7 @@ function TextField({ label, value, onCommit, multiline = false, autoFocus = fals
   const commit = () => { if (draft !== (value ?? "")) onCommit(draft) }
   const Input = multiline ? "textarea" : "input"
   return (
-    <label className="grid gap-1 text-[11px] text-[#8c8178]">
+    <label className="grid gap-1 text-[11px] text-[#8C877A]">
       {label}
       <Input
         value={draft}
@@ -90,7 +90,7 @@ function TextField({ label, value, onCommit, multiline = false, autoFocus = fals
           if (event.key === "Enter" && (!multiline || event.metaKey || event.ctrlKey)) { event.preventDefault(); event.currentTarget.blur() }
           if (event.key === "Escape") { setDraft(value ?? ""); event.currentTarget.blur() }
         }}
-        className="rounded-lg border border-[#3b2a22]/70 bg-black/20 px-2 py-1.5 text-[13px] text-[#e5e2e1] outline-none focus:border-[#c8864a]/60"
+        className="rounded-lg border border-[#2E2C26]/70 bg-black/20 px-2 py-1.5 text-[13px] text-[#ECE8DF] outline-none focus:border-[#8D9AC4]/60"
       />
     </label>
   )
@@ -106,7 +106,7 @@ function NumberField({ label, value, onCommit, min = -100000, max = 100000, step
     setDraft(String(clamped))
   }
   return (
-    <label className="grid gap-1 text-[11px] text-[#8c8178]">
+    <label className="grid gap-1 text-[11px] text-[#8C877A]">
       {label}
       <input
         type="number"
@@ -116,7 +116,7 @@ function NumberField({ label, value, onCommit, min = -100000, max = 100000, step
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
         onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur() }}
-        className="w-full rounded-lg border border-[#3b2a22]/70 bg-black/20 px-2 py-1.5 text-[13px] text-[#e5e2e1] outline-none focus:border-[#c8864a]/60"
+        className="w-full rounded-lg border border-[#2E2C26]/70 bg-black/20 px-2 py-1.5 text-[13px] text-[#ECE8DF] outline-none focus:border-[#8D9AC4]/60"
       />
     </label>
   )
@@ -124,12 +124,12 @@ function NumberField({ label, value, onCommit, min = -100000, max = 100000, step
 
 function Choice({ label, value, options, onChange }) {
   return (
-    <label className="grid gap-1 text-[11px] text-[#8c8178]">
+    <label className="grid gap-1 text-[11px] text-[#8C877A]">
       {label}
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-lg border border-[#3b2a22]/70 bg-[#1a1410] px-2 py-1.5 text-[13px] text-[#e5e2e1] outline-none focus:border-[#c8864a]/60"
+        className="rounded-lg border border-[#2E2C26]/70 bg-[#1B1812] px-2 py-1.5 text-[13px] text-[#ECE8DF] outline-none focus:border-[#8D9AC4]/60"
       >
         {options.map(([optionValue, optionLabel]) => <option key={optionValue} value={optionValue}>{optionLabel}</option>)}
       </select>
@@ -147,12 +147,12 @@ function ColourPicker({ label, value, onChange, allowNone = false }) {
       aria-label={title}
       aria-pressed={current === option}
       onClick={() => onChange(option)}
-      className={cn("size-6 rounded-full border", current === option ? "border-[#f0c99e] ring-2 ring-[#c8864a]/60" : "border-white/20")}
+      className={cn("size-6 rounded-full border", current === option ? "border-[#C3CAE4] ring-2 ring-[#8D9AC4]/60" : "border-white/20")}
       style={{ background: swatchColour(option) }}
     />
   )
   return (
-    <div className="grid gap-1 text-[11px] text-[#8c8178]">
+    <div className="grid gap-1 text-[11px] text-[#8C877A]">
       {label}
       <div className="flex flex-wrap items-center gap-1.5">
         {allowNone && (
@@ -162,7 +162,7 @@ function ColourPicker({ label, value, onChange, allowNone = false }) {
             aria-label="None"
             aria-pressed={current === "none"}
             onClick={() => onChange("none")}
-            className={cn("flex size-6 items-center justify-center rounded-full border text-[#8c8178]", current === "none" ? "border-[#f0c99e] ring-2 ring-[#c8864a]/60" : "border-white/20")}
+            className={cn("flex size-6 items-center justify-center rounded-full border text-[#8C877A]", current === "none" ? "border-[#C3CAE4] ring-2 ring-[#8D9AC4]/60" : "border-white/20")}
           >
             <X className="size-3" />
           </button>
@@ -181,8 +181,8 @@ function ColourPicker({ label, value, onChange, allowNone = false }) {
   )
 }
 
-const iconButton = "inline-flex size-9 items-center justify-center rounded-lg text-[#c4b5a8] hover:bg-white/5 hover:text-[#f0c99e] disabled:pointer-events-none disabled:opacity-35"
-const textButton = "inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[12px] text-[#c4b5a8] hover:bg-white/5 hover:text-[#f0c99e] disabled:pointer-events-none disabled:opacity-35"
+const iconButton = "inline-flex size-9 items-center justify-center rounded-lg text-[#ADA898] hover:bg-white/5 hover:text-[#C3CAE4] disabled:pointer-events-none disabled:opacity-35"
+const textButton = "inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[12px] text-[#ADA898] hover:bg-white/5 hover:text-[#C3CAE4] disabled:pointer-events-none disabled:opacity-35"
 
 // ------------------------------------------------------------------ editor
 
@@ -626,28 +626,28 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
 
   // ------------------------------------------------------------ UI
   const body = (
-    <div className="fixed inset-0 z-[90] flex flex-col bg-[#120d0a] text-[#e5e2e1]" role="dialog" aria-modal="true" aria-label="Diagram editor">
+    <div className="fixed inset-0 z-[90] flex flex-col bg-[#13100C] text-[#ECE8DF]" role="dialog" aria-modal="true" aria-label="Diagram editor">
       {/* Top bar */}
-      <div className="flex flex-wrap items-center gap-1 border-b border-[#3b2a22]/60 px-2 py-1.5">
+      <div className="flex flex-wrap items-center gap-1 border-b border-[#2E2C26]/60 px-2 py-1.5">
         <button type="button" className={iconButton} onClick={undo} disabled={previewing || !M.canUndo(history)} title={`Undo ${undoLabel} (⌘Z)`} aria-label="Undo"><Undo2 className="size-4" /></button>
         <button type="button" className={iconButton} onClick={redo} disabled={previewing || !M.canRedo(history)} title={`Redo ${redoLabel} (⇧⌘Z)`} aria-label="Redo"><Redo2 className="size-4" /></button>
-        <span className="mx-1 hidden max-w-[180px] truncate text-[11px] text-[#7a6d63] sm:inline">{undoLabel ? `Last: ${undoLabel}` : "No changes yet"}</span>
-        <span className="mx-1 h-6 w-px bg-[#3b2a22]" />
+        <span className="mx-1 hidden max-w-[180px] truncate text-[11px] text-[#8C877A] sm:inline">{undoLabel ? `Last: ${undoLabel}` : "No changes yet"}</span>
+        <span className="mx-1 h-6 w-px bg-[#2E2C26]" />
         <button type="button" className={iconButton} onClick={() => zoomBy(0.8)} title="Zoom in (⌘+)" aria-label="Zoom in"><ZoomIn className="size-4" /></button>
         <button type="button" className={iconButton} onClick={() => zoomBy(1.25)} title="Zoom out (⌘−)" aria-label="Zoom out"><ZoomOut className="size-4" /></button>
         <button type="button" className={iconButton} onClick={fit} title="Fit to screen (⌘0)" aria-label="Fit to screen"><Maximize className="size-4" /></button>
-        <button type="button" className={cn(iconButton, grid && "bg-white/5 text-[#f0c99e]")} onClick={() => setGrid((v) => !v)} aria-pressed={grid} title="Grid (⇧G)" aria-label="Grid"><Grid3x3 className="size-4" /></button>
-        <button type="button" className={cn(iconButton, snap && "bg-white/5 text-[#f0c99e]")} onClick={() => setSnap((v) => !v)} aria-pressed={snap} title="Snapping: catches named points and lines up with other objects when close. Hold Shift while dragging to snap to the grid, Option/Alt to turn snapping off for that drag." aria-label="Snapping"><Magnet className="size-4" /></button>
+        <button type="button" className={cn(iconButton, grid && "bg-white/5 text-[#C3CAE4]")} onClick={() => setGrid((v) => !v)} aria-pressed={grid} title="Grid (⇧G)" aria-label="Grid"><Grid3x3 className="size-4" /></button>
+        <button type="button" className={cn(iconButton, snap && "bg-white/5 text-[#C3CAE4]")} onClick={() => setSnap((v) => !v)} aria-pressed={snap} title="Snapping: catches named points and lines up with other objects when close. Hold Shift while dragging to snap to the grid, Option/Alt to turn snapping off for that drag." aria-label="Snapping"><Magnet className="size-4" /></button>
         {originalScene && (
           <button type="button" className={textButton} onClick={restoreOriginal} disabled={previewing} title="Go back to the version generated from the image (undoable)">
             <RotateCcw className="size-4" /> <span className="hidden md:inline">Restore original</span>
           </button>
         )}
         <div className="ml-auto flex items-center gap-1.5">
-          <button type="button" onClick={onDiscard} className="inline-flex h-9 items-center rounded-full border border-[#3b2a22]/70 px-3 text-[12px] text-[#c4b5a8] hover:text-red-200">
+          <button type="button" onClick={onDiscard} className="inline-flex h-9 items-center rounded-full border border-[#2E2C26]/70 px-3 text-[12px] text-[#ADA898] hover:text-[#EDBDB5]">
             Discard changes
           </button>
-          <button type="button" onClick={onDone} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#c8864a]/60 bg-[#c8864a]/15 px-4 text-[12px] font-semibold text-[#f0c99e] hover:bg-[#c8864a]/25">
+          <button type="button" onClick={onDone} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#8D9AC4]/60 bg-[#8D9AC4]/15 px-4 text-[12px] font-semibold text-[#C3CAE4] hover:bg-[#8D9AC4]/25">
             <Check className="size-4" /> Done
           </button>
         </div>
@@ -655,9 +655,9 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
 
       <div className="flex min-h-0 flex-1">
         {/* Tools */}
-        <div className="flex w-12 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-[#3b2a22]/60 py-2" role="toolbar" aria-label="Tools">
+        <div className="flex w-12 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-[#2E2C26]/60 py-2" role="toolbar" aria-label="Tools">
           {TOOLS.map(({ id, label, key, Icon, divider }) => [
-            divider ? <span key={`${id}-divider`} className="my-1 h-px w-7 bg-[#3b2a22]" /> : null,
+            divider ? <span key={`${id}-divider`} className="my-1 h-px w-7 bg-[#2E2C26]" /> : null,
             <button
               key={id}
               type="button"
@@ -666,7 +666,7 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
               aria-pressed={tool === id}
               title={`${label} (${key})`}
               aria-label={label}
-              className={cn(iconButton, tool === id && "bg-[#c8864a]/20 text-[#f0c99e]")}
+              className={cn(iconButton, tool === id && "bg-[#8D9AC4]/20 text-[#C3CAE4]")}
             >
               <Icon className="size-4" />
             </button>,
@@ -758,25 +758,25 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
           </svg>
 
           {render.failed && (
-            <p className="pointer-events-none absolute inset-x-0 top-6 mx-auto w-fit rounded-lg bg-black/60 px-3 py-1.5 text-[12px] text-amber-100/90">
+            <p className="pointer-events-none absolute inset-x-0 top-6 mx-auto w-fit rounded-lg bg-black/60 px-3 py-1.5 text-[12px] text-[#ECE8DF]/90">
               Nothing to draw — add a shape or undo.
             </p>
           )}
           {previewing && (
-            <div className="pointer-events-none absolute inset-x-0 top-3 mx-auto w-fit rounded-full border border-[#c8864a]/50 bg-black/70 px-4 py-1.5 text-[12px] text-[#f0c99e]">
+            <div className="pointer-events-none absolute inset-x-0 top-3 mx-auto w-fit rounded-full border border-[#8D9AC4]/50 bg-black/70 px-4 py-1.5 text-[12px] text-[#C3CAE4]">
               Previewing the AI suggestion — <span className="text-[#2ecc71]">added</span> · <span className="text-[#f5b942]">changed</span> · <span className="text-[#ff5c5c]">removed</span>
             </div>
           )}
-          <div className="pointer-events-none absolute bottom-2 left-2 rounded-md bg-black/50 px-2 py-1 text-[11px] text-[#8c8178]">
+          <div className="pointer-events-none absolute bottom-2 left-2 rounded-md bg-black/50 px-2 py-1 text-[11px] text-[#8C877A]">
             {Math.round((1 / scale) * 100)}% · {selected.length ? `${selected.length} selected` : `${shown.elements.length} objects`}
             {tool !== "select" && tool !== "pan" ? " · drag on the canvas to draw, or click for a default size" : " · Shift-drag: snap to grid · Option-drag: no snapping"}
           </div>
         </div>
 
         {/* Side panel */}
-        <aside className="flex w-[300px] shrink-0 flex-col overflow-y-auto border-l border-[#3b2a22]/60 max-md:w-[260px]">
+        <aside className="flex w-[300px] shrink-0 flex-col overflow-y-auto border-l border-[#2E2C26]/60 max-md:w-[260px]">
           {/* Arrange */}
-          <section className="flex flex-wrap gap-0.5 border-b border-[#3b2a22]/60 p-2" aria-label="Arrange">
+          <section className="flex flex-wrap gap-0.5 border-b border-[#2E2C26]/60 p-2" aria-label="Arrange">
             <button type="button" className={iconButton} disabled={previewing || !selected.length || lockedSelection} onClick={removeSelected} title="Delete (⌫)" aria-label="Delete"><Trash2 className="size-4" /></button>
             <button type="button" className={iconButton} disabled={previewing || !selected.length} onClick={duplicateSelected} title="Duplicate (⌘D)" aria-label="Duplicate"><Copy className="size-4" /></button>
             <button type="button" className={iconButton} disabled={previewing || selected.length < 2} onClick={group} title="Group (⌘G)" aria-label="Group"><Group className="size-4" /></button>
@@ -802,8 +802,8 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
           )}
 
           {/* Objects */}
-          <section className="grid gap-1 border-b border-[#3b2a22]/60 p-2" aria-label="Objects">
-            <h3 className="px-1 text-[11px] font-semibold uppercase tracking-wide text-[#8c8178]">Objects (top first)</h3>
+          <section className="grid gap-1 border-b border-[#2E2C26]/60 p-2" aria-label="Objects">
+            <h3 className="px-1 text-[12.5px] font-medium text-[#8C877A]">Objects (top first)</h3>
             <ul className="grid max-h-[260px] gap-0.5 overflow-y-auto">
               {[...scene.elements].map((el, index) => ({ el, index })).reverse().map(({ el, index }) => (
                 <li key={el.id} className={cn("flex items-center gap-1 rounded-md pr-1", selected.includes(el.id) ? "bg-[#4f9cff]/15" : "hover:bg-white/5")}>
@@ -824,18 +824,18 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
                       onClick={(event) => setSelection(event.shiftKey || event.metaKey ? (selected.includes(el.id) ? selected.filter((s) => s !== el.id) : [...selected, el.id]) : [el.id])}
                       onDoubleClick={() => setRenaming(el.id)}
                       title="Click to select, double-click to rename"
-                      className={cn("min-w-0 flex-1 truncate px-2 py-1.5 text-left text-[12px]", el.hidden ? "text-[#6f6258] line-through" : "text-[#d6cdc5]")}
+                      className={cn("min-w-0 flex-1 truncate px-2 py-1.5 text-left text-[12px]", el.hidden ? "text-[#8C877A] line-through" : "text-[#D2CEC6]")}
                     >
-                      {M.displayName(el, index)}{el.group ? <span className="ml-1 text-[10px] text-[#7a6d63]">· {el.group.replace("_", " ")}</span> : null}
+                      {M.displayName(el, index)}{el.group ? <span className="ml-1 text-[10px] text-[#8C877A]">· {el.group.replace("_", " ")}</span> : null}
                     </button>
                   )}
-                  <button type="button" disabled={previewing} className="rounded p-1 text-[#8c8178] hover:text-[#f0c99e]" aria-label={el.hidden ? `Show ${M.displayName(el, index)}` : `Hide ${M.displayName(el, index)}`} title={el.hidden ? "Show" : "Hide (hidden objects are not saved in the picture)"}
+                  <button type="button" disabled={previewing} className="rounded p-1 text-[#8C877A] hover:text-[#C3CAE4]" aria-label={el.hidden ? `Show ${M.displayName(el, index)}` : `Hide ${M.displayName(el, index)}`} title={el.hidden ? "Show" : "Hide (hidden objects are not saved in the picture)"}
                     onClick={() => push(M.updateElement(scene, el.id, { hidden: el.hidden ? undefined : true }), el.hidden ? "Show" : "Hide")}>
                     {el.hidden ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
                   </button>
-                  <button type="button" disabled={previewing} className="rounded p-1 text-[#8c8178] hover:text-[#f0c99e]" aria-label={el.locked ? `Unlock ${M.displayName(el, index)}` : `Lock ${M.displayName(el, index)}`} title={el.locked ? "Unlock" : "Lock (can't be moved or changed, also by the AI)"}
+                  <button type="button" disabled={previewing} className="rounded p-1 text-[#8C877A] hover:text-[#C3CAE4]" aria-label={el.locked ? `Unlock ${M.displayName(el, index)}` : `Lock ${M.displayName(el, index)}`} title={el.locked ? "Unlock" : "Lock (can't be moved or changed, also by the AI)"}
                     onClick={() => push(M.updateElement(scene, el.id, { locked: el.locked ? undefined : true }), el.locked ? "Unlock" : "Lock")}>
-                    {el.locked ? <Lock className="size-3.5 text-[#f0c99e]" /> : <LockOpen className="size-3.5" />}
+                    {el.locked ? <Lock className="size-3.5 text-[#C3CAE4]" /> : <LockOpen className="size-3.5" />}
                   </button>
                 </li>
               ))}
@@ -844,24 +844,24 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
 
           {/* Ask AI to improve */}
           <section className="grid gap-2 p-2" aria-label="Ask AI to improve">
-            <h3 className="flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-[#dba476]">
-              <Sparkles className="size-3.5" /> Ask AI to improve
+            <h3 className="flex items-center gap-1.5 px-1 text-[12.5px] font-medium text-[#A7B1D4]">
+              Ask AI to improve
             </h3>
             {ai.proposal ? (
-              <div className="grid gap-2 rounded-xl border border-[#c8864a]/40 bg-[#c8864a]/10 p-2 text-[12px]">
-                <p className="text-[#f0c99e]">{ai.proposal.summary || "Suggested changes"}</p>
-                <p className="text-[11px] text-[#c4b5a8]">
+              <div className="grid gap-2 rounded-xl border border-[#8D9AC4]/40 bg-[#8D9AC4]/10 p-2 text-[12px]">
+                <p className="text-[#C3CAE4]">{ai.proposal.summary || "Suggested changes"}</p>
+                <p className="text-[11px] text-[#ADA898]">
                   {ai.proposal.diff.created.length} added · {ai.proposal.diff.updated.length} changed · {ai.proposal.diff.deleted.length} removed
                   {ai.proposal.diff.points.length ? ` · ${ai.proposal.diff.points.length} points moved` : ""}
                 </p>
-                {[...ai.proposal.notes, ...ai.proposal.warnings].slice(0, 6).map((note, i) => <p key={i} className="text-[11px] text-amber-100/80">{note}</p>)}
-                <label className="flex items-center gap-2 text-[11px] text-[#c4b5a8]">
-                  <input type="checkbox" checked={ai.showBefore} onChange={(event) => setAi((a) => ({ ...a, showBefore: event.target.checked }))} className="accent-[#c8864a]" />
+                {[...ai.proposal.notes, ...ai.proposal.warnings].slice(0, 6).map((note, i) => <p key={i} className="text-[11px] text-[#ECE8DF]/80">{note}</p>)}
+                <label className="flex items-center gap-2 text-[11px] text-[#ADA898]">
+                  <input type="checkbox" checked={ai.showBefore} onChange={(event) => setAi((a) => ({ ...a, showBefore: event.target.checked }))} className="accent-[#8D9AC4]" />
                   Show the diagram before the change
                 </label>
                 <div className="flex gap-2">
-                  <button type="button" onClick={acceptProposal} className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full bg-[#c8864a]/30 font-semibold text-[#f0c99e] hover:bg-[#c8864a]/40"><Check className="size-3.5" /> Accept</button>
-                  <button type="button" onClick={() => setAi((a) => ({ ...a, proposal: null, showBefore: false }))} className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full border border-[#3b2a22] text-[#c4b5a8] hover:text-red-200"><X className="size-3.5" /> Reject</button>
+                  <button type="button" onClick={acceptProposal} className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full bg-[#8D9AC4]/30 font-semibold text-[#C3CAE4] hover:bg-[#8D9AC4]/40"><Check className="size-3.5" /> Accept</button>
+                  <button type="button" onClick={() => setAi((a) => ({ ...a, proposal: null, showBefore: false }))} className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full border border-[#2E2C26] text-[#ADA898] hover:text-[#EDBDB5]"><X className="size-3.5" /> Reject</button>
                 </div>
               </div>
             ) : (
@@ -874,43 +874,43 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
                   disabled={ai.busy}
                   placeholder="e.g. make the tangent dashed and label the centre O"
                   aria-label="What should the AI improve?"
-                  className="resize-y rounded-xl border border-[#3b2a22]/70 bg-black/20 px-2.5 py-2 text-[13px] text-[#e5e2e1] outline-none placeholder:text-[#6f6258] focus:border-[#c8864a]/60"
+                  className="resize-y rounded-xl border border-[#2E2C26]/70 bg-black/20 px-2.5 py-2 text-[13px] text-[#ECE8DF] outline-none placeholder:text-[#68645D] focus:border-[#8D9AC4]/60"
                 />
                 {sourceImage ? (
-                  <label className="flex items-center gap-2 px-1 text-[11px] text-[#c4b5a8]">
-                    <input type="checkbox" checked={ai.includeImage} disabled={ai.busy} onChange={(event) => setAi((a) => ({ ...a, includeImage: event.target.checked }))} className="accent-[#c8864a]" />
+                  <label className="flex items-center gap-2 px-1 text-[11px] text-[#ADA898]">
+                    <input type="checkbox" checked={ai.includeImage} disabled={ai.busy} onChange={(event) => setAi((a) => ({ ...a, includeImage: event.target.checked }))} className="accent-[#8D9AC4]" />
                     Also send the original image
                   </label>
                 ) : null}
                 {ai.busy ? (
-                  <div className="flex items-center gap-2 px-1 text-[12px] text-[#c99f7d]">
+                  <div className="flex items-center gap-2 px-1 text-[12px] text-[#9DA6D0]">
                     <Loader2 className="size-3.5 animate-spin" /> <span className="flex-1">{ai.step || "Working…"}</span>
-                    <button type="button" onClick={() => abortRef.current?.abort()} className="text-[11px] text-red-200 hover:underline">Cancel</button>
+                    <button type="button" onClick={() => abortRef.current?.abort()} className="text-[11px] text-[#EDBDB5] hover:underline">Cancel</button>
                   </div>
                 ) : (
-                  <button type="button" onClick={askAi} disabled={!ai.instruction.trim() || !subjectId} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#c8864a]/60 bg-[#c8864a]/15 text-[12px] font-semibold text-[#f0c99e] hover:bg-[#c8864a]/25 disabled:opacity-50">
-                    <Sparkles className="size-4" /> Ask AI to improve
+                  <button type="button" onClick={askAi} disabled={!ai.instruction.trim() || !subjectId} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#8D9AC4]/60 bg-[#8D9AC4]/15 text-[12px] font-semibold text-[#C3CAE4] hover:bg-[#8D9AC4]/25 disabled:opacity-50">
+                    Ask AI to improve
                   </button>
                 )}
-                <p className="px-1 text-[11px] text-[#6f6258]">Sends the diagram as it is now. You&apos;ll see a preview to accept or reject; you can keep editing meanwhile.</p>
+                <p className="px-1 text-[11px] text-[#8C877A]">Sends the diagram as it is now. You&apos;ll see a preview to accept or reject; you can keep editing meanwhile.</p>
               </>
             )}
             {ai.stale && (
-              <div className="grid gap-1.5 rounded-xl border border-amber-400/30 bg-amber-400/5 p-2 text-[12px] text-amber-100/90">
+              <div className="grid gap-1.5 rounded-xl border border-[#433F37] bg-[#24221E] p-2 text-[12px] text-[#ECE8DF]/90">
                 The diagram changed while the AI was working, so its suggestion wasn&apos;t applied.
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => { setAi((a) => ({ ...a, stale: false })); askAi() }} className="text-[#f0c99e] hover:underline">Ask again</button>
-                  <button type="button" onClick={() => setAi((a) => ({ ...a, stale: false }))} className="text-[#8c8178] hover:underline">Dismiss</button>
+                  <button type="button" onClick={() => { setAi((a) => ({ ...a, stale: false })); askAi() }} className="text-[#C3CAE4] hover:underline">Ask again</button>
+                  <button type="button" onClick={() => setAi((a) => ({ ...a, stale: false }))} className="text-[#8C877A] hover:underline">Dismiss</button>
                 </div>
               </div>
             )}
-            {ai.error && <p role="alert" className="rounded-xl border border-red-400/25 bg-red-500/10 px-2.5 py-2 text-[12px] text-red-200">{ai.error}</p>}
-            {ai.notice && <p className="rounded-xl border border-[#3b2a22] px-2.5 py-2 text-[12px] text-[#c4b5a8]">{ai.notice}</p>}
-            {ai.usage && <p className="px-1 text-[10px] text-[#6f6258]">Last request: {ai.usage.calls} calls · ${Number(ai.usage.cost_usd || 0).toFixed(4)}</p>}
+            {ai.error && <p role="alert" className="rounded-xl border border-[#E5A49B]/25 bg-[#E5A49B]/10 px-2.5 py-2 text-[12px] text-[#EDBDB5]">{ai.error}</p>}
+            {ai.notice && <p className="rounded-xl border border-[#2E2C26] px-2.5 py-2 text-[12px] text-[#ADA898]">{ai.notice}</p>}
+            {ai.usage && <p className="px-1 text-[10px] text-[#8C877A]">Last request: {ai.usage.calls} calls · ${Number(ai.usage.cost_usd || 0).toFixed(4)}</p>}
           </section>
 
           {render.warnings.length > 0 && !render.failed && (
-            <section className="grid gap-1 border-t border-[#3b2a22]/60 p-2 text-[11px] text-amber-100/70">
+            <section className="grid gap-1 border-t border-[#2E2C26]/60 p-2 text-[11px] text-[#ECE8DF]/70">
               {render.warnings.slice(0, 5).map((w, i) => <p key={i}>{w}</p>)}
             </section>
           )}
@@ -937,7 +937,7 @@ function Properties({ scene, ids, layout, focusText, onFocused, update, push }) 
 
   if (allLocked) {
     return (
-      <section className="grid gap-2 border-b border-[#3b2a22]/60 p-3 text-[12px] text-[#8c8178]">
+      <section className="grid gap-2 border-b border-[#2E2C26]/60 p-3 text-[12px] text-[#8C877A]">
         <p>{elements.length === 1 ? `${M.displayName(first)} is locked.` : "These objects are locked."} Unlock in the object list to change {elements.length === 1 ? "it" : "them"}.</p>
       </section>
     )
@@ -948,8 +948,8 @@ function Properties({ scene, ids, layout, focusText, onFocused, update, push }) 
   const sharedRefs = el ? M.handlesFor(scene, el, layout[el.id]).filter((h) => h.kind === "ref" && h.shared) : []
 
   return (
-    <section className="grid gap-3 border-b border-[#3b2a22]/60 p-3" aria-label="Properties">
-      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[#8c8178]">
+    <section className="grid gap-3 border-b border-[#2E2C26]/60 p-3" aria-label="Properties">
+      <h3 className="text-[12.5px] font-medium text-[#8C877A]">
         {el ? `${el.type}${el.name ? ` · ${el.name}` : ""}` : `${elements.length} objects`}
       </h3>
 
@@ -971,9 +971,9 @@ function Properties({ scene, ids, layout, focusText, onFocused, update, push }) 
             <Choice label="Align" value={first.anchor || "middle"} options={[["start", "Left"], ["middle", "Centre"], ["end", "Right"]]} onChange={set("anchor", "Text align")} />
             <div className="flex items-end gap-1">
               <button type="button" aria-pressed={Boolean(first.bold)} onClick={() => update({ bold: first.bold ? undefined : true }, "Bold")}
-                className={cn("h-8 flex-1 rounded-lg border text-[13px] font-bold", first.bold ? "border-[#c8864a] bg-[#c8864a]/20 text-[#f0c99e]" : "border-[#3b2a22] text-[#c4b5a8]")}>B</button>
+                className={cn("h-8 flex-1 rounded-lg border text-[13px] font-bold", first.bold ? "border-[#8D9AC4] bg-[#8D9AC4]/20 text-[#C3CAE4]" : "border-[#2E2C26] text-[#ADA898]")}>B</button>
               <button type="button" aria-pressed={italic} onClick={() => update({ italic: !italic }, "Italic")}
-                className={cn("h-8 flex-1 rounded-lg border font-serif text-[13px] italic", italic ? "border-[#c8864a] bg-[#c8864a]/20 text-[#f0c99e]" : "border-[#3b2a22] text-[#c4b5a8]")}>I</button>
+                className={cn("h-8 flex-1 rounded-lg border text-[13px] italic", italic ? "border-[#8D9AC4] bg-[#8D9AC4]/20 text-[#C3CAE4]" : "border-[#2E2C26] text-[#ADA898]")}>I</button>
             </div>
           </div>
         </>
@@ -996,10 +996,10 @@ function Properties({ scene, ids, layout, focusText, onFocused, update, push }) 
         </>
       )}
 
-      <label className="grid gap-1 text-[11px] text-[#8c8178]">
+      <label className="grid gap-1 text-[11px] text-[#8C877A]">
         Opacity {Math.round((first.opacity ?? (first.type === "region" ? 0.3 : 1)) * 100)}%
         <input type="range" min={0.05} max={1} step={0.05} value={first.opacity ?? (first.type === "region" ? 0.3 : 1)}
-          onChange={(event) => update({ opacity: Number(event.target.value) }, "Opacity", "opacity")} className="accent-[#c8864a]" />
+          onChange={(event) => update({ opacity: Number(event.target.value) }, "Opacity", "opacity")} className="accent-[#8D9AC4]" />
       </label>
 
       {el && is3d && <Solid3dFields el={el} update={update} />}
@@ -1017,8 +1017,8 @@ function Properties({ scene, ids, layout, focusText, onFocused, update, push }) 
           {el.type === "angle" && <NumberField label="Marker size" value={el.r ?? 18} min={4} max={200} onCommit={(r) => update({ r }, "Angle size")} />}
           {(TRANSFORM_ROTATABLE.has(el.type) || el.type === "ellipse") && <NumberField label="Rotation°" value={el.rotate ?? 0} min={-360} max={360} onCommit={(rotate) => update({ rotate: rotate || undefined }, "Rotate")} />}
           {el.type === "line" && (
-            <label className="col-span-2 flex items-center gap-2 text-[12px] text-[#c4b5a8]">
-              <input type="checkbox" checked={Boolean(el.extend)} onChange={(event) => update({ extend: event.target.checked || undefined }, "Extend line")} className="accent-[#c8864a]" />
+            <label className="col-span-2 flex items-center gap-2 text-[12px] text-[#ADA898]">
+              <input type="checkbox" checked={Boolean(el.extend)} onChange={(event) => update({ extend: event.target.checked || undefined }, "Extend line")} className="accent-[#8D9AC4]" />
               Extend to the edges (infinite line)
             </label>
           )}
@@ -1026,12 +1026,12 @@ function Properties({ scene, ids, layout, focusText, onFocused, update, push }) 
       )}
 
       {sharedRefs.length > 0 && (
-        <div className="grid gap-1 text-[11px] text-[#8c8178]">
+        <div className="grid gap-1 text-[11px] text-[#8C877A]">
           Connected points
           {sharedRefs.map((h) => (
-            <div key={h.key} className="flex items-center justify-between gap-2 rounded-lg border border-[#3b2a22]/60 px-2 py-1 text-[12px] text-[#c4b5a8]">
-              <span>{h.path.join(" ")} → point <b className="text-[#f0c99e]">{h.shared}</b></span>
-              <button type="button" className="text-[11px] text-[#dba476] hover:underline" onClick={() => push(M.detachRef(scene, el.id, h.path, [h.x, h.y]), "Detach point")}>Detach</button>
+            <div key={h.key} className="flex items-center justify-between gap-2 rounded-lg border border-[#2E2C26]/60 px-2 py-1 text-[12px] text-[#ADA898]">
+              <span>{h.path.join(" ")} → point <b className="text-[#C3CAE4]">{h.shared}</b></span>
+              <button type="button" className="text-[11px] text-[#A7B1D4] hover:underline" onClick={() => push(M.detachRef(scene, el.id, h.path, [h.x, h.y]), "Detach point")}>Detach</button>
             </div>
           ))}
         </div>
@@ -1065,14 +1065,14 @@ function Solid3dFields({ el, update }) {
     pipe: [["r", "Pipe radius"]],
   }[el.type] || []
   const check = (key, label, value, title) => (
-    <label className="flex items-center gap-2 text-[12px] text-[#c4b5a8]" title={title}>
-      <input type="checkbox" checked={Boolean(value)} onChange={(event) => update({ [key]: event.target.checked ? true : undefined }, label)} className="accent-[#c8864a]" />
+    <label className="flex items-center gap-2 text-[12px] text-[#ADA898]" title={title}>
+      <input type="checkbox" checked={Boolean(value)} onChange={(event) => update({ [key]: event.target.checked ? true : undefined }, label)} className="accent-[#8D9AC4]" />
       {label}
     </label>
   )
   return (
-    <div className="grid gap-2 rounded-lg border border-[#3b2a22]/60 p-2">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-[#8c8178]">3D</p>
+    <div className="grid gap-2 rounded-lg border border-[#2E2C26]/60 p-2">
+      <p className="text-[12.5px] font-medium text-[#8C877A]">3D</p>
       <div className="grid grid-cols-2 gap-2">
         {dims.map(([key, label]) => (
           <NumberField key={key} label={label} value={el[key] ?? (key === "r_top" ? el.r ?? 50 : "")} min={key === "r_top" ? 0 : 1} max={5000}
@@ -1094,8 +1094,8 @@ function Solid3dFields({ el, update }) {
       {el.type === "pipe" ? (
         <>
           {check("smooth", "Smooth bends", el.smooth)}
-          <label className="flex items-center gap-2 text-[12px] text-[#c4b5a8]">
-            <input type="checkbox" checked={el.shade !== false} onChange={(event) => update({ shade: event.target.checked ? undefined : false }, "Shading")} className="accent-[#c8864a]" />
+          <label className="flex items-center gap-2 text-[12px] text-[#ADA898]">
+            <input type="checkbox" checked={el.shade !== false} onChange={(event) => update({ shade: event.target.checked ? undefined : false }, "Shading")} className="accent-[#8D9AC4]" />
             Shaded (round look)
           </label>
           <Choice label="Ends" value={el.ends || "open"} options={[["open", "Open"], ["closed", "Closed"], ["none", "Plain"]]} onChange={(v) => update({ ends: v === "open" ? undefined : v }, "Pipe ends")} />
@@ -1112,10 +1112,10 @@ function Solid3dFields({ el, update }) {
           {container && check("open_top", "Open top (container)", el.open_top)}
           {container && (glass || el.open_top) && (
             <>
-              <label className="grid gap-1 text-[11px] text-[#8c8178]">
+              <label className="grid gap-1 text-[11px] text-[#8C877A]">
                 Liquid level {Math.round((Number(el.liquid) || 0) * 100)}%
                 <input type="range" min={0} max={1} step={0.05} value={Number(el.liquid) || 0}
-                  onChange={(event) => update({ liquid: Number(event.target.value) || undefined }, "Liquid level", "liquid")} className="accent-[#c8864a]" />
+                  onChange={(event) => update({ liquid: Number(event.target.value) || undefined }, "Liquid level", "liquid")} className="accent-[#8D9AC4]" />
               </label>
               {Number(el.liquid) > 0 && <ColourPicker label="Liquid colour" value={el.liquid_fill ?? "accent"} onChange={(v) => update({ liquid_fill: v }, "Liquid colour", "liquid_fill")} />}
             </>

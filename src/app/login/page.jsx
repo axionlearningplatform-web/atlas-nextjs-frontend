@@ -5,17 +5,9 @@ import { useSearchParams } from "next/navigation"
 import { useState } from "react"
 
 import { useAuth } from "@/components/authProvider"
+import AuthFrame, { AUTH_LABEL, AUTH_LINK, AUTH_SUBMIT, AuthInput } from "@/components/layout/AuthFrame"
 
 const LOGIN_URL = "/api/login"
-
-function AuthInput(props) {
-  return (
-    <input
-      {...props}
-      className="h-12 w-full rounded-lg border border-white/[0.08] bg-white/[0.035] px-4 text-[14px] text-[#eee9e4] outline-none transition-colors placeholder:text-[#766b62] focus:border-[#c8864a]/55"
-    />
-  )
-}
 
 function GoogleIcon() {
   return (
@@ -63,58 +55,46 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[#16130f] px-6 py-12 text-[#eee9e4]">
-      <section className="w-full max-w-[400px] rounded-2xl border border-white/[0.07] bg-[#1c1814] p-9">
-        <h1 className="font-serif text-[24px] font-semibold leading-tight text-[#eee9e4]">
-          Welcome back.
-        </h1>
-        <p className="mt-2 text-[13px] text-[#766b62]">
-          Sign in to your account to continue
-        </p>
+    <AuthFrame
+      title="Welcome back."
+      subtitle="Sign in to continue."
+      footer={<>Don&apos;t have an account? <Link className={AUTH_LINK} href="/signup">Create one</Link></>}
+    >
+      <form className="mt-9 grid gap-5" onSubmit={handleSubmit}>
+        <button
+          type="button"
+          disabled
+          className="flex h-12 w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl border border-[#2E2C26] text-[14.5px] font-medium text-[#8C877A] opacity-70"
+        >
+          <GoogleIcon />
+          Continue with Google
+        </button>
 
-        <form className="mt-8 grid gap-5" onSubmit={handleSubmit}>
-          <button
-            type="button"
-            disabled
-            className="flex h-12 w-full cursor-not-allowed items-center justify-center gap-3 rounded-lg border border-white/[0.08] bg-white/[0.025] text-[14px] font-medium text-[#9a8e84] opacity-70"
-          >
-            <GoogleIcon />
-            Continue with Google
-          </button>
+        <div className="flex items-center gap-3 text-[12.5px] text-[#6B675D]" aria-hidden>
+          <span className="h-px flex-1 bg-[#2E2C26]" />or<span className="h-px flex-1 bg-[#2E2C26]" />
+        </div>
 
-          <label className="grid gap-2">
-            <span className="text-[12px] font-medium text-[#8a7f75]">Username or email</span>
-            <AuthInput name="username" placeholder="m@example.com" required />
-          </label>
+        <label className="grid gap-2">
+          <span className={AUTH_LABEL}>Username or email</span>
+          <AuthInput autoComplete="username" name="username" placeholder="m@example.com" required />
+        </label>
 
-          <label className="grid gap-2">
-            <span className="flex items-center justify-between gap-3">
-              <span className="text-[12px] font-medium text-[#8a7f75]">Password</span>
-              <a className="text-[12px] font-medium text-[#c8864a]/70 hover:text-[#c8864a]" href="#">
-                Forgot password?
-              </a>
-            </span>
-            <AuthInput name="password" required type="password" />
-          </label>
+        <label className="grid gap-2">
+          <span className="flex items-center justify-between gap-3">
+            <span className={AUTH_LABEL}>Password</span>
+            <a className="text-[13px] text-[#8C877A] hover:text-[#ADA898]" href="#">
+              Forgot password?
+            </a>
+          </span>
+          <AuthInput autoComplete="current-password" name="password" required type="password" />
+        </label>
 
-          {message && <p className="text-[12px] text-red-200">{message}</p>}
+        {message && <p className="text-[13px] text-[#EDBDB5]" role="alert">{message}</p>}
 
-          <button
-            className="mt-2 h-12 w-full rounded-lg bg-[#d8c8b9] text-[15px] font-medium text-[#1a1410] transition-colors hover:bg-[#eadccd] disabled:opacity-60"
-            disabled={isSubmitting}
-            type="submit"
-          >
-            {isSubmitting ? "Signing in..." : "Sign in"}
-          </button>
-        </form>
-
-        <p className="mt-7 text-center text-[13px] text-[#766b62]">
-          Don&apos;t have an account?{" "}
-          <Link className="font-medium text-[#c8864a]/80 hover:text-[#c8864a]" href="/signup">
-            Sign up
-          </Link>
-        </p>
-      </section>
-    </main>
+        <button className={AUTH_SUBMIT} disabled={isSubmitting} type="submit">
+          {isSubmitting ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+    </AuthFrame>
   )
 }

@@ -7,6 +7,7 @@ import useSWR from "swr"
 import { useAuth } from "@/components/authProvider"
 import fetcher from "@/lib/fetcher"
 import { QuestionEditor } from "@/components/question-editor"
+import { Loading, NotAvailable, Page as OrgPage } from "@/components/org/OrgUI"
 import { TaggingRunNotice } from "@/components/tagging/TaggingRunNotice"
 
 const QUESTIONS_API_URL = "/api/questions/"
@@ -139,50 +140,38 @@ export default function Page() {
   }
 
   if (isLoading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        Loading question...
-      </main>
-    )
+    return <Loading />
   }
 
   if (fetchError) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        Failed to load question
-      </main>
-    )
+    return <NotAvailable title="Could not load this question">Check your connection and try again. If it keeps happening, the question may have been removed.</NotAvailable>
   }
 
   if (!data) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        No question found
-      </main>
-    )
+    return <NotAvailable title="No question found" />
   }
 
   return (
-    <div className="flex min-h-svh flex-col items-center bg-blend-saturation p-6 md:p-10">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-        <h1 className="text-center font-serif text-3xl font-bold text-[#e5e2e1]">
-          Question Editor
-        </h1>
+    <OrgPage
+      wide
+      eyebrow={lockedSubject ? `${lockedSubject.name} · Question bank` : "Question bank"}
+      title="Question Editor"
+    >
+      <div className="flex flex-col gap-6">
 
         {data?.moderation_status === "needs_revision" && taggingMode === "hidden" && (
-          <div className="rounded-xl border border-orange-500/35 bg-orange-950/40 px-5 py-4 text-center text-sm leading-relaxed text-orange-100/95">
-            <p className="font-semibold text-orange-200">Changes requested</p>
-            <p className="mt-2 text-orange-100/80">
-              A head coordinator asked for edits on this question. When you save changes, it is sent back to the
-              moderation queue as submitted.
+          <div className="rounded-xl border border-[#433F37] bg-[#24221E] px-5 py-4 text-sm leading-relaxed text-[#ECE8DF]/95">
+            <p className="flex items-center gap-2 font-medium text-[#ECE8DF]"><span className="size-1.5 rounded-full bg-[#FECA36]" aria-hidden />Changes requested</p>
+            <p className="mt-2 text-[#ECE8DF]/80">
+              Saving sends it back to the moderation queue.
             </p>
           </div>
         )}
 
         {data?.moderation_status === "rejected" && taggingMode === "hidden" && (
-          <div className="rounded-xl border border-red-500/35 bg-red-950/35 px-5 py-4 text-center text-sm leading-relaxed text-red-100/95">
-            <p className="font-semibold text-red-200">Rejected</p>
-            <p className="mt-2 text-red-100/85">
+          <div className="rounded-xl border border-[#E5A49B]/35 bg-[#E5A49B]/10 px-5 py-4 text-sm leading-relaxed text-[#F2D3CE]/95">
+            <p className="font-medium text-[#EDBDB5]">Rejected</p>
+            <p className="mt-2 text-[#F2D3CE]/85">
               This question was rejected by a head coordinator. You can edit it and save to send it back to the
               moderation queue, or delete it permanently if you no longer want it in the database.
             </p>
@@ -211,6 +200,6 @@ export default function Page() {
 
         {taggingRun > 0 && <TaggingRunNotice key={taggingRun} questionId={lookupId} />}
       </div>
-    </div>
+    </OrgPage>
   )
 }

@@ -11,7 +11,7 @@ export function McqOptionDiagrams({ option }) {
         key={visual.id || index}
       />
     ) : (
-      <p className="text-[14px] italic text-[#8f8378]" key={visual.id || index}>This diagram could not be shown.</p>
+      <p className="text-[14px] italic text-[#8C877A]" key={visual.id || index}>This diagram could not be shown.</p>
     )
   ))
 }

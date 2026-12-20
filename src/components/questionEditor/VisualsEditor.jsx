@@ -50,7 +50,7 @@ export function TikzVisualsEditor({ visuals, onChange, subjectId = null, questio
     <div className="grid grid-cols-1 gap-3">
       {normalized.length < max && <div className="flex flex-wrap gap-2">
         <Button
-          className="w-fit rounded-full border-[#3b2a22]/55 bg-white/[0.035] text-[#dac1b7] hover:bg-[#211913]"
+          className="w-fit rounded-xl border-[#2E2C26]/55 bg-white/[0.035] text-[#C2BDAF] hover:bg-[#24221E]"
           type="button"
           variant="outline"
           onClick={() => onChange([...normalized, emptyTikzVisual(normalized.length)])}
@@ -59,7 +59,7 @@ export function TikzVisualsEditor({ visuals, onChange, subjectId = null, questio
           Add TikZ Visual
         </Button>
         <Button
-          className="w-fit rounded-full border-[#3b2a22]/55 bg-white/[0.035] text-[#dac1b7] hover:bg-[#211913]"
+          className="w-fit rounded-xl border-[#2E2C26]/55 bg-white/[0.035] text-[#C2BDAF] hover:bg-[#24221E]"
           type="button"
           variant="outline"
           onClick={() => onChange([...normalized, emptySvgVisual(normalized.length)])}
@@ -70,29 +70,29 @@ export function TikzVisualsEditor({ visuals, onChange, subjectId = null, questio
       </div>}
 
       {normalized.length === 0 && (
-        <p className="rounded-2xl border border-[#3b2a22]/55 bg-[#181410] px-4 py-3 text-sm text-[#a28c83]">
+        <p className="rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] px-4 py-3 text-sm text-[#9C9789]">
           No visuals added.
         </p>
       )}
 
       {normalized.map((visual, index) => (
         <details
-          className="group overflow-hidden rounded-2xl border border-[#3b2a22]/55 bg-[#181410]"
+          className="group overflow-hidden rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19]"
           key={visual.id || index}
           open={index === normalized.length - 1}
         >
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-            <span className="min-w-0 truncate text-sm font-semibold text-[#e5e2e1]">
+            <span className="min-w-0 truncate text-sm font-semibold text-[#ECE8DF]">
               {visual.name || `Visual ${index + 1}`}
             </span>
-            <span className="flex items-center gap-2 text-xs text-[#a28c83]">
+            <span className="flex items-center gap-2 text-xs text-[#9C9789]">
               {isSvgVisual(visual)
                 ? (visual.svg ? "SVG · ready" : "SVG · not generated")
                 : (visual.code?.trim() ? "TikZ · code added" : "TikZ · empty")}
               <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
             </span>
           </summary>
-          <div className="grid grid-cols-1 gap-3 border-t border-[#3b2a22]/55 p-4">
+          <div className="grid grid-cols-1 gap-3 border-t border-[#2E2C26]/55 p-4">
             {isSvgVisual(visual) ? (visual.scene || !visual.svg) && (
               <SvgVisualEditor
                 key={`${visual.id}:${clears[visual.id] || 0}`}
@@ -110,13 +110,13 @@ export function TikzVisualsEditor({ visuals, onChange, subjectId = null, questio
             )}
             <div className="flex flex-wrap items-center gap-2">
               <Input
-                className="h-9 min-w-[180px] flex-1 rounded-full border-[#3b2a22]/55 bg-white/[0.035] text-sm text-[#e5e2e1]"
+                className="h-9 min-w-[180px] flex-1 rounded-xl border-[#2E2C26]/55 bg-white/[0.035] text-sm text-[#ECE8DF]"
                 placeholder={`Visual ${index + 1}`}
                 value={visual.name || ""}
                 onChange={(event) => updateVisual(index, { name: event.target.value })}
               />
               <Button
-                className="rounded-full border-[#3b2a22]/55 bg-white/[0.035] text-xs text-[#dac1b7] hover:bg-[#211913]"
+                className="rounded-xl border-[#2E2C26]/55 bg-white/[0.035] text-xs text-[#C2BDAF] hover:bg-[#24221E]"
                 size="sm"
                 type="button"
                 variant="outline"
@@ -145,10 +145,10 @@ export function TikzVisualsEditor({ visuals, onChange, subjectId = null, questio
             {isSvgVisual(visual) && !visual.scene && (
               // SVG source (written by the AI or pasted) has no scene to edit. The server sanitises it on save.
               <details>
-                <summary className="cursor-pointer text-[12px] text-[#8c8178] hover:text-[#dba476]">SVG code</summary>
+                <summary className="cursor-pointer text-[12px] text-[#8C877A] hover:text-[#A7B1D4]">SVG code</summary>
                 <Textarea
                   aria-label="SVG code"
-                  className="mt-2 min-h-[140px] rounded-[10px] border-[#3b2a22]/55 bg-white/[0.035] p-4 font-mono text-[13px] text-[#e5e2e1]"
+                  className="mt-2 min-h-[140px] rounded-[10px] border-[#2E2C26]/55 bg-white/[0.035] p-4 font-mono text-[13px] text-[#ECE8DF]"
                   spellCheck={false}
                   placeholder={'Or paste SVG code here, e.g. <svg viewBox="0 0 200 120"> ...'}
                   value={visual.svg || ""}
@@ -159,19 +159,19 @@ export function TikzVisualsEditor({ visuals, onChange, subjectId = null, questio
             {visual.svg && isSvgVisual(visual) && !visual.scene && <SvgSourcePreview alt={visual.alt_description} svg={visual.svg} />}
             {visual.svg && !isSvgVisual(visual) ? (
               <div
-                className="flex justify-center rounded-2xl border border-[#3b2a22]/55 bg-[#16130f] p-3 [&_svg]:h-auto [&_svg]:max-h-[260px] [&_svg]:max-w-full"
+                className="flex justify-center rounded-2xl border border-[#2E2C26]/55 bg-[#1B1A16] p-3 [&_svg]:h-auto [&_svg]:max-h-[260px] [&_svg]:max-w-full"
                 aria-label="Rendered diagram"
                 dangerouslySetInnerHTML={{ __html: uniqueSvgIds(visual.svg) }}
               />
             ) : null}
             {!isSvgVisual(visual) && (
             <details className="group/code" open={Boolean(visual.code?.trim()) && !visual.ai_spec}>
-              <summary className="cursor-pointer list-none text-[12px] text-[#8c8178] hover:text-[#dba476] [&::-webkit-details-marker]:hidden">
+              <summary className="cursor-pointer list-none text-[12px] text-[#8C877A] hover:text-[#A7B1D4] [&::-webkit-details-marker]:hidden">
                 <ChevronDown className="mr-1 inline size-3.5 transition-transform group-open/code:rotate-180" />
                 TikZ code (optional, for advanced edits)
               </summary>
               <Textarea
-                className="mt-2 min-h-[180px] rounded-3xl border-[#3b2a22]/55 bg-white/[0.035] p-5 font-mono text-[13px] leading-relaxed text-[#e5e2e1] focus-visible:ring-[#ffb595]/40"
+                className="mt-2 min-h-[180px] rounded-3xl border-[#2E2C26]/55 bg-white/[0.035] p-5 font-mono text-[13px] leading-relaxed text-[#ECE8DF] focus-visible:ring-[#B4BDDD]/40"
                 placeholder="Paste TikZ code here, e.g. \\begin{tikzpicture} ..."
                 spellCheck={false}
                 value={visual.code || ""}
@@ -180,17 +180,17 @@ export function TikzVisualsEditor({ visuals, onChange, subjectId = null, questio
             </details>
             )}
             <div className="grid gap-2">
-              <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7a6d63]">
-                Alt description {visualHasContent(visual) ? <span className="text-[#d58a64]">*</span> : null}
+              <label className="text-[12.5px] font-medium text-[#8C877A]">
+                Alt description {visualHasContent(visual) ? <span className="text-[#E5A49B]">*</span> : null}
               </label>
               <Textarea
-                className="min-h-[86px] rounded-2xl border-[#3b2a22]/55 bg-white/[0.035] p-4 text-sm leading-relaxed text-[#e5e2e1] focus-visible:ring-[#ffb595]/40"
+                className="min-h-[86px] rounded-2xl border-[#2E2C26]/55 bg-white/[0.035] p-4 text-sm leading-relaxed text-[#ECE8DF] focus-visible:ring-[#B4BDDD]/40"
                 placeholder="Describe the diagram for marking, e.g. structural formula CH3-C(CH3)(Cl)-CH(OH)-C(=O)-O-CH2-CH3."
                 value={visual.alt_description || ""}
                 onChange={(event) => updateVisual(index, { alt_description: event.target.value })}
               />
               {visualHasContent(visual) && !visual.alt_description?.trim() ? (
-                <p className="text-xs text-[#d58a64]">
+                <p className="text-xs text-[#E5A49B]">
                   Required for every diagram. This is sent to the marker as diagram context.
                 </p>
               ) : null}

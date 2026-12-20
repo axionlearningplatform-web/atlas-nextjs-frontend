@@ -133,9 +133,9 @@ function liveStrokeWidth(baseWidth, pressure, velocity) {
 }
 
 function drawPaper(ctx) {
-  ctx.fillStyle = "#191410"
+  ctx.fillStyle = "#1A1712"
   ctx.fillRect(0, 0, PAGE_WIDTH, PAGE_HEIGHT)
-  ctx.strokeStyle = "rgba(232,216,199,0.075)"
+  ctx.strokeStyle = "rgba(236,232,223,0.075)"
   ctx.lineWidth = 1
   for (let y = 86; y < PAGE_HEIGHT - 46; y += 34) {
     ctx.beginPath()
@@ -143,7 +143,7 @@ function drawPaper(ctx) {
     ctx.lineTo(PAGE_WIDTH - 58, y)
     ctx.stroke()
   }
-  ctx.strokeStyle = "rgba(212,154,113,0.13)"
+  ctx.strokeStyle = "rgba(141,154,196,0.13)"
   ctx.beginPath()
   ctx.moveTo(58, 52)
   ctx.lineTo(58, PAGE_HEIGHT - 52)
@@ -1146,18 +1146,18 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
   return (
     // overflow-clip (not overflow-hidden) keeps the rounded corners while still
     // letting the toolbar and page list use position: sticky.
-    <div className="overflow-clip rounded-[6px] border border-white/[0.06] bg-[#120f0d]">
+    <div className="overflow-clip rounded-[6px] border border-[#2E2C26] bg-[#161511]">
       {isNotepad && (
-        <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] bg-[#15110e] px-4 py-2.5">
-          <p className="text-[11px] tracking-[0.04em] text-[#8f8378]">
-            <span className="font-semibold uppercase tracking-[0.12em] text-[#dba476]">Notepad</span>
-            <span className="ml-2 text-[#5f5953]">Jot ideas before you explain. Not marked or sent anywhere.</span>
+        <div className="flex items-center justify-between gap-3 border-b border-[#2E2C26] bg-[#161511] px-4 py-2.5">
+          <p className="text-[12px] text-[#8C877A]">
+            <span className="font-medium text-[#A7B1D4]">Notepad</span>
+            <span className="ml-2 text-[#8C877A]">Jot ideas before you explain. Not marked or sent anywhere.</span>
           </p>
           <button
             type="button"
             onClick={clearPage}
             disabled={readOnly}
-            className="shrink-0 rounded-[2px] border border-white/[0.08] px-3 py-1.5 text-[11px] font-medium tracking-[0.04em] text-[#9b8f84] transition-colors hover:border-[#c8864a]/50 hover:text-[#dba476] disabled:opacity-50"
+            className="shrink-0 rounded-lg border border-[#433F37] px-3 py-1.5 text-[12px] font-medium text-[#959189] transition-colors hover:border-[#8D9AC4]/50 hover:text-[#A7B1D4] disabled:opacity-50"
           >
             Clear notepad
           </button>
@@ -1178,7 +1178,7 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
           </div>
         )}
         <div
-          className="relative flex min-w-0 flex-1 justify-center bg-[#100d0b] p-4 outline-none select-none [-webkit-touch-callout:none] [-webkit-user-drag:none] [-webkit-user-select:none] md:p-6"
+          className="relative flex min-w-0 flex-1 justify-center bg-[#161511] p-4 outline-none select-none [-webkit-touch-callout:none] [-webkit-user-drag:none] [-webkit-user-select:none] md:p-6"
           onContextMenu={handleCanvasContextMenu}
           onDragStart={stopDefault}
           onPointerEnter={(event) => {
@@ -1228,7 +1228,7 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
             <canvas
               ref={paperCanvasRef}
               draggable={false}
-              className="block h-full w-full touch-none rounded-[4px] border border-[#3a2b23]/70 shadow-[0_18px_70px_rgba(0,0,0,0.42)] select-none [touch-action:none] [-webkit-touch-callout:none] [-webkit-user-drag:none] [-webkit-user-select:none]"
+              className="block h-full w-full touch-none rounded-lg border border-[#322E28]/70 shadow-[0_18px_70px_rgba(0,0,0,0.42)] select-none [touch-action:none] [-webkit-touch-callout:none] [-webkit-user-drag:none] [-webkit-user-select:none]"
             />
             <canvas ref={committedCanvasRef} draggable={false} className={`${LAYER_CLASS} pointer-events-none`} />
             <canvas ref={inkCanvasRef} draggable={false} className={`${LAYER_CLASS} pointer-events-none`} />
@@ -1263,19 +1263,19 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
             {/* Eraser cursor — moved directly via refs (no React render per move). */}
             <div
               ref={eraserRingRef}
-              className="pointer-events-none absolute left-0 top-0 z-10 rounded-full border border-[#f6c8aa]/85 bg-[#f1d0b9]/10 shadow-[0_0_0_1px_rgba(0,0,0,0.28),0_0_24px_rgba(212,154,113,0.28)]"
+              className="pointer-events-none absolute left-0 top-0 z-10 rounded-full border border-[#CAD1F1]/85 bg-[#DBD7CF]/10 shadow-[0_0_0_1px_rgba(0,0,0,0.28),0_0_24px_rgba(141,154,196,0.28)]"
               style={{ display: "none" }}
             />
             <div
               ref={eraserDotRef}
               data-hit="false"
-              className="pointer-events-none absolute left-0 top-0 z-10 size-1.5 rounded-full bg-[#8f8982]/70 data-[hit=true]:size-2.5 data-[hit=true]:bg-[#f6c8aa] data-[hit=true]:shadow-[0_0_18px_rgba(246,200,170,0.72)]"
+              className="pointer-events-none absolute left-0 top-0 z-10 size-1.5 rounded-full bg-[#8C877A]/70 data-[hit=true]:size-2.5 data-[hit=true]:bg-[#8D9AC4] data-[hit=true]:shadow-[0_0_18px_rgba(195,202,228,0.72)]"
               style={{ display: "none" }}
             />
           </div>
 
           {!isNotepad && (
-            <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-white/[0.06] bg-[#15110e]/75 px-3 py-1.5 text-[11px] font-medium tracking-[0.06em] text-[#8f8982] backdrop-blur">
+            <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-[#2E2C26] bg-[#161511]/75 px-3 py-1.5 text-[12px] font-medium text-[#8C877A] backdrop-blur">
               Page {currentPageIndex + 1} of {pages.length}
             </div>
           )}

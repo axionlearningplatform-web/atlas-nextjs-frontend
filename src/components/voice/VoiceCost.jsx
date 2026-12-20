@@ -23,8 +23,8 @@ function Speed({ run }) {
   const times = run.latencies.map((ms) => `${(ms / 1000).toFixed(1)} s`)
   const average = run.latencies.reduce((sum, ms) => sum + ms, 0) / (run.latencies.length || 1)
   return (
-    <div className="border-t border-white/[0.06] px-4 py-2.5 text-[12px] text-[#8f8378]">
-      <p className="text-[13px] text-[#ddd3c9]">{run.early_voice ? "Voice started early" : "Voice started once certain"}</p>
+    <div className="border-t border-[#2E2C26] px-4 py-2.5 text-[12px] text-[#8C877A]">
+      <p className="text-[13px] text-[#D8D4CC]">{run.early_voice ? "Voice started early" : "Voice started once certain"}</p>
       {times.length > 0 && <p>Wait before each reply: {times.join(", ")} (average {(average / 1000).toFixed(1)} s)</p>}
       {run.early_voice && <p>Early guesses: {run.guesses} made, {run.guesses_played} played</p>}
     </div>
@@ -36,28 +36,28 @@ export function VoiceCost({ cost }) {
   if (!cost?.parts?.length) return null
   const parts = [...cost.parts].sort((a, b) => ORDER.indexOf(a.step) - ORDER.indexOf(b.step))
   return (
-    <section aria-label="Conversation cost" className="mx-5 mb-4 rounded-[8px] border border-white/[0.07] bg-[#171410] tabular-nums">
+    <section aria-label="Conversation cost" className="mx-5 mb-4 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] tabular-nums">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 py-3">
-        <h2 className="text-[14px] font-medium text-[#cfc4b9]">Conversation cost <span className="ml-1 text-[13px] font-normal text-[#8f8378]">Staff only</span></h2>
-        <p className="text-[18px] font-semibold text-[#eee9e4]">{formatCost(cost.total)} <span className="text-[13px] font-normal text-[#8f8378]">USD</span></p>
+        <h2 className="text-[14px] font-medium text-[#CAC6BE]">Conversation cost <span className="ml-1 text-[13px] font-normal text-[#8C877A]">Staff only</span></h2>
+        <p className="text-[18px] font-semibold text-[#ECE8DF]">{formatCost(cost.total)} <span className="text-[13px] font-normal text-[#8C877A]">USD</span></p>
       </div>
-      <ul className="divide-y divide-white/[0.05] border-t border-white/[0.06] text-[13px]">
+      <ul className="divide-y divide-[#2E2C26] border-t border-[#2E2C26] text-[13px]">
         {parts.map((part) => (
           <li key={part.step} className="flex items-start justify-between gap-4 px-4 py-2.5">
             <div className="min-w-0">
-              <p className="text-[#ddd3c9]">{STEPS[part.step] || part.step}</p>
-              <p className="text-[12px] text-[#8f8378]">{part.model.split("/").pop()}, {amount(part)}</p>
-              {unheard(part) && <p className="text-[12px] text-[#8f8378]">{unheard(part)}</p>}
+              <p className="text-[#D8D4CC]">{STEPS[part.step] || part.step}</p>
+              <p className="text-[12px] text-[#8C877A]">{part.model.split("/").pop()}, {amount(part)}</p>
+              {unheard(part) && <p className="text-[12px] text-[#8C877A]">{unheard(part)}</p>}
             </div>
-            <p className="shrink-0 text-right font-medium text-[#eee9e4]">
+            <p className="shrink-0 text-right font-medium text-[#ECE8DF]">
               {part.cost === null ? "No price known" : formatCost(part.cost)}
-              {part.cost !== null && cost.total > 0 && <span className="block text-[12px] font-normal text-[#8f8378]">{Math.round((part.cost / cost.total) * 100)}%</span>}
+              {part.cost !== null && cost.total > 0 && <span className="block text-[12px] font-normal text-[#8C877A]">{Math.round((part.cost / cost.total) * 100)}%</span>}
             </p>
           </li>
         ))}
       </ul>
       <Speed run={cost.run} />
-      <p className="border-t border-white/[0.06] px-4 py-2.5 text-[12px] text-[#8f8378]">
+      <p className="border-t border-[#2E2C26] px-4 py-2.5 text-[12px] text-[#8C877A]">
         {cost.turns} {cost.turns === 1 ? "answer" : "answers"} in {cost.seconds} s. Worked out from list prices, including replies prepared but not used.
       </p>
     </section>

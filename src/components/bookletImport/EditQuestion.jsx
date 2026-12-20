@@ -12,10 +12,10 @@ import { plural } from "@/lib/bookletImport"
 import * as edit from "@/lib/importEdit"
 import { cn } from "@/lib/utils"
 
-const SMALL = "inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-[#5a3d2e]/70 px-3 text-[13px] text-[#cfc4b9] transition-colors hover:border-[#dba476]/70 hover:text-[#f0ebe4] disabled:opacity-35"
-const ICON = "inline-flex size-9 items-center justify-center rounded-[6px] text-[#8f8378] transition-colors hover:bg-white/[0.05] hover:text-[#dba476] disabled:pointer-events-none disabled:opacity-25"
-const SELECT = "h-9 max-w-full rounded-[6px] border border-[#5a3d2e]/70 bg-[#171410] px-2 text-[13px] text-[#cfc4b9]"
-const MENU = "min-w-60 rounded-[8px] border border-[#3b2a22] bg-[#1b1713] p-1 text-[#e5e2e1]"
+const SMALL = "inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-[#3A3731]/70 px-3 text-[13px] text-[#CAC6BE] transition-colors hover:border-[#A7B1D4]/70 hover:text-[#F2EFE8] disabled:opacity-35"
+const ICON = "inline-flex size-9 items-center justify-center rounded-[6px] text-[#8C877A] transition-colors hover:bg-white/[0.05] hover:text-[#A7B1D4] disabled:pointer-events-none disabled:opacity-25"
+const SELECT = "h-9 max-w-full rounded-[6px] border border-[#3A3731]/70 bg-[#1F1D19] px-2 text-[13px] text-[#CAC6BE]"
+const MENU = "min-w-60 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-1 text-[#ECE8DF]"
 const MENU_ITEM = "min-h-9 cursor-pointer rounded-[6px] px-3 text-[13px]"
 
 function TextEditor({ label, draft, onDraft, onDone, onCancel, onSplit, onList }) {
@@ -29,10 +29,10 @@ function TextEditor({ label, draft, onDraft, onDone, onCancel, onSplit, onList }
   }, [])
 
   return (
-    <div className="grid gap-2 rounded-[8px] border border-[#dba476]/45 bg-[#12100d] p-3">
+    <div className="grid gap-2 rounded-[8px] border border-[#A7B1D4]/45 bg-[#161511] p-3">
       <Textarea
         aria-label={`Text of ${label}`}
-        className="field-sizing-content max-h-[60vh] min-h-20 resize-y rounded-[6px] border-[#3b2a22]/55 bg-black/25 font-mono text-[14px] leading-6 text-[#e5e2e1]"
+        className="field-sizing-content max-h-[60vh] min-h-20 resize-y rounded-[6px] border-[#2E2C26]/55 bg-black/25 font-mono text-[14px] leading-6 text-[#ECE8DF]"
         ref={ref}
         value={draft}
         onChange={(event) => { setNote(""); onDraft(event.target.value) }}
@@ -42,11 +42,11 @@ function TextEditor({ label, draft, onDraft, onDone, onCancel, onSplit, onList }
         }}
       />
       {draft.trim() && (
-        <div className="border-l-2 border-[#3b2a22] pl-3"><LatexSegmentPreview className="text-[16px]" value={draft} /></div>
+        <div className="border-l-2 border-[#2E2C26] pl-3"><LatexSegmentPreview className="text-[16px]" value={draft} /></div>
       )}
-      {note && <p className="text-[12px] text-amber-100" role="alert">{note}</p>}
+      {note && <p className="text-[12px] text-[#ECE8DF]" role="alert">{note}</p>}
       <div className="flex flex-wrap items-center gap-2">
-        <button className={cn(SMALL, "border-[#dba476]/60 text-[#f0ebe4]")} type="button" onClick={onDone}><Check className="size-3.5" />Done</button>
+        <button className={cn(SMALL, "border-[#A7B1D4]/60 text-[#F2EFE8]")} type="button" onClick={onDone}><Check className="size-3.5" />Done</button>
         <button className={cn(SMALL, "border-transparent")} type="button" onClick={onCancel}>Cancel</button>
         {onSplit && (
           <button
@@ -75,10 +75,10 @@ function Marks({ label, value, onCommit }) {
     setTyped(null)
   }
   return (
-    <label className="flex shrink-0 items-center gap-2 text-[12px] text-[#8f8378]">
+    <label className="flex shrink-0 items-center gap-2 text-[12px] text-[#8C877A]">
       <Input
         aria-label={`Marks for ${label}`}
-        className={cn("h-9 w-14 rounded-[4px] text-center text-[14px] text-[#f0ebe4]", value || typed ? "border-[#3b2a22]/70 bg-white/[0.035]" : "border-amber-400/40 bg-amber-400/10")}
+        className={cn("h-9 w-14 rounded-lg text-center text-[14px] text-[#F2EFE8]", value || typed ? "border-[#2E2C26]/70 bg-white/[0.035]" : "border-[#433F37] bg-[#24221E]")}
         inputMode="numeric"
         value={typed ?? value ?? ""}
         onBlur={commit}
@@ -185,14 +185,14 @@ export function EditQuestion({ question, decisions, targets, next, onArrange, on
           >
             {content.text
               ? <span className="block min-w-0 flex-1"><LatexSegmentPreview className="text-[16px]" value={content.text} /></span>
-              : <span className="text-[14px] italic text-[#7a6d63]">{place === "stem" && !single ? "Add a shared stem" : "Add text"}</span>}
-            <Pencil aria-hidden className="mt-1.5 size-3.5 shrink-0 text-[#7a6d63] opacity-60 group-hover/text:text-[#dba476] group-hover/text:opacity-100" />
+              : <span className="text-[14px] italic text-[#8C877A]">{place === "stem" && !single ? "Add a shared stem" : "Add text"}</span>}
+            <Pencil aria-hidden className="mt-1.5 size-3.5 shrink-0 text-[#8C877A] opacity-60 group-hover/text:text-[#A7B1D4] group-hover/text:opacity-100" />
           </button>
         )}
         {content.diagrams.map((diagram) => (
-          <div className="my-3 rounded-[8px] border border-[#3b2a22]/55 bg-[#100d0b] p-3" key={`${diagram.id}-${diagram.code.length}`}>
+          <div className="my-3 rounded-2xl border border-[#2E2C26]/55 bg-[#161511] p-3" key={`${diagram.id}-${diagram.code.length}`}>
             <TikzInlinePreview code={diagram.code} server />
-            <label className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-[#8f8378]">
+            <label className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-[#8C877A]">
               Diagram belongs to
               <select className={SELECT} value={place} onChange={(event) => run(edit.moveDiagram, place, diagram.id, event.target.value)}>
                 {all.map((option) => <option key={option} value={option}>{edit.placeLabel(question, option)}</option>)}
@@ -223,7 +223,7 @@ export function EditQuestion({ question, decisions, targets, next, onArrange, on
             {flat && <DropdownMenuItem className={MENU_ITEM} onClick={() => run(edit.mergeUp, place)}>Merge into the one above</DropdownMenuItem>}
             {!sub && index > 0 && !row.subparts.length && <DropdownMenuItem className={MENU_ITEM} onClick={() => run(edit.nest, index)}>Make it a subpart of the one above</DropdownMenuItem>}
             {!sub && row.subparts.length > 0 && <DropdownMenuItem className={MENU_ITEM} onClick={() => run(edit.unnest, index)}>Turn its subparts into parts</DropdownMenuItem>}
-            <DropdownMenuItem className={cn(MENU_ITEM, "text-red-200")} onClick={() => run(edit.remove, place)}>Remove</DropdownMenuItem>
+            <DropdownMenuItem className={cn(MENU_ITEM, "text-[#EDBDB5]")} onClick={() => run(edit.remove, place)}>Remove</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -236,7 +236,7 @@ export function EditQuestion({ question, decisions, targets, next, onArrange, on
     const label = edit.placeLabel(question, place)
     return (
       <section className={cn("grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2", sub && "ml-4 sm:ml-9")}>
-        <span className="pt-1 font-serif text-[16px] text-[#8f8982]">({content.label})</span>
+        <span className="pt-1 text-[14px] text-[#8C877A]">({content.label})</span>
         <div className="flex min-w-0 flex-wrap items-start justify-end gap-x-3 gap-y-1">
           <div className="min-w-0 flex-1 basis-60">{block(place)}</div>
           <div className="flex items-center gap-1">
@@ -244,7 +244,7 @@ export function EditQuestion({ question, decisions, targets, next, onArrange, on
             {controls(place, index, count)}
           </div>
           {moving === place && (
-            <label className="flex w-full flex-wrap items-center gap-2 text-[13px] text-[#b5a89d]">
+            <label className="flex w-full flex-wrap items-center gap-2 text-[13px] text-[#ADA898]">
               Move {label} to
               <select
                 autoFocus
@@ -267,7 +267,7 @@ export function EditQuestion({ question, decisions, targets, next, onArrange, on
   }
 
   return (
-    <div className="grid min-w-0 gap-4 border-t border-[#dba476]/35 px-4 py-5 sm:px-6">
+    <div className="grid min-w-0 gap-4 border-t border-[#A7B1D4]/35 px-4 py-5 sm:px-6">
       <div className="flex flex-wrap items-center gap-2">
         {question.parts.length > 1 && (
           <button className={SMALL} type="button" onClick={() => run(edit.splitAll)}>
@@ -279,7 +279,7 @@ export function EditQuestion({ question, decisions, targets, next, onArrange, on
             Join with question {next.question.number}
           </button>
         )}
-        <button className={cn(SMALL, "ml-auto border-[#dba476]/60 text-[#f0ebe4]")} type="button" onClick={onDone}><Check className="size-3.5" />Done editing</button>
+        <button className={cn(SMALL, "ml-auto border-[#A7B1D4]/60 text-[#F2EFE8]")} type="button" onClick={onDone}><Check className="size-3.5" />Done editing</button>
       </div>
 
       <div className="flex flex-wrap items-start justify-end gap-x-3 gap-y-1">
@@ -292,13 +292,13 @@ export function EditQuestion({ question, decisions, targets, next, onArrange, on
           {i > 0 && (
             <button
               aria-label={`Split here: (${part.label}) and everything after it become a new question`}
-              className="group/cut -my-1 flex h-8 w-full items-center gap-3 text-[12px] text-[#7a6d63] transition-colors hover:text-[#dba476] focus-visible:text-[#dba476]"
+              className="group/cut -my-1 flex h-8 w-full items-center gap-3 text-[12px] text-[#8C877A] transition-colors hover:text-[#A7B1D4] focus-visible:text-[#A7B1D4]"
               type="button"
               onClick={() => run(edit.splitAfter, i - 1)}
             >
-              <span className="h-px flex-1 bg-[#3b2a22]/60 group-hover/cut:bg-[#dba476]/50" />
+              <span className="h-px flex-1 bg-[#2E2C26]/60 group-hover/cut:bg-[#A7B1D4]/50" />
               <Scissors className="size-3.5" />Split here
-              <span className="h-px flex-1 bg-[#3b2a22]/60 group-hover/cut:bg-[#dba476]/50" />
+              <span className="h-px flex-1 bg-[#2E2C26]/60 group-hover/cut:bg-[#A7B1D4]/50" />
             </button>
           )}
           {row(`${i}`, i, question.parts.length)}
@@ -311,7 +311,7 @@ export function EditQuestion({ question, decisions, targets, next, onArrange, on
           <button
             aria-label={`Option ${option.letter} is correct`}
             aria-pressed={question.correct_options.includes(option.letter)}
-            className={cn("mt-0.5 size-9 shrink-0 rounded-full border text-[14px] font-semibold", question.correct_options.includes(option.letter) ? "border-emerald-300/60 bg-emerald-500/10 text-emerald-200" : "border-[#3c322b] text-[#8f8982]")}
+            className={cn("mt-0.5 size-9 shrink-0 rounded-full border text-[14px] font-semibold", question.correct_options.includes(option.letter) ? "border-[#9DBF98]/60 bg-[#9DBF98]/10 text-[#B5D0B0]" : "border-[#37342D] text-[#8C877A]")}
             type="button"
             onClick={() => run(edit.setCorrect, option.letter)}
           >

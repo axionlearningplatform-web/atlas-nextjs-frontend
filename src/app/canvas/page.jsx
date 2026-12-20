@@ -10,24 +10,24 @@ import { cn } from "@/lib/utils"
 
 const URL_ = "/api/org/canvas/"
 const field =
-  "w-full rounded-xl border border-white/[0.09] bg-[#1b1713] px-4 py-2.5 text-[14px] text-[#eee9e4] outline-none placeholder:text-[#5f564f] focus:border-[#c8864a]/50"
+  "w-full rounded-xl border border-[#433F37] bg-[#1F1D19] px-4 py-2.5 text-[14px] text-[#ECE8DF] outline-none placeholder:text-[#5B5850] focus:border-[#8D9AC4]/50"
 
 function Step({ n, title, who, done, children }) {
   return (
-    <section className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6">
+    <section className="rounded-2xl border border-[#2E2C26] bg-white/[0.025] p-6">
       <div className="flex flex-wrap items-center gap-3">
         <span
           className={cn(
             "grid size-7 place-items-center rounded-full text-[13px] font-semibold",
-            done ? "bg-[#9fc29a]/20 text-[#9fc29a]" : "bg-[#c8864a]/15 text-[#e0a46c]",
+            done ? "bg-[#9DBF98]/20 text-[#9DBF98]" : "bg-[#8D9AC4]/15 text-[#A7B1D4]",
           )}
         >
           {done ? <Check className="size-4" /> : n}
         </span>
-        <h2 className="font-serif text-[21px] text-[#eee9e4]">{title}</h2>
+        <h2 className="text-[17px] text-[#ECE8DF] font-semibold">{title}</h2>
         <Pill tone={who.startsWith("In Canvas") ? "quiet" : "accent"}>{who}</Pill>
       </div>
-      <div className="mt-4 text-[14px] leading-relaxed text-[#a99d92]">{children}</div>
+      <div className="mt-4 text-[14px] leading-relaxed text-[#A39F97]">{children}</div>
     </section>
   )
 }
@@ -35,12 +35,12 @@ function Step({ n, title, who, done, children }) {
 function CopyRow({ label, value }) {
   const [copied, setCopied] = useState(false)
   return (
-    <div className="flex items-center gap-3 border-t border-white/[0.05] py-2.5 first:border-t-0">
-      <span className="w-56 shrink-0 text-[13px] text-[#7b7067]">{label}</span>
-      <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-[#eee9e4]">{value}</code>
+    <div className="flex items-center gap-3 border-t border-[#2E2C26] py-2.5 first:border-t-0">
+      <span className="w-56 shrink-0 text-[13px] text-[#8C877A]">{label}</span>
+      <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-[#ECE8DF]">{value}</code>
       <button
         type="button"
-        className="rounded-lg p-1.5 text-[#c8864a] hover:bg-[#c8864a]/10"
+        className="rounded-lg p-1.5 text-[#8D9AC4] hover:bg-[#8D9AC4]/10"
         aria-label={`Copy ${label}`}
         onClick={async () => {
           await navigator.clipboard?.writeText(value)
@@ -81,7 +81,7 @@ function Connect({ onDone }) {
       <Button type="submit" disabled={busy || !canvasUrl.trim() || !clientId.trim()}>
         {busy ? <Loader2 className="size-4 animate-spin" /> : <Link2 className="size-4" />} Connect
       </Button>
-      {error && <p className="text-[13px] text-[#ffb4ab] sm:col-span-3">{error}</p>}
+      {error && <p className="text-[13px] text-[#E5A49B] sm:col-span-3">{error}</p>}
     </form>
   )
 }
@@ -119,17 +119,17 @@ function CanvasCourseRow({ item, courses, onChanged }) {
   }
 
   return (
-    <tr className="border-t border-white/[0.05] align-top">
+    <tr className="border-t border-[#2E2C26] align-top">
       <td className="px-5 py-4">
-        <p className="text-[#eee9e4]">{item.title}</p>
-        <p className="text-[12px] text-[#6c625a]">
+        <p className="text-[#ECE8DF]">{item.title}</p>
+        <p className="text-[12px] text-[#8C877A]">
           {item.canvas_course_id ? `Canvas course ${item.canvas_course_id} · ` : ""}first opened {formatDate(item.first_seen_at)}
         </p>
       </td>
       <td className="px-5 py-4">
         {classLinked ? (
-          <p className="text-[13px] text-[#a99d92]">
-            Linked to class <span className="font-mono text-[#e0a46c]">{item.class.code}</span> (older setup)
+          <p className="text-[13px] text-[#A39F97]">
+            Linked to class <span className="font-mono text-[#A7B1D4]">{item.class.code}</span> (older setup)
           </p>
         ) : (
           <select className={cn(field, "w-auto py-2")} disabled={busy} value={item.course?.id || ""} onChange={(e) => link(e.target.value)}>
@@ -141,7 +141,7 @@ function CanvasCourseRow({ item, courses, onChanged }) {
             ))}
           </select>
         )}
-        {message && <p className="mt-2 text-[12px] text-[#a99d92]">{message}</p>}
+        {message && <p className="mt-2 text-[12px] text-[#A39F97]">{message}</p>}
       </td>
       <td className="px-5 py-4 text-right">
         {(item.course || classLinked) && (
@@ -164,7 +164,7 @@ export default function CanvasPage() {
   const linked = data.canvas_courses.some((c) => c.course || c.class)
 
   return (
-    <Page eyebrow="Head Coordinator" title="Canvas" subtitle="Connect Canvas once, then link each Canvas stream to an Axion course." wide>
+    <Page eyebrow="Head Coordinator" title="Canvas" wide>
       <div className="grid gap-5">
         <Step n={1} title="Create the Axion key" who="In Canvas · admin · once" done={connected}>
           <ol className="list-decimal space-y-1.5 pl-5">
@@ -181,13 +181,13 @@ export default function CanvasPage() {
               Switch the new key to <b>ON</b>, then copy the number in its <b>Details</b> column (the Client ID) into step 2.
             </li>
           </ol>
-          <div className="mt-4 rounded-xl border border-white/[0.06] px-4">
+          <div className="mt-4 rounded-xl border border-[#2E2C26] px-4">
             <CopyRow label="A · Redirect URIs" value={data.axion.redirect_uri} />
             <CopyRow label="B · Enter URL" value={data.axion.config_url} />
           </div>
-          <details className="mt-3 text-[13px] text-[#7b7067]">
+          <details className="mt-3 text-[13px] text-[#8C877A]">
             <summary className="cursor-pointer">Typing the key in by hand (Manual Entry)? Use these too</summary>
-            <div className="mt-2 rounded-xl border border-white/[0.06] px-4">
+            <div className="mt-2 rounded-xl border border-[#2E2C26] px-4">
               <CopyRow label="Target Link URI" value={data.axion.target_link_uri} />
               <CopyRow label="OpenID Connect Initiation Url" value={data.axion.login_url} />
               <CopyRow label="Public JWK URL" value={data.axion.jwk_url} />
@@ -217,7 +217,7 @@ export default function CanvasPage() {
             </li>
             <li>
               Choose <b>By Client ID</b>, paste{" "}
-              {connected ? <span className="font-mono text-[#eee9e4]">{data.connections[0]?.client_id}</span> : "the Client ID"}, and click{" "}
+              {connected ? <span className="font-mono text-[#ECE8DF]">{data.connections[0]?.client_id}</span> : "the Client ID"}, and click{" "}
               <b>Submit</b>, then <b>Install</b>.
             </li>
             <li>
@@ -237,7 +237,7 @@ export default function CanvasPage() {
       <section className="mt-12">
         <SectionTitle>Canvas courses · {data.canvas_courses.length}</SectionTitle>
         {opened ? (
-          <div className="overflow-hidden rounded-2xl border border-white/[0.07]">
+          <div className="overflow-hidden rounded-2xl border border-[#2E2C26]">
             <table className="w-full text-left text-[14px]">
               <tbody>
                 {data.canvas_courses.map((item) => (

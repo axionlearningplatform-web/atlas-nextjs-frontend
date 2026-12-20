@@ -1,6 +1,6 @@
 "use client"
 
-import { CircleUser, Monitor, Moon, Sun } from "lucide-react"
+import { ChevronsUpDown, LogOut, Monitor, Moon, Sun } from "lucide-react"
 import { useTheme } from "next-themes"
 import {
   DropdownMenu,
@@ -11,32 +11,51 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { cn } from "@/lib/utils"
 import { useAuth } from "../authProvider"
 import { useRouter } from "next/navigation"
 
-export default function AccountDropdown({ className }) {
+// Bottom of the sidebar: your name and your role here, with the account menu.
+export default function AccountDropdown({ collapsed = false, role }) {
     const auth = useAuth()
     const router = useRouter()
     const { setTheme } = useTheme()
+    const name = auth.username || "Account"
 
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger className="inline-flex size-9 items-center justify-center rounded-full border border-[#54433c]/50 bg-[#201f1f] text-[#dac1b7] hover:text-[#ffb595] transition-all outline-none">
-                <CircleUser className="h-5 w-5" />
-                <span className="sr-only">Toggle user menu</span>
+            <DropdownMenuTrigger
+                className={cn(
+                    "flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left outline-none transition-colors hover:bg-[#1F1D19] focus-visible:ring-2 focus-visible:ring-[#8D9AC4]/50",
+                    collapsed && "justify-center px-0"
+                )}
+            >
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#2E2C26] bg-[#24221E] text-[14px] font-medium text-[#ECE8DF]">
+                    {name.slice(0, 1).toUpperCase()}
+                </span>
+                {!collapsed && (
+                    <>
+                        <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[14.5px] font-medium text-[#ECE8DF]">{name}</span>
+                            {role && <span className="block truncate text-[12.5px] text-[#8C877A]">{role}</span>}
+                        </span>
+                        <ChevronsUpDown className="size-4 shrink-0 text-[#8C877A]" strokeWidth={1.6} />
+                    </>
+                )}
+                <span className="sr-only">Account menu</span>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-48 border-[#54433c]/50 bg-[#151515] text-[#e5e2e1]">
+            <DropdownMenuContent side="top" align="start" className="min-w-56 rounded-xl border border-[#2E2C26] bg-[#1F1D19] text-[#ECE8DF] ring-0">
                 <DropdownMenuGroup>
-                    <DropdownMenuLabel>
-                        {auth.username ? auth.username : "Account"}
+                    <DropdownMenuLabel className="text-[#ECE8DF]">
+                        {name}
                         {auth.activeRole && (
-                            <span className="block text-xs font-normal capitalize text-muted-foreground">
+                            <span className="block text-xs font-normal capitalize text-[#8C877A]">
                                 {auth.activeRole.replaceAll("_", " ")}
                             </span>
                         )}
                     </DropdownMenuLabel>
                 </DropdownMenuGroup>
-                <DropdownMenuSeparator />
+                <DropdownMenuSeparator className="bg-[#2E2C26]" />
                 <DropdownMenuGroup>
                     <DropdownMenuItem disabled className="opacity-35">
                         <Sun className="mr-2 size-4" />
@@ -51,10 +70,11 @@ export default function AccountDropdown({ className }) {
                         System
                     </DropdownMenuItem>
                 </DropdownMenuGroup>
-                <DropdownMenuSeparator />
+                <DropdownMenuSeparator className="bg-[#2E2C26]" />
                 <DropdownMenuGroup>
                     <DropdownMenuItem onClick={() => router.push('/logout')}>
-                        Logout
+                        <LogOut className="mr-2 size-4" />
+                        Log out
                     </DropdownMenuItem>
                 </DropdownMenuGroup>
             </DropdownMenuContent>

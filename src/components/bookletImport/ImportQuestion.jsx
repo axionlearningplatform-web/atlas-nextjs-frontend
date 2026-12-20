@@ -14,30 +14,30 @@ import { settle, splitAll } from "@/lib/importEdit"
 import { cn } from "@/lib/utils"
 
 const STATE = {
-  needs_decision: ["Needs a decision", "text-amber-200"],
-  blocked: ["Cannot import", "text-red-200"],
-  imported: ["In Axion", "text-[#8f8378]"],
+  needs_decision: ["Needs a decision", "text-[#E0D4B0]"],
+  blocked: ["Cannot import", "text-[#EDBDB5]"],
+  imported: ["In Axion", "text-[#8C877A]"],
 }
 
 const ANSWER_TONE = {
-  missing: "text-[#b5a89d]",
-  running: "text-sky-200",
-  ready: "text-emerald-200/80",
-  needs_review: "text-amber-200",
-  mismatch: "text-amber-200",
-  outdated: "text-amber-200",
-  failed: "text-red-200",
+  missing: "text-[#ADA898]",
+  running: "text-[#A7B1D4]",
+  ready: "text-[#B5D0B0]/80",
+  needs_review: "text-[#E0D4B0]",
+  mismatch: "text-[#E0D4B0]",
+  outdated: "text-[#E0D4B0]",
+  failed: "text-[#EDBDB5]",
 }
 
-const TOOL = "inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-[#5a3d2e]/70 px-3 text-[13px] text-[#cfc4b9] transition-colors hover:border-[#dba476]/70 hover:text-[#f0ebe4]"
+const TOOL = "inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-[#3A3731]/70 px-3 text-[13px] text-[#CAC6BE] transition-colors hover:border-[#A7B1D4]/70 hover:text-[#F2EFE8]"
 
 function Marks({ marks, need, decisions, onDecide }) {
-  if (!need) return marks ? <span className="shrink-0 text-[12px] text-[#8f8378]">{plural(marks, "mark")}</span> : null
+  if (!need) return marks ? <span className="shrink-0 text-[12px] text-[#8C877A]">{plural(marks, "mark")}</span> : null
   return (
-    <label className="flex shrink-0 items-center gap-2 text-[12px] text-amber-200">
+    <label className="flex shrink-0 items-center gap-2 text-[12px] text-[#E0D4B0]">
       <Input
         aria-label="Marks"
-        className="h-9 w-16 rounded-[4px] border-amber-400/40 bg-amber-400/10 text-center text-[14px] text-[#f0ebe4]"
+        className="h-9 w-16 rounded-lg border-[#433F37] bg-[#24221E] text-center text-[14px] text-[#F2EFE8]"
         inputMode="numeric"
         min="1"
         type="number"
@@ -54,20 +54,20 @@ function Content({ content, title, where = "", decisions, onDecide }) {
     <>
       {content.text && <LatexSegmentPreview className="text-[16px]" value={content.text} />}
       {content.diagrams.map((diagram) => (
-        <div className="my-3 rounded-[8px] border border-[#3b2a22]/55 bg-[#100d0b] p-3" key={diagram.id}>
+        <div className="my-3 rounded-2xl border border-[#2E2C26]/55 bg-[#161511] p-3" key={diagram.id}>
           <TikzInlinePreview code={diagram.code} server />
-          <label className="block text-[12px] text-[#8f8378]">
+          <label className="block text-[12px] text-[#8C877A]">
             Alt description
             <Input
-              className="mt-1 h-9 rounded-[4px] border-[#3b2a22]/55 bg-white/[0.035] text-[13px] text-[#e5e2e1]"
+              className="mt-1 h-9 rounded-lg border-[#2E2C26]/55 bg-white/[0.035] text-[13px] text-[#ECE8DF]"
               placeholder={diagram.alt || `Diagram for ${title}${where ? ` ${where}` : ""}`}
               value={decisions.alts?.[diagram.id] ?? ""}
               onChange={(event) => onDecide({ alts: { ...decisions.alts, [diagram.id]: event.target.value } })}
             />
           </label>
-          <details className="mt-2 text-[12px] text-[#8f8378]">
+          <details className="mt-2 text-[12px] text-[#8C877A]">
             <summary className="cursor-pointer py-1">TikZ, {lineRange(diagram)}</summary>
-            <pre className="mt-1 max-h-64 overflow-auto rounded-[6px] bg-black/30 p-3 text-[11px] text-[#cfc4b9]">{diagram.code}</pre>
+            <pre className="mt-1 max-h-64 overflow-auto rounded-[6px] bg-black/30 p-3 text-[12px] text-[#CAC6BE]">{diagram.code}</pre>
           </details>
         </div>
       ))}
@@ -78,7 +78,7 @@ function Content({ content, title, where = "", decisions, onDecide }) {
 function Row({ label, children, marks, nested = false }) {
   return (
     <section className={cn("grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2", nested && "ml-9")}>
-      <span className="pt-0.5 font-serif text-[16px] text-[#8f8982]">({label})</span>
+      <span className="pt-0.5 text-[14px] text-[#8C877A]">({label})</span>
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1 basis-60">{children}</div>
         {marks}
@@ -126,8 +126,8 @@ function Fragment({ fragment, question, batchId, decisions, onDecide }) {
   }
 
   return (
-    <div className="rounded-[8px] border border-amber-400/25 bg-amber-400/[0.06] p-4">
-      <p className="mb-3 text-[13px] text-amber-100">Where does this text belong? (line {fragment.line})</p>
+    <div className="rounded-[8px] border border-[#433F37] bg-[#24221E] p-4">
+      <p className="mb-3 text-[13px] text-[#ECE8DF]">Where does this text belong? (line {fragment.line})</p>
       <Content content={fragment} decisions={decisions} title={question.title} onDecide={onDecide} />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {choices.map(([value, label]) => (
@@ -135,7 +135,7 @@ function Fragment({ fragment, question, batchId, decisions, onDecide }) {
             aria-pressed={choice === value}
             className={cn(
               "h-9 rounded-[6px] border px-3 text-[13px] transition-colors",
-              choice === value ? "border-[#dba476] bg-[#d49a71]/20 text-[#f0ebe4]" : "border-[#5a3d2e]/70 text-[#b5a89d] hover:text-[#f0ebe4]"
+              choice === value ? "border-[#A7B1D4] bg-[#8D9AC4]/20 text-[#F2EFE8]" : "border-[#3A3731]/70 text-[#ADA898] hover:text-[#F2EFE8]"
             )}
             key={value}
             type="button"
@@ -144,12 +144,12 @@ function Fragment({ fragment, question, batchId, decisions, onDecide }) {
             {label}
           </button>
         ))}
-        <button className="flex h-9 items-center gap-2 px-2 text-[13px] text-[#8f8378] underline-offset-4 hover:underline" disabled={busy} type="button" onClick={suggest}>
+        <button className="flex h-9 items-center gap-2 px-2 text-[13px] text-[#8C877A] underline-offset-4 hover:underline" disabled={busy} type="button" onClick={suggest}>
           {busy && <Loader2 className="size-3.5 animate-spin" />}
           Ask AI
         </button>
       </div>
-      {note && <p className="mt-2 text-[12px] text-[#b5a89d]" role="status">{note}</p>}
+      {note && <p className="mt-2 text-[12px] text-[#ADA898]" role="status">{note}</p>}
     </div>
   )
 }
@@ -176,16 +176,16 @@ function Details({ question, batchId, decisions, job, onDecide, locked }) {
         <div
           className={cn(
             "rounded-[6px] border px-4 py-3 text-[13px]",
-            need.kind === "blocked" ? "border-red-400/25 bg-red-400/10 text-red-100" : "border-amber-400/25 bg-amber-400/[0.06] text-amber-100"
+            need.kind === "blocked" ? "border-[#E5A49B]/25 bg-[#E5A49B]/10 text-[#F2D3CE]" : "border-[#433F37] bg-[#24221E] text-[#ECE8DF]"
           )}
           key={need.id}
         >
           <p>{need.message}{need.line ? ` (line ${need.line})` : ""}</p>
           {need.kind === "check" && (
-            <label className="mt-2 flex min-h-9 cursor-pointer items-center gap-2 text-[#e5e2e1]">
+            <label className="mt-2 flex min-h-9 cursor-pointer items-center gap-2 text-[#ECE8DF]">
               <input
                 checked={isSettled(need, decisions)}
-                className="size-4 accent-[#d49a71]"
+                className="size-4 accent-[#8D9AC4]"
                 type="checkbox"
                 onChange={(event) => onDecide({
                   acknowledged: event.target.checked
@@ -199,7 +199,7 @@ function Details({ question, batchId, decisions, job, onDecide, locked }) {
         </div>
       ))}
       {warnings.map((warning) => (
-        <p className="text-[13px] text-[#b5a89d]" key={`${warning.code}-${warning.line}-${warning.message}`}>{warning.message} (line {warning.line})</p>
+        <p className="text-[13px] text-[#ADA898]" key={`${warning.code}-${warning.line}-${warning.message}`}>{warning.message} (line {warning.line})</p>
       ))}
 
       {(question.stem.text || question.stem.diagrams.length > 0) && (
@@ -239,8 +239,8 @@ function Details({ question, batchId, decisions, job, onDecide, locked }) {
 
       {question.options && (
         <div className={cn("grid gap-2", question.options.some((option) => option.diagrams.length) && "sm:grid-cols-2")}>
-          {choosing && <p className="col-span-full text-[13px] text-amber-100">The file does not mark the correct answer. The AI works it out, or choose it yourself.</p>}
-          {unmarked && answered && <p className="col-span-full text-[13px] text-[#b5a89d]">The file does not mark the correct answer. Option {answered} comes from the answer below.</p>}
+          {choosing && <p className="col-span-full text-[13px] text-[#ECE8DF]">The file does not mark the correct answer. The AI works it out, or choose it yourself.</p>}
+          {unmarked && answered && <p className="col-span-full text-[13px] text-[#ADA898]">The file does not mark the correct answer. Option {answered} comes from the answer below.</p>}
           {question.options.map((option) => {
             const correct = choosing ? decisions.correct_option === option.letter : (unmarked ? [answered] : question.correct_options).includes(option.letter)
             return (
@@ -248,7 +248,7 @@ function Details({ question, batchId, decisions, job, onDecide, locked }) {
                 className={cn(
                   "flex min-w-0 items-start gap-3 rounded-[8px] border px-3 py-3",
                   choosing && !locked && "cursor-pointer",
-                  correct ? "border-emerald-400/35 bg-emerald-500/10" : "border-[#3c2c24] bg-[#171410]"
+                  correct ? "border-[#9DBF98]/35 bg-[#9DBF98]/10" : "border-[#333029] bg-[#1F1D19]"
                 )}
                 key={option.letter}
                 onClick={(event) => {
@@ -261,7 +261,7 @@ function Details({ question, batchId, decisions, job, onDecide, locked }) {
                   aria-pressed={correct}
                   className={cn(
                     "size-8 shrink-0 rounded-full border text-[14px] font-semibold",
-                    correct ? "border-emerald-300/60 text-emerald-200" : "border-[#3c322b] text-[#8f8982]"
+                    correct ? "border-[#9DBF98]/60 text-[#B5D0B0]" : "border-[#37342D] text-[#8C877A]"
                   )}
                   disabled={!choosing}
                   type="button"
@@ -275,9 +275,9 @@ function Details({ question, batchId, decisions, job, onDecide, locked }) {
         </div>
       )}
 
-      <details className="text-[12px] text-[#8f8378]">
+      <details className="text-[12px] text-[#8C877A]">
         <summary className="cursor-pointer py-1">Original LaTeX: {question.path}, {lineRange(question)}</summary>
-        <pre className="mt-2 max-h-96 overflow-auto rounded-[6px] bg-black/30 p-3 text-[11px] leading-relaxed text-[#cfc4b9]">{question.source}</pre>
+        <pre className="mt-2 max-h-96 overflow-auto rounded-[6px] bg-black/30 p-3 text-[12px] leading-relaxed text-[#CAC6BE]">{question.source}</pre>
       </details>
     </fieldset>
   )
@@ -304,13 +304,13 @@ export const ImportQuestion = memo(function ImportQuestion({ question, batchId, 
   const left = openPoints(question, decisions).length
 
   return (
-    <article className="overflow-hidden rounded-[8px] border border-[#3b2a22]/55 bg-[#181410]">
+    <article className="overflow-hidden rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19]">
       <div className="flex items-center gap-1 pl-2 pr-1">
         <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center">
           <span className="sr-only">Include {question.title}{running && `. ${question.type === "mcq" ? "AI explanation" : "AI solutions + marking"} in progress`}</span>
           <input
             checked={picked && state !== "blocked" && state !== "imported"}
-            className="size-4 accent-[#d49a71] disabled:opacity-30"
+            className="size-4 accent-[#8D9AC4] disabled:opacity-30"
             disabled={locked || running || state === "blocked" || state === "imported"}
             title={running ? (question.type === "mcq" ? "AI explanation in progress" : "AI solutions + marking in progress") : undefined}
             type="checkbox"
@@ -318,32 +318,32 @@ export const ImportQuestion = memo(function ImportQuestion({ question, batchId, 
           />
         </label>
         <button aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-3 py-3 pr-2 text-left" type="button" onClick={() => { if (open && editing) onEdit(null); setOpen(!open) }}>
-          <span className="min-w-7 shrink-0 text-[14px] font-semibold text-[#d8cfc6]">{question.number}</span>
+          <span className="min-w-7 shrink-0 text-[14px] font-semibold text-[#D4D0C8]">{question.number}</span>
           <span className="min-w-0 flex-1">
             <span className="block h-7 overflow-hidden [&_.axion-question-math]:truncate [&_.katex-display]:my-0">
-              <LatexSegmentPreview className="text-[14px] leading-7 text-[#cfc4b9]" value={first.replace(/\$\$/g, "$").replace(/\\d?frac(?![A-Za-z])/g, "\\tfrac").replace(/\\displaystyle(?![A-Za-z])|\s*\n\s*/g, " ")} />
+              <LatexSegmentPreview className="text-[14px] leading-7 text-[#CAC6BE]" value={first.replace(/\$\$/g, "$").replace(/\\d?frac(?![A-Za-z])/g, "\\tfrac").replace(/\\displaystyle(?![A-Za-z])|\s*\n\s*/g, " ")} />
             </span>
-            <span className="mt-0.5 block text-[12px] text-[#7a6d63]">
+            <span className="mt-0.5 block text-[12px] text-[#8C877A]">
               {facts.join(" · ")}
               <span className={cn("ml-2 inline-flex items-center gap-1.5", tone)}>{running && <Loader2 className="size-3 animate-spin" />}{label}{state === "needs_decision" && left > 1 ? ` (${left})` : ""}</span>
             </span>
           </span>
-          <ChevronDown className={cn("size-4 shrink-0 text-[#8f8378] transition-transform", open && "rotate-180")} />
+          <ChevronDown className={cn("size-4 shrink-0 text-[#8C877A] transition-transform", open && "rotate-180")} />
         </button>
       </div>
       {result?.status === "failed" && (
-        <p className="border-t border-red-400/20 bg-red-400/10 px-4 py-2 text-[13px] text-red-100" role="alert">Not created: {result.errors.join(" ")}</p>
+        <p className="border-t border-[#E5A49B]/20 bg-[#E5A49B]/10 px-4 py-2 text-[13px] text-[#F2D3CE]" role="alert">Not created: {result.errors.join(" ")}</p>
       )}
       {result?.warnings?.map((warning) => (
-        <p className="border-t border-amber-400/20 bg-amber-400/10 px-4 py-2 text-[13px] text-amber-100" key={warning}>{warning}</p>
+        <p className="border-t border-[#433F37] bg-[#24221E] px-4 py-2 text-[13px] text-[#ECE8DF]" key={warning}>{warning}</p>
       ))}
       {entryId && (
-        <p className="border-t border-[#3b2a22]/55 px-4 py-2 text-[13px] text-[#8f8378]">
-          <Link className="text-[#dba476] underline-offset-4 hover:underline" href={`/subjects/${slug}/questions/${entryId}`}>Open question {entryId}</Link>
+        <p className="border-t border-[#2E2C26]/55 px-4 py-2 text-[13px] text-[#8C877A]">
+          <Link className="text-[#A7B1D4] underline-offset-4 hover:underline" href={`/subjects/${slug}/questions/${entryId}`}>Open question {entryId}</Link>
         </p>
       )}
       {open && !entryId && !locked && !running && !isPending(job) && !editing && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-[#3b2a22]/55 px-4 pt-4 sm:px-6">
+        <div className="flex flex-wrap items-center gap-2 border-t border-[#2E2C26]/55 px-4 pt-4 sm:px-6">
           <button className={TOOL} type="button" onClick={() => onEdit(question.id)}><Pencil className="size-3.5" />Edit question</button>
           {question.parts.length > 1 && (
             <button className={TOOL} type="button" onClick={() => onArrange(splitAll(settle(question, decisions)))}>
@@ -351,7 +351,7 @@ export const ImportQuestion = memo(function ImportQuestion({ question, batchId, 
             </button>
           )}
           {question.edited && (
-            <button className={cn(TOOL, "border-transparent text-[#8f8378]")} type="button" onClick={() => onRestore(question.id)}><RotateCcw className="size-3.5" />Back to the original</button>
+            <button className={cn(TOOL, "border-transparent text-[#8C877A]")} type="button" onClick={() => onRestore(question.id)}><RotateCcw className="size-3.5" />Back to the original</button>
           )}
         </div>
       )}

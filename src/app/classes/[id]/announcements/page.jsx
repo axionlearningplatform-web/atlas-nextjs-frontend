@@ -10,7 +10,6 @@ export default function ClassAnnouncementsPage() {
         <Page
           eyebrow={`${cls.code} · Announcements`}
           title="Announcements"
-          subtitle="Everything this class sees: posts for the class, its group, its subject and the whole school."
           actions={
             cls.viewer === "teacher" && (
               <AnnouncementComposer targets={[{ scope: "class", id: cls.id, label: cls.code }]} onPosted={mutate} />

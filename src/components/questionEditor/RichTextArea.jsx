@@ -17,7 +17,7 @@ function EditorToolbarButton({
     <Tooltip>
       <TooltipTrigger
         type="button"
-        className="inline-flex h-7 min-w-7 items-center justify-center rounded-[4px] px-1.5 text-[#6f6258] transition-colors hover:bg-[#1b1713] hover:text-[#dba476]"
+        className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg px-1.5 text-[#8C877A] transition-colors hover:bg-[#1F1D19] hover:text-[#A7B1D4]"
         onClick={onClick}
       >
         {children}
@@ -25,13 +25,13 @@ function EditorToolbarButton({
 
       <TooltipContent
         side="top"
-        className="rounded-xl border-[#3b2a22] bg-[#171310] text-[#e5e2e1]"
+        className="rounded-xl border-[#2E2C26] bg-[#181612] text-[#ECE8DF]"
       >
         <div className="flex items-center gap-3">
           <span>{label}</span>
 
           {shortcut && (
-            <kbd className="rounded-md border border-[#4a3a30] bg-[#211913] px-2 py-0.5 text-[11px] text-[#ffb595]">
+            <kbd className="rounded-md border border-[#413D37] bg-[#24221E] px-2 py-0.5 text-[12px] text-[#B4BDDD]">
               {shortcut}
             </kbd>
           )}
@@ -171,9 +171,9 @@ x + 1 &= 2
   }
 
   return (
-    <div className="overflow-hidden rounded-[10px] border border-[#3b2a22]/55 bg-white/[0.035] transition-colors duration-150 focus-within:border-[#7c573a]/55 focus-within:ring-0">
+    <div className="overflow-hidden rounded-[10px] border border-[#2E2C26]/55 bg-white/[0.035] transition-colors duration-150 focus-within:border-[#433F37]/55 focus-within:ring-0">
       <TooltipProvider delayDuration={180}>
-        <div className="flex flex-wrap items-center gap-0.5 border-b border-[#3b2a22]/55 bg-[#181410]/60 px-3 py-2">
+        <div className="flex flex-wrap items-center gap-0.5 border-b border-[#2E2C26]/55 bg-[#1F1D19]/60 px-3 py-2">
           <EditorToolbarButton
             label="Bold"
             shortcut="⌘B"
@@ -200,7 +200,7 @@ x + 1 &= 2
           >
             <Italic className="size-4" />
           </EditorToolbarButton>
-          <span className="mx-1 h-4 w-px bg-[#3b2a22]/60" />
+          <span className="mx-1 h-4 w-px bg-[#2E2C26]/60" />
           <EditorToolbarButton
             label="Align"
             shortcut="align+Tab"
@@ -213,31 +213,31 @@ x + 1 &= 2
               })
             }
           >
-            <span className="font-serif text-[12px]">align</span>
+            <span className="text-[12px]">align</span>
           </EditorToolbarButton>
           <EditorToolbarButton
             label="Fraction"
             onClick={() => applyRawInsert("\\frac{}{}", 3)}
           >
-            <span className="font-serif text-[12px]">a/b</span>
+            <span className="text-[12px]">a/b</span>
           </EditorToolbarButton>
           <EditorToolbarButton label="Sqrt" onClick={() => applyRawInsert("\\sqrt{}", 1)}>
-            <span className="font-serif text-[12px]">√</span>
+            <span className="text-[12px]">√</span>
           </EditorToolbarButton>
           <EditorToolbarButton label="Superscript" onClick={() => applyRawInsert("^{}")}>
-            <span className="font-serif text-[11px]">xⁿ</span>
+            <span className="text-[12px]">xⁿ</span>
           </EditorToolbarButton>
           <EditorToolbarButton label="Subscript" onClick={() => applyRawInsert("_{}")}>
-            <span className="font-serif text-[11px]">xₙ</span>
+            <span className="text-[12px]">xₙ</span>
           </EditorToolbarButton>
-          <span className="mx-1 h-4 w-px bg-[#3b2a22]/60" />
+          <span className="mx-1 h-4 w-px bg-[#2E2C26]/60" />
           <EditorToolbarButton label="Sum" onClick={() => applyRawInsert("\\sum ")}>
-            <span className="font-serif text-[12px]">∑</span>
+            <span className="text-[12px]">∑</span>
           </EditorToolbarButton>
           <EditorToolbarButton label="Integral" onClick={() => applyRawInsert("\\int ")}>
-            <span className="font-serif text-[12px]">∫</span>
+            <span className="text-[12px]">∫</span>
           </EditorToolbarButton>
-          <span className="mx-1 h-4 w-px bg-[#3b2a22]/60" />
+          <span className="mx-1 h-4 w-px bg-[#2E2C26]/60" />
           <EditorToolbarButton
             label="Cases"
             onClick={() =>
@@ -249,7 +249,7 @@ x + 1 &= 2
               })
             }
           >
-            <span className="font-serif text-[11px]">{`{`}</span>
+            <span className="text-[12px]">{`{`}</span>
           </EditorToolbarButton>
           <EditorToolbarButton
             label="Matrix"
@@ -262,29 +262,27 @@ x + 1 &= 2
               })
             }
           >
-            <span className="font-serif text-[11px]">[]</span>
+            <span className="text-[12px]">[]</span>
           </EditorToolbarButton>
           <EditorToolbarButton
             label="Colour"
             onClick={() => applyRawInsert("\\textcolor{red}{}", 1)}
           >
-            <span className="font-serif text-[11px]">RGB</span>
+            <span className="text-[12px]">RGB</span>
           </EditorToolbarButton>
           <EditorToolbarButton label="Boxed" onClick={() => applyRawInsert("\\boxed{}", 1)}>
-            <span className="font-serif text-[11px]">▢</span>
+            <span className="text-[12px]">▢</span>
           </EditorToolbarButton>
           <EditorToolbarButton label="Greek θ" onClick={() => applyRawInsert("\\theta")}>
-            <span className="font-serif text-[11px]">θ</span>
+            <span className="text-[12px]">θ</span>
           </EditorToolbarButton>
-          <span className="ml-auto min-w-0 text-[10px] tracking-[0.04em] text-[#6f6258]">
-            {toolbarHint || "LaTeX-first · preview wraps math"}
-          </span>
+          {toolbarHint && <span className="ml-auto min-w-0 text-[11.5px] text-[#8C877A]">{toolbarHint}</span>}
         </div>
         <Textarea
           ref={textareaRef}
           onKeyDown={handleKeyDown}
           className={cn(
-            "rounded-none border-0 bg-transparent px-4 py-3 text-[15px] leading-relaxed text-[#e0d8d0] placeholder:italic placeholder:text-[#4f4945] focus-visible:ring-0",
+            "rounded-none border-0 bg-transparent px-4 py-3 text-[15px] leading-relaxed text-[#DDD9D1] placeholder:italic placeholder:text-[#4D4A44] focus-visible:ring-0",
             className
           )}
           value={value}

@@ -51,18 +51,18 @@ function PracticeAnswerArea({ favouriteStatus, onEditNote, question, questionId 
   }
 
   return (
-    <section className="border-t border-white/[0.06] px-6 py-6 md:px-12">
-      <div className="mb-5 flex gap-8 border-b border-white/[0.06]">
+    <section className="border-t border-[#2E2C26] px-6 py-6 md:px-12">
+      <div className="mb-5 flex gap-8 border-b border-[#2E2C26]">
         {["type", "draw"].map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setActiveTab(tab)}
             className={cn(
-              "h-9 border-b text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors",
+              "h-9 border-b text-[12.5px] font-medium transition-colors",
               activeTab === tab
-                ? "border-[#e8e4dc] text-[#e8e4dc]"
-                : "border-transparent text-[#4f4a45] hover:text-[#8f8982]"
+                ? "border-[#ECE8DF] text-[#ECE8DF]"
+                : "border-transparent text-[#8C877A] hover:text-[#8C877A]"
             )}
           >
             {tab}
@@ -71,29 +71,29 @@ function PracticeAnswerArea({ favouriteStatus, onEditNote, question, questionId 
       </div>
 
       <div className={activeTab === "type" ? "block" : "hidden"}>
-        <div className="rounded-[3px] border border-white/[0.06] bg-[#1b1713] p-5">
+        <div className="rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-5">
           <textarea
             value={typedAnswer}
             onChange={(event) => setTypedAnswer(event.target.value)}
-            className="min-h-36 w-full resize-y bg-transparent font-serif text-base leading-relaxed text-[#e8e4dc] outline-none placeholder:italic placeholder:text-[#4f4a45]"
+            className="min-h-36 w-full resize-y bg-transparent text-base leading-relaxed text-[#ECE8DF] outline-none placeholder:text-[#4E4B45]"
             placeholder="Begin your working here..."
           />
-          <div className="mt-4 flex flex-col gap-3 border-t border-white/[0.06] pt-4 sm:flex-row sm:items-center">
+          <div className="mt-4 flex flex-col gap-3 border-t border-[#2E2C26] pt-4 sm:flex-row sm:items-center">
             <button
               type="button"
-              className="inline-flex h-9 items-center gap-2 rounded-[2px] border border-[#7c573a]/70 px-3 text-[11px] font-semibold tracking-[0.04em] text-[#d99658]"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#433F37]/70 px-3 text-[12px] font-semibold text-[#8D9AC4]"
             >
               <Sigma className="size-3.5" />
               Math
             </button>
             <button
               type="button"
-              className="inline-flex h-9 items-center gap-2 rounded-[2px] border border-white/[0.06] px-3 text-[11px] font-semibold tracking-[0.04em] text-[#5f5953]"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#2E2C26] px-3 text-[12px] font-semibold text-[#8C877A]"
             >
               <Keyboard className="size-3.5" />
               Keyboard
             </button>
-            <span className="ml-auto rounded-[2px] border border-white/[0.06] px-3 py-2 text-[11px] tracking-[0.04em] text-[#4f4a45]">
+            <span className="ml-auto rounded-lg border border-[#2E2C26] px-3 py-2 text-[12px] text-[#8C877A]">
               Tab to insert math
             </span>
           </div>
@@ -113,9 +113,9 @@ function PracticeAnswerArea({ favouriteStatus, onEditNote, question, questionId 
         <button
           type="button"
           onClick={handleAction}
-          className="inline-flex h-11 items-center justify-center gap-3 rounded-[2px] border border-[#9b673d]/42 bg-[#c8864a]/12 px-7 text-[12px] font-medium tracking-[0.06em] text-[#dba476] transition-colors hover:border-[#c8864a]/62 hover:bg-[#c8864a]/18 hover:text-[#efbd94]"
+          className="inline-flex h-11 items-center justify-center gap-3 rounded-xl bg-[#ECE8DF] px-7 text-[14px] font-medium text-[#1B1A16] transition-colors hover:bg-[#F7F4EE]"
         >
-          {revealed ? "Retry" : "See Answer"}
+          {revealed ? "Retry" : "See answer"}
           {revealed && <RotateCcw className="size-[18px]" />}
         </button>
       </div>
@@ -123,21 +123,21 @@ function PracticeAnswerArea({ favouriteStatus, onEditNote, question, questionId 
       {revealed && (
         <>
           {favouriteStatus?.favourited && (
-            <section className="mt-5 rounded-[3px] border border-[#7c573a]/35 bg-[#1a1511] px-5 py-4">
+            <section className="mt-5 rounded-lg border border-[#433F37]/35 bg-[#1F1D19] px-5 py-4">
               <div className="flex items-center justify-between gap-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#dba476]">
-                  Your Note
+                <p className="text-[12.5px] font-medium text-[#A7B1D4]">
+                  Your note
                 </p>
                 <button
                   type="button"
                   onClick={onEditNote}
-                  className="inline-flex h-8 items-center gap-2 rounded-[2px] border border-[#7c573a]/45 px-3 text-[11px] font-semibold tracking-[0.04em] text-[#dba476] transition-colors hover:border-[#c8864a]/70 hover:bg-[#c8864a]/10"
+                  className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#433F37]/45 px-3 text-[12px] font-semibold text-[#A7B1D4] transition-colors hover:border-[#8D9AC4]/70 hover:bg-[#8D9AC4]/10"
                 >
                   <Pencil className="size-3.5" />
                   Edit
                 </button>
               </div>
-              <p className="mt-3 whitespace-pre-wrap text-[14px] leading-relaxed text-[#c4b5a8]">
+              <p className="mt-3 whitespace-pre-wrap text-[14px] leading-relaxed text-[#ADA898]">
                 {String(favouriteStatus.note || "").trim() || "No note saved."}
               </p>
             </section>
@@ -205,7 +205,7 @@ export default function FavouriteQuestionPage() {
 
   if (questionLoading) {
     return (
-      <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[#171412] text-[#8f8982]">
+      <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[#1B1A16] text-[#8C877A]">
         <Loader2 className="size-8 animate-spin" />
       </main>
     )
@@ -213,16 +213,16 @@ export default function FavouriteQuestionPage() {
 
   if (!question) {
     return (
-      <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[#171412] px-6">
+      <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[#1B1A16] px-6">
         <button
           type="button"
           onClick={() => router.push(backHref)}
-          className="absolute left-8 top-24 inline-flex items-center gap-2 text-[15px] font-semibold text-[#4f4a45] hover:text-[#8f8982]"
+          className="absolute left-8 top-24 inline-flex items-center gap-2 text-[15px] font-semibold text-[#8C877A] hover:text-[#8C877A]"
         >
           <ArrowLeft className="size-[18px]" />
           Back
         </button>
-        <p className="text-center font-serif text-3xl italic text-[#77716b]">
+        <p className="text-center text-2xl text-[#8C877A]">
           This saved question could not be loaded.
         </p>
       </main>
@@ -240,12 +240,12 @@ export default function FavouriteQuestionPage() {
     : ""
 
   return (
-    <main className="min-h-[calc(100vh-64px)] bg-[#171412] text-[#eee9e4]">
-      <div className="border-b border-white/[0.06] px-6 py-5 md:px-12">
+    <main className="min-h-[calc(100vh-64px)] bg-[#1B1A16] text-[#ECE8DF]">
+      <div className="border-b border-[#2E2C26] px-6 py-5 md:px-12">
         <button
           type="button"
           onClick={() => router.push(backHref)}
-          className="mb-6 inline-flex items-center gap-2 text-[13px] font-medium tracking-[0.04em] text-[#4f4a45] transition-colors hover:text-[#8f8982]"
+          className="mb-6 inline-flex items-center gap-2 text-[14px] text-[#8C877A] transition-colors hover:text-[#ECE8DF]"
         >
           <ArrowLeft className="size-[17px]" />
           Back
@@ -255,22 +255,22 @@ export default function FavouriteQuestionPage() {
             {metadata.map((item) => (
               <span
                 key={item}
-                className="rounded-[2px] border border-[#7c573a]/70 bg-[#c8864a]/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#d99658]"
+                className="rounded-full border border-[#2E2C26] px-3 py-1 text-[13px] text-[#ADA898]"
               >
                 {item}
               </span>
             ))}
           </div>
-          <div className="mr-8 flex flex-col items-end gap-2 text-[13px] text-[#9b8f84] lg:mr-20">
+          <div className="mr-8 flex flex-col items-end gap-2 text-[13px] text-[#959189] lg:mr-20">
             <span>{question.marks || 0} marks</span>
           </div>
         </div>
       </div>
 
       <section className="px-6 py-16 md:px-12">
-        <article className="grid gap-8 font-serif lg:grid-cols-[minmax(0,1fr)_220px]">
+        <article className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_220px]">
           <div className="min-w-0">
-            <MarkdownMath className="font-serif text-[19px] leading-[1.75] md:text-[21px]">
+            <MarkdownMath className="text-[16px] leading-[1.75] md:text-[17px]">
               {displayQuestionText}
             </MarkdownMath>
             {(question.attachments || []).map((attachment) => (
@@ -288,15 +288,15 @@ export default function FavouriteQuestionPage() {
                   const letter = option.letter || String.fromCharCode(65 + index)
                   return (
                     <div
-                      className="flex min-w-0 items-center gap-4 rounded-[6px] border border-white/[0.07] bg-[#211d19] px-5 py-5 text-left"
+                      className="flex min-w-0 items-center gap-4 rounded-[6px] border border-[#2E2C26] bg-[#23201B] px-5 py-5 text-left"
                       key={`${option.id || letter}-${index}`}
                     >
-                      <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-white/[0.08] text-sm font-semibold text-[#6f6861]">
+                      <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-[#433F37] text-sm font-semibold text-[#6C6962]">
                         {letter}
                       </span>
                       <div className="min-w-0 flex-1">
                         {option.text && (
-                          <MarkdownMath className="font-serif text-[17px] leading-relaxed text-[#d8d0c8] md:text-[18px]">
+                          <MarkdownMath className="text-[15px] leading-relaxed text-[#D5D1C9] md:text-[16px]">
                             {option.text}
                           </MarkdownMath>
                         )}
@@ -315,15 +315,15 @@ export default function FavouriteQuestionPage() {
                     key={part.label || index}
                     className="grid gap-4 md:grid-cols-[minmax(34px,auto)_1fr]"
                   >
-                    <span className="font-serif text-[18px] text-[#8f8982]">
+                    <span className="text-[15.5px] text-[#8C877A]">
                       {partLabel(part.label, index)}
                     </span>
                     <div>
                       <PartLead part={part} />
-                      <MarkdownMath className="font-serif text-[18px] leading-[1.7] md:text-[19px]">
+                      <MarkdownMath className="text-[16px] leading-[1.7] md:text-[16px]">
                         {part.text}
                       </MarkdownMath>
-                      <p className="mt-2 text-[12px] tracking-[0.04em] text-[#4f4a45]">{part.marks || 1} marks</p>
+                      <p className="mt-2 text-[12px] text-[#8C877A]">{part.marks || 1} marks</p>
                       {(part.attachments || []).map((attachment) => (
                         <Attachment key={attachment.id || attachment.name} attachment={attachment} />
                       ))}
@@ -338,7 +338,7 @@ export default function FavouriteQuestionPage() {
 
           </div>
           {question.import_source && (
-            <p className="pt-1 text-right text-[15px] tracking-[0.04em] text-[#6e6259]">
+            <p className="pt-1 text-right text-[15px] text-[#8C877A]">
               {question.import_source}
             </p>
           )}

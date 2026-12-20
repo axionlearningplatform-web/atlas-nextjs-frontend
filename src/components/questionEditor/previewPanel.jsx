@@ -2,6 +2,7 @@
 "use client"
 
 import { memo, useEffect, useMemo, useState } from "react"
+import { Maximize2, Minimize2 } from "lucide-react"
 
 import {
   Card,
@@ -18,7 +19,7 @@ function AttachmentPreview({ attachment }) {
   if (!attachment?.data_url) return null
 
   return (
-    <figure className="mx-auto my-5 max-w-full overflow-hidden rounded-[6px] border border-[#3c2c24] bg-[#14110e]">
+    <figure className="mx-auto my-5 max-w-full overflow-hidden rounded-[6px] border border-[#333029] bg-[#161511]">
       {attachment.mime_type?.startsWith("image/") && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -28,7 +29,7 @@ function AttachmentPreview({ attachment }) {
         />
       )}
       {(attachment.caption || attachment.name) && (
-        <figcaption className="border-t border-[#3c2c24] px-4 py-2 text-[11px] text-[#6f6258]">
+        <figcaption className="border-t border-[#333029] px-4 py-2 text-[12px] text-[#8C877A]">
           {attachment.caption || attachment.name}
         </figcaption>
       )}
@@ -51,8 +52,8 @@ function DiagramSvg({ svg }) {
 
 function TikzPreviewStatus({ children }) {
   return (
-    <div className="my-6 flex min-h-[92px] w-full items-center justify-center rounded-[8px] border border-[#3c2c24] bg-[#15100d] px-5 py-5 text-center text-[15px] font-medium text-[#c99f7d] shadow-inner shadow-black/20">
-      <span className="mr-2.5 size-1.5 animate-pulse rounded-full bg-[#c8864a]" />
+    <div className="my-6 flex min-h-[92px] w-full items-center justify-center rounded-[8px] border border-[#333029] bg-[#16140F] px-5 py-5 text-center text-[15px] font-medium text-[#9DA6D0] shadow-inner shadow-black/20">
+      <span className="mr-2.5 size-1.5 animate-pulse rounded-full bg-[#8D9AC4]" />
       {children}
     </div>
   )
@@ -228,30 +229,30 @@ export function TikzInlinePreview({ code, server = false }) {
 
     if (backendPreview.status === "error") {
       return (
-        <div className="my-6 rounded-[8px] border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+        <div className="my-6 rounded-[8px] border border-[#433F37] bg-[#24221E] px-4 py-3 text-sm text-[#ECE8DF]">
           <p className="font-semibold">TikZ could not render.</p>
-          <p className="mt-1 text-amber-100/75">
+          <p className="mt-1 text-[#ECE8DF]/75">
             {server ? "The TikZ has an error." : "Browser preview failed, and backend compilation returned an error."}
           </p>
-          <pre className="mt-3 max-h-40 overflow-auto whitespace-pre-wrap rounded-md bg-black/20 p-3 text-[11px] text-amber-50/80">
+          <pre className="mt-3 max-h-40 overflow-auto whitespace-pre-wrap rounded-md bg-black/20 p-3 text-[12px] text-[#ECE8DF]/80">
             {backendPreview.error}
           </pre>
           {backendPreview.compilerOutput && (
-            <details className="mt-3 rounded-md border border-amber-200/15 bg-black/10 p-3">
-              <summary className="cursor-pointer text-xs font-semibold text-amber-50/85">
+            <details className="mt-3 rounded-md border border-[#433F37] bg-black/10 p-3">
+              <summary className="cursor-pointer text-xs font-semibold text-[#ECE8DF]/85">
                 Compiler output
               </summary>
-              <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap text-[11px] text-amber-50/75">
+              <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap text-[12px] text-[#ECE8DF]/75">
                 {backendPreview.compilerOutput}
               </pre>
             </details>
           )}
           {backendPreview.generatedTex && (
-            <details className="mt-3 rounded-md border border-amber-200/15 bg-black/10 p-3">
-              <summary className="cursor-pointer text-xs font-semibold text-amber-50/85">
+            <details className="mt-3 rounded-md border border-[#433F37] bg-black/10 p-3">
+              <summary className="cursor-pointer text-xs font-semibold text-[#ECE8DF]/85">
                 Generated TeX
               </summary>
-              <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap text-[11px] text-amber-50/75">
+              <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap text-[12px] text-[#ECE8DF]/75">
                 {backendPreview.generatedTex}
               </pre>
             </details>
@@ -293,7 +294,7 @@ function Visuals({ visuals }) {
 
 function MarkdownBlock({ children }) {
   return (
-    <div className="axion-question-math prose prose-invert max-w-none overflow-hidden break-words font-serif text-[17px] leading-[1.7] text-[#eee9e4]">
+    <div className="axion-question-math prose prose-invert max-w-none overflow-hidden break-words text-[15px] leading-[1.7] text-[#ECE8DF]">
       <LatexSegmentPreview value={children} />
     </div>
   )
@@ -346,68 +347,64 @@ function PreviewPanelBase({
     : ""
 
   return (
-    <Card className="min-w-0 self-start w-full overflow-hidden rounded-[12px] border-[#4c3427]/60 bg-[#0d0d0b] text-[#e8e4dc] shadow-2xl shadow-black/25">
+    <Card className="min-w-0 w-full gap-0 self-start overflow-hidden rounded-2xl border-[#2E2C26] bg-[#1F1D19] py-0 text-[#ECE8DF] shadow-none">
       <CardContent className="min-w-0 p-0">
-        <div className="relative border-b border-[#3b2a22]/55 px-5 py-5">
-          {headerAction && (
-            <div className="absolute left-4 top-4 z-10">
-              {headerAction}
-            </div>
-          )}
-          <p className="text-center font-serif text-[23px] font-medium leading-none tracking-[0.01em] text-[#cfc4b9]">
-            Live Preview
-          </p>
-          <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap gap-2">
-              <span className="rounded-[2px] border border-[#3c2c24] bg-[#120f0d] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7f746b]">
+        <div className="border-b border-[#2E2C26] px-5 py-5">
+          <div className="flex min-h-7 items-center justify-between gap-3">
+            <p className="text-[16px] font-semibold text-[#ECE8DF]">Live preview</p>
+            {headerAction}
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+              <span className="rounded-lg border border-[#2E2C26] bg-[#161511] px-3 py-1.5 text-[12px] font-medium text-[#8C877A]">
                 {subject || "Subject"}
               </span>
-              <span className="rounded-[2px] border border-[#8b5e42]/55 bg-[#d49a71]/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#dba476]">
+              <span className="rounded-lg border border-[#433F37]/55 bg-[#8D9AC4]/10 px-3 py-1.5 text-[12px] font-medium text-[#A7B1D4]">
                 {questionTypeLabel(questionType)}
               </span>
               {tags.map((tag) => (
                 <span
-                  className="rounded-[2px] border border-[#8b5e42]/55 bg-[#d49a71]/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#dba476]"
+                  className="rounded-lg border border-[#433F37]/55 bg-[#8D9AC4]/10 px-3 py-1.5 text-[12px] font-medium text-[#A7B1D4]"
                   key={tag.id || tag.name}
                 >
                   {tag.name}
                 </span>
               ))}
             </div>
-            <div className="flex items-center gap-4 text-[12px] tracking-[0.04em] text-[#8f8378]">
-              <span>{marks || 0} marks</span>
-              <span className="text-[#51483f]">·</span>
+            <div className="flex shrink-0 items-center gap-3 whitespace-nowrap text-[12px] text-[#8C877A]">
+              <span>{marks || 0} {Number(marks) === 1 ? "mark" : "marks"}</span>
+              <span className="text-[#4D4943]">·</span>
               <span className="inline-flex items-center gap-2">
-                <span className="size-1.5 rounded-full bg-[#c8864a]" />
+                <span className="size-1.5 rounded-full bg-[#8D9AC4]" />
                 0:00
               </span>
             </div>
           </div>
         </div>
 
-        <div className="relative px-5 py-7">
-          {importSource && (
-            <div className="absolute right-5 top-7 max-w-[88px] text-right text-[13px] tracking-[0.04em] text-[#6e6259]/85 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
-              <p className="break-words">{importSource}</p>
-            </div>
-          )}
+        <div className="px-5 py-7">
           <div className="min-w-0">
             {displayQuestionText ? (
-              <div className={cn(
-                "flex items-start gap-3 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                importSource && "sm:pr-10 md:pr-14"
-              )}>
-                <MarkdownBlock>{displayQuestionText}</MarkdownBlock>
+              <div className="flex items-start gap-4">
+                <div className="min-w-0 flex-1">
+                  <MarkdownBlock>{displayQuestionText}</MarkdownBlock>
+                </div>
                 {hasHint && (
-                  <span className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#3c322b] bg-[#17110e] px-2.5 py-1 text-[10px] font-medium tracking-[0.04em] text-[#6f6258]">
+                  <span className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#37342D] bg-[#161511] px-2.5 py-1 text-[11.5px] font-medium text-[#8C877A]">
                     hint
                   </span>
                 )}
+                {importSource && (
+                  <p className="mt-1 max-w-[120px] shrink-0 break-words text-right text-[13px] text-[#8C877A]">{importSource}</p>
+                )}
               </div>
             ) : !hasParts && (
-              <p className="font-serif text-[17px] italic text-[#5f554d]">
+              <p className="text-[15px] text-[#8C877A]">
                 Your question will appear here.
               </p>
+            )}
+            {!displayQuestionText && hasParts && importSource && (
+              <p className="mb-4 text-right text-[13px] text-[#8C877A]">{importSource}</p>
             )}
 
             {rootAttachments.map((attachment) => (
@@ -426,19 +423,19 @@ function PreviewPanelBase({
                   return (
                     <div
                       className={cn(
-                        "flex min-w-0 items-start gap-3 rounded-[8px] border px-3 py-3 text-[#cfc4b9]",
+                        "flex min-w-0 items-start gap-3 rounded-[8px] border px-3 py-3 text-[#CAC6BE]",
                         selected
-                          ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-100"
-                          : "border-[#3c2c24] bg-[#171410]"
+                          ? "border-[#9DBF98]/35 bg-[#9DBF98]/10 text-[#D5E4D2]"
+                          : "border-[#333029] bg-[#1F1D19]"
                       )}
                       key={option.id || letter}
                     >
                       <span
                         className={cn(
-                          "mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold",
+                          "mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full border text-[12px] font-semibold",
                           selected
-                            ? "border-emerald-300/60 text-emerald-200"
-                            : "border-[#3c322b] text-[#6f6258]"
+                            ? "border-[#9DBF98]/60 text-[#B5D0B0]"
+                            : "border-[#37342D] text-[#8C877A]"
                         )}
                       >
                         {letter}
@@ -462,15 +459,15 @@ function PreviewPanelBase({
                     className="grid gap-3 md:grid-cols-[minmax(30px,auto)_1fr]"
                     key={part.id || part.label || index}
                   >
-                    <span className="font-serif text-[16px] text-[#8f8982]">
+                    <span className="text-[14px] text-[#8C877A]">
                       {partLabel(part.label, index)}
                     </span>
                     <div>
                       {part.lead_text && <div className="mb-4"><MarkdownBlock>{part.lead_text}</MarkdownBlock></div>}
                       <Visuals visuals={partVisuals(part).lead} />
                       <MarkdownBlock>{part.text}</MarkdownBlock>
-                      <p className="mt-1.5 text-[13px] tracking-[0.04em] text-[#5f554d]">
-                        {part.marks || 1} marks
+                      <p className="mt-1.5 text-[13px] text-[#8C877A]">
+                        {part.marks || 1} {Number(part.marks || 1) === 1 ? "mark" : "marks"}
                       </p>
                       {(part.attachments || []).map((attachment) => (
                         <AttachmentPreview
@@ -492,3 +489,22 @@ function PreviewPanelBase({
 }
 
 export const PreviewPanel = memo(PreviewPanelBase)
+
+// Widens the preview over the editor and brings the editor back. The editor stays mounted while
+// hidden, so nothing typed is lost.
+export function PreviewExpandButton({ expanded, onToggle }) {
+  const label = expanded ? "Show the editor again" : "Widen the preview"
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={expanded}
+      aria-label={label}
+      title={label}
+      className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#433F37] px-2.5 text-[12.5px] text-[#ADA898] transition-colors hover:border-[#5A554B] hover:text-[#ECE8DF]"
+    >
+      {expanded ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+      {expanded ? "Show editor" : "Expand"}
+    </button>
+  )
+}

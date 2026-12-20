@@ -386,9 +386,9 @@ export default function DocumentScanner({ task, maxPages, onComplete, onClose })
     mode === "edit" ? "Adjust page" : mode === "retake" ? "Retake page" : `Scan pages${sessionPages.length ? ` · ${sessionPages.length} kept` : ""}`
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col bg-[#0c0a09] text-[#e8e4dc]" role="dialog" aria-modal="true" aria-label="Document scanner">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-white/[0.06] px-4">
-        <ScanLine className="size-5 text-[#dba476]" />
+    <div className="fixed inset-0 z-[100] flex flex-col bg-[#121110] text-[#ECE8DF]" role="dialog" aria-modal="true" aria-label="Document scanner">
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[#2E2C26] px-4">
+        <ScanLine className="size-5 text-[#A7B1D4]" />
         <p className="flex-1 text-[14px] font-semibold tracking-[0.02em]">{title}</p>
         <button type="button" onClick={close} className="flex size-10 items-center justify-center rounded-full hover:bg-white/[0.06]" aria-label="Close scanner">
           <X className="size-5" />
@@ -420,13 +420,13 @@ export default function DocumentScanner({ task, maxPages, onComplete, onClose })
         {step === "review" && current?.previewUrl && (
           <div className="absolute inset-0 flex items-center justify-center p-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={current.previewUrl} alt="Scanned page" className="max-h-full max-w-full rounded-[3px] bg-white object-contain shadow-[0_12px_40px_rgba(0,0,0,0.6)]" />
+            <img src={current.previewUrl} alt="Scanned page" className="max-h-full max-w-full rounded-lg bg-white object-contain shadow-[0_12px_40px_rgba(0,0,0,0.6)]" />
           </div>
         )}
         {busy && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/55">
-            <p className="inline-flex items-center gap-2 rounded-full bg-[#1a1714] px-4 py-2 text-[13px]">
-              <Loader2 className="size-4 animate-spin text-[#dba476]" />
+            <p className="inline-flex items-center gap-2 rounded-full bg-[#1F1D19] px-4 py-2 text-[13px]">
+              <Loader2 className="size-4 animate-spin text-[#A7B1D4]" />
               {busy}
             </p>
           </div>
@@ -434,22 +434,22 @@ export default function DocumentScanner({ task, maxPages, onComplete, onClose })
       </main>
 
       {error && (
-        <p className="shrink-0 border-t border-[#d99658]/20 bg-[#d99658]/10 px-4 py-2 text-center text-[13px] text-[#f0b98a]">{error}</p>
+        <p className="shrink-0 border-t border-[#8D9AC4]/20 bg-[#8D9AC4]/10 px-4 py-2 text-center text-[13px] text-[#BDC4E4]">{error}</p>
       )}
 
-      <footer className="shrink-0 border-t border-white/[0.06] px-4 py-3">
+      <footer className="shrink-0 border-t border-[#2E2C26] px-4 py-3">
         {step === "camera" && (
           <div className="flex items-center gap-3">
             <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
               {sessionPages.map((page, index) => (
                 <div key={page.id} className="relative shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={page.resultUrl} alt={`Page ${index + 1}`} className="h-14 w-10 rounded-[2px] bg-white object-cover" />
-                  <span className="absolute bottom-0.5 left-0.5 rounded-[2px] bg-black/70 px-1 text-[9px]">{index + 1}</span>
+                  <img src={page.resultUrl} alt={`Page ${index + 1}`} className="h-14 w-10 rounded-lg bg-white object-cover" />
+                  <span className="absolute bottom-0.5 left-0.5 rounded-lg bg-black/70 px-1 text-[9px]">{index + 1}</span>
                   <button
                     type="button"
                     onClick={() => removeSessionPage(page.id)}
-                    className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-[#2a2420] text-[#e8e4dc]"
+                    className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-[#2B2822] text-[#ECE8DF]"
                     aria-label={`Remove page ${index + 1}`}
                   >
                     <X className="size-3" />
@@ -464,8 +464,8 @@ export default function DocumentScanner({ task, maxPages, onComplete, onClose })
                     setAutoCapture(!autoCapture)
                   }}
                   className={cn(
-                    "ml-1 shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em]",
-                    autoCapture ? "border-[#dba476] bg-[#c8864a]/20 text-[#efbd94]" : "border-white/[0.12] text-[#9b8f84]"
+                    "ml-1 shrink-0 rounded-full border px-3 py-1.5 text-[12.5px] font-medium",
+                    autoCapture ? "border-[#A7B1D4] bg-[#8D9AC4]/20 text-[#BAC2E0]" : "border-white/[0.12] text-[#959189]"
                   )}
                 >
                   Auto {autoCapture ? "on" : "off"}
@@ -477,10 +477,10 @@ export default function DocumentScanner({ task, maxPages, onComplete, onClose })
                 type="button"
                 onClick={captureFromVideo}
                 disabled={remaining === 0 || Boolean(busy)}
-                className="flex size-16 shrink-0 items-center justify-center rounded-full border-4 border-[#e8e4dc] disabled:opacity-40"
+                className="flex size-16 shrink-0 items-center justify-center rounded-full border-4 border-[#ECE8DF] disabled:opacity-40"
                 aria-label="Capture page"
               >
-                <span className="size-12 rounded-full bg-[#e8e4dc]" />
+                <span className="size-12 rounded-full bg-[#ECE8DF]" />
               </button>
             ) : null}
             <div className="flex flex-1 justify-end gap-2">
@@ -488,7 +488,7 @@ export default function DocumentScanner({ task, maxPages, onComplete, onClose })
                 <button
                   type="button"
                   onClick={finishSession}
-                  className="inline-flex h-11 items-center gap-2 rounded-[3px] border border-[#9b673d]/60 bg-[#c8864a]/15 px-5 text-[13px] font-semibold text-[#efbd94]"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#4A463D]/60 bg-[#8D9AC4]/15 px-5 text-[13px] font-semibold text-[#BAC2E0]"
                 >
                   <Check className="size-4" />
                   Done ({sessionPages.length})
@@ -500,7 +500,7 @@ export default function DocumentScanner({ task, maxPages, onComplete, onClose })
 
         {step === "adjust" && current && (
           <div className="flex flex-wrap items-center gap-2">
-            <p className="w-full pb-1 text-center text-[12px] text-[#9b8f84]">
+            <p className="w-full pb-1 text-center text-[12px] text-[#959189]">
               {current.found
                 ? "Page edges found. Drag the corners or edges to fine-tune."
                 : "Couldn’t find the page edges. Drag the corners onto the page corners."}
@@ -520,7 +520,7 @@ export default function DocumentScanner({ task, maxPages, onComplete, onClose })
               type="button"
               disabled={!isValidQuad(current.quad) || Boolean(busy)}
               onClick={() => renderPreview(current)}
-              className="ml-auto inline-flex h-11 items-center gap-2 rounded-[3px] border border-[#9b673d]/60 bg-[#c8864a]/20 px-6 text-[13px] font-semibold text-[#efbd94] disabled:opacity-40"
+              className="ml-auto inline-flex h-11 items-center gap-2 rounded-lg border border-[#4A463D]/60 bg-[#8D9AC4]/20 px-6 text-[13px] font-semibold text-[#BAC2E0] disabled:opacity-40"
             >
               <Crop className="size-4" />
               Crop
@@ -530,7 +530,7 @@ export default function DocumentScanner({ task, maxPages, onComplete, onClose })
 
         {step === "review" && current && (
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex overflow-hidden rounded-[3px] border border-white/[0.1]">
+            <div className="flex overflow-hidden rounded-lg border border-white/[0.1]">
               {[
                 ["scan", "Scan"],
                 ["grey", "Grey"],
@@ -541,7 +541,7 @@ export default function DocumentScanner({ task, maxPages, onComplete, onClose })
                   onClick={() => current.filter !== value && renderPreview({ ...current, filter: value })}
                   className={cn(
                     "h-11 px-4 text-[12px] font-semibold",
-                    current.filter === value ? "bg-[#c8864a]/25 text-[#efbd94]" : "text-[#9b8f84]"
+                    current.filter === value ? "bg-[#8D9AC4]/25 text-[#BAC2E0]" : "text-[#959189]"
                   )}
                 >
                   {label}
@@ -558,7 +558,7 @@ export default function DocumentScanner({ task, maxPages, onComplete, onClose })
                   type="button"
                   onClick={() => keepPage()}
                   disabled={Boolean(busy)}
-                  className="inline-flex h-11 items-center gap-2 rounded-[3px] border border-white/[0.14] px-4 text-[13px] font-semibold text-[#e8e4dc] disabled:opacity-40"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg border border-white/[0.14] px-4 text-[13px] font-semibold text-[#ECE8DF] disabled:opacity-40"
                 >
                   <ImagePlus className="size-4" />
                   Keep &amp; scan next
@@ -568,7 +568,7 @@ export default function DocumentScanner({ task, maxPages, onComplete, onClose })
                 type="button"
                 onClick={() => keepPage({ finish: true })}
                 disabled={Boolean(busy)}
-                className="inline-flex h-11 items-center gap-2 rounded-[3px] border border-[#9b673d]/60 bg-[#c8864a]/20 px-5 text-[13px] font-semibold text-[#efbd94] disabled:opacity-40"
+                className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#4A463D]/60 bg-[#8D9AC4]/20 px-5 text-[13px] font-semibold text-[#BAC2E0] disabled:opacity-40"
               >
                 <Check className="size-4" />
                 {mode === "new" ? `Keep & finish (${sessionPages.length + 1})` : "Save page"}
@@ -609,7 +609,7 @@ function ToolButton({ icon: Icon, label, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-11 items-center gap-1.5 rounded-[3px] border border-white/[0.1] px-3 text-[12px] text-[#c4b5a8] hover:border-[#9b673d]/45 hover:text-[#efbd94]"
+      className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-white/[0.1] px-3 text-[12px] text-[#ADA898] hover:border-[#4A463D]/45 hover:text-[#BAC2E0]"
     >
       <Icon className="size-4" />
       {label}
@@ -633,7 +633,7 @@ function CameraView({ live, videoRef, steady, remaining, onTakePhoto, onLibrary 
 
   if (remaining === 0) {
     return (
-      <div className="flex h-full items-center justify-center p-6 text-center text-[14px] text-[#9b8f84]">
+      <div className="flex h-full items-center justify-center p-6 text-center text-[14px] text-[#959189]">
         Page limit reached. Tap Done to use your scans.
       </div>
     )
@@ -652,7 +652,7 @@ function CameraView({ live, videoRef, steady, remaining, onTakePhoto, onLibrary 
       )}
       {live.active && points && (
         <svg className="pointer-events-none absolute inset-0 h-full w-full">
-          <polygon points={points} fill="rgba(219,164,118,0.18)" stroke="#dba476" strokeWidth="3" strokeLinejoin="round" />
+          <polygon points={points} fill="rgba(167,177,212,0.18)" stroke="#A7B1D4" strokeWidth="3" strokeLinejoin="round" />
         </svg>
       )}
       {live.active && (
@@ -663,12 +663,12 @@ function CameraView({ live, videoRef, steady, remaining, onTakePhoto, onLibrary 
       <div className={cn("flex flex-col items-center justify-center gap-3 p-6 text-center", live.active ? "absolute right-3 top-3 !p-0" : "h-full")}>
         {!live.active && (
           <>
-            <ScanLine className="size-10 text-[#dba476]" />
-            <p className="max-w-sm text-[14px] text-[#c4b5a8]">
+            <ScanLine className="size-10 text-[#A7B1D4]" />
+            <p className="max-w-sm text-[14px] text-[#ADA898]">
               Lay your page on a darker surface, fill the frame, and make sure it&apos;s well lit.
             </p>
             {!live.supported && (
-              <p className="max-w-sm text-[12px] text-[#6f6861]">
+              <p className="max-w-sm text-[12px] text-[#6C6962]">
                 Live camera preview needs a secure (https) connection, so your device&apos;s camera will open instead.
                 The page edges are still found automatically.
               </p>
@@ -680,7 +680,7 @@ function CameraView({ live, videoRef, steady, remaining, onTakePhoto, onLibrary 
             <button
               type="button"
               onClick={onTakePhoto}
-              className="inline-flex h-12 items-center gap-2 rounded-[3px] border border-[#9b673d]/60 bg-[#c8864a]/20 px-6 text-[14px] font-semibold text-[#efbd94]"
+              className="inline-flex h-12 items-center gap-2 rounded-lg border border-[#4A463D]/60 bg-[#8D9AC4]/20 px-6 text-[14px] font-semibold text-[#BAC2E0]"
             >
               <Camera className="size-5" />
               Take photo
@@ -690,7 +690,7 @@ function CameraView({ live, videoRef, steady, remaining, onTakePhoto, onLibrary 
             type="button"
             onClick={onLibrary}
             className={cn(
-              "inline-flex items-center gap-2 rounded-[3px] border border-white/[0.14] font-semibold text-[#e8e4dc]",
+              "inline-flex items-center gap-2 rounded-lg border border-white/[0.14] font-semibold text-[#ECE8DF]",
               live.active ? "h-10 bg-black/50 px-3 text-[12px]" : "h-12 px-6 text-[14px]"
             )}
           >

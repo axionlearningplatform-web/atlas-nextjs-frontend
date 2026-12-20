@@ -43,3 +43,9 @@ export function compactSubjectName(name = "") {
     .replace(/Mathematics Extension 1$/i, "Maths Ext 1")
     .replace(/Mathematics Advanced$/i, "Maths Adv")
 }
+
+// How a course is named inside its subject: "Maths Ext 1 Year 12" when the subject has several tracks,
+// otherwise just "Year 12". Used by the side navigation and the subject cards.
+export function courseInArea(course, area) {
+  return course?.stream && course.stream.name !== area?.name ? courseLabel(course) : yearLabel(course) || course?.name || ""
+}

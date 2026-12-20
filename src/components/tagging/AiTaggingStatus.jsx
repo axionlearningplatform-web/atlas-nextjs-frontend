@@ -4,7 +4,7 @@
 // with a manual retry where it makes sense (failed, abandoned, or the question changed since).
 
 import { useEffect, useRef, useState } from "react"
-import { AlertTriangle, CheckCircle2, Loader2, RefreshCw, Sparkles } from "lucide-react"
+import { AlertTriangle, CheckCircle2, Loader2, RefreshCw } from "lucide-react"
 
 import { runQuestionTagging } from "@/services/ai/tagging"
 import { cn } from "@/lib/utils"
@@ -59,25 +59,25 @@ export function AiTaggingStatus({ questionId, aiTagging, onUpdated, onApply, app
   }
 
   const tone =
-    status === "ready" ? "border-sky-400/25 bg-sky-500/[0.06]"
-      : status === "needs_review" ? "border-amber-400/30 bg-amber-500/[0.06]"
-        : status === "failed" ? "border-red-400/25 bg-red-500/[0.06]"
-          : "border-[#3b2a22]/55 bg-[#181410]"
-  const Icon = running || status === "processing" ? Loader2 : status === "failed" || status === "needs_review" ? AlertTriangle : status === "ready" ? CheckCircle2 : Sparkles
+    status === "ready" ? "border-[#8D9AC4]/25 bg-[#8D9AC4]/[0.06]"
+      : status === "needs_review" ? "border-[#433F37] bg-[#24221E]"
+        : status === "failed" ? "border-[#E5A49B]/25 bg-[#E5A49B]/[0.06]"
+          : "border-[#2E2C26]/55 bg-[#1F1D19]"
+  const Icon = running || status === "processing" ? Loader2 : status === "failed" || status === "needs_review" ? AlertTriangle : status === "ready" ? CheckCircle2 : null
 
   return (
-    <div className={cn("rounded-2xl border px-4 py-3 text-[13px] text-[#c4b5a8]", tone)} role="status" aria-live="polite">
+    <div className={cn("rounded-2xl border px-4 py-3 text-[13px] text-[#ADA898]", tone)} role="status" aria-live="polite">
       <div className="flex flex-wrap items-center gap-2">
-        <Icon className={cn("size-4", (running || status === "processing") && "animate-spin")} aria-hidden />
-        <span className="font-semibold text-[#e5e2e1]">{running ? progress || "Running…" : LABELS[status] || status}</span>
-        {aiTagging?.model && !running && <span className="text-[11px] text-[#8c8178]">· {aiTagging.model}</span>}
-        {aiTagging?.outdated && !running && <span className="text-[11px] text-amber-200/80">· the question changed since</span>}
+        {Icon ? <Icon className={cn("size-4", (running || status === "processing") && "animate-spin")} aria-hidden /> : <span className="size-1.5 rounded-full bg-[#8D9AC4]" aria-hidden />}
+        <span className="font-semibold text-[#ECE8DF]">{running ? progress || "Running…" : LABELS[status] || status}</span>
+        {aiTagging?.model && !running && <span className="text-[12px] text-[#8C877A]">· {aiTagging.model}</span>}
+        {aiTagging?.outdated && !running && <span className="text-[12px] text-[#E0D4B0]/80">· the question changed since</span>}
         <span className="ml-auto flex gap-2">
           {onApply && (status === "ready" || status === "needs_review") && !running && (
             <button
               type="button"
               onClick={onApply}
-              className="rounded-full border border-sky-400/35 px-3 py-1 text-[12px] text-sky-100 hover:bg-sky-500/10"
+              className="rounded-full border border-[#8D9AC4]/35 px-3 py-1 text-[12px] text-[#DDE1EE] hover:bg-[#8D9AC4]/10"
             >
               {applied ? "Re-apply suggestions" : "Apply suggestions"}
             </button>
@@ -86,7 +86,7 @@ export function AiTaggingStatus({ questionId, aiTagging, onUpdated, onApply, app
             <button
               type="button"
               onClick={run}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#7c573a]/55 px-3 py-1 text-[12px] text-[#dba476] hover:bg-[#261a12]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#433F37]/55 px-3 py-1 text-[12px] text-[#A7B1D4] hover:bg-[#221F19]"
             >
               <RefreshCw className="size-3.5" />
               {status === "pending" && !aiTagging?.attempts ? "Suggest tags with AI" : "Retry AI tagging"}
@@ -95,19 +95,19 @@ export function AiTaggingStatus({ questionId, aiTagging, onUpdated, onApply, app
         </span>
       </div>
       {aiTagging?.suggestions?.summary && !running && (
-        <p className="mt-2 text-[12px] leading-relaxed text-[#a28c83]">{aiTagging.suggestions.summary}</p>
+        <p className="mt-2 text-[12px] leading-relaxed text-[#9C9789]">{aiTagging.suggestions.summary}</p>
       )}
       {status === "failed" && aiTagging?.error && !running && (
-        <p className="mt-2 text-[12px] text-red-200/80">{aiTagging.error}</p>
+        <p className="mt-2 text-[12px] text-[#EDBDB5]/80">{aiTagging.error}</p>
       )}
       {reasons.length > 0 && !running && (
-        <ul className="mt-2 list-disc pl-5 text-[12px] text-amber-100/80">
+        <ul className="mt-2 list-disc pl-5 text-[12px] text-[#ECE8DF]/80">
           {reasons.map((reason) => (
             <li key={reason}>{reason}</li>
           ))}
         </ul>
       )}
-      {message && <p className="mt-2 text-[12px] text-[#dba476]">{message}</p>}
+      {message && <p className="mt-2 text-[12px] text-[#A7B1D4]">{message}</p>}
     </div>
   )
 }

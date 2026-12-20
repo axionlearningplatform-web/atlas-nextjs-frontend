@@ -12,8 +12,8 @@ const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
 
 // Shades only: the student's own writing keeps its colour. Photos are white paper, the canvas is dark.
 export const SHADES = {
-  ink: { wrong: "bg-[#d9776a]/22", carried: "bg-[#d9a15f]/16", earned: "bg-[#8fb489]/14", plain: "bg-transparent" },
-  photo: { wrong: "bg-[#e0685a]/30 mix-blend-multiply", carried: "bg-[#e0a04a]/28 mix-blend-multiply", earned: "bg-[#7fb377]/26 mix-blend-multiply", plain: "bg-transparent" },
+  ink: { wrong: "bg-[#d9776a]/22", carried: "bg-[#A1ABD5]/16", earned: "bg-[#8fb489]/14", plain: "bg-transparent" },
+  photo: { wrong: "bg-[#e0685a]/30 mix-blend-multiply", carried: "bg-[#A2ACD6]/28 mix-blend-multiply", earned: "bg-[#7fb377]/26 mix-blend-multiply", plain: "bg-transparent" },
 }
 /** The same colour beside the note in the list. */
 export const NUMBER_COLOURS = { gap: "bg-[#e8a196]", slip: "bg-[#e3bd8d]", style: "bg-[#cfc4b9]" }
@@ -39,7 +39,7 @@ function ToolButton({ label, icon: Icon, ...props }) {
   return (
     <button
       aria-label={label}
-      className="flex size-11 items-center justify-center rounded-[6px] text-[#b5a89d] transition-colors hover:bg-white/[0.06] hover:text-[#eee9e4] focus-visible:outline-2 focus-visible:outline-[#dba476] disabled:opacity-30"
+      className="flex size-11 items-center justify-center rounded-[6px] text-[#ADA898] transition-colors hover:bg-white/[0.06] hover:text-[#ECE8DF] focus-visible:outline-2 focus-visible:outline-[#A7B1D4] disabled:opacity-30"
       title={label}
       type="button"
       {...props}
@@ -145,16 +145,16 @@ export function PageViewer({ pages, pageNumber, onPage, selected, focus, onSelec
   }
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-[8px] border border-white/[0.07] bg-[#100d0b]">
-      <div className="flex min-h-12 items-center justify-between gap-2 border-b border-white/[0.06] px-2">
+    <div className="min-w-0 overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#161511]">
+      <div className="flex min-h-12 items-center justify-between gap-2 border-b border-[#2E2C26] px-2">
         <div aria-label="Pages" className="flex min-w-0 items-center gap-1 overflow-x-auto" role="group">
           {pages.length > 1 ? pages.map((item) => (
             <button
               aria-current={item.number === page.number ? "page" : undefined}
               aria-label={`Page ${item.number}`}
               className={cn(
-                "h-11 min-w-11 shrink-0 rounded-[6px] px-3 text-[13px] tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-[#dba476]",
-                item.number === page.number ? "bg-white/[0.07] text-[#eee9e4]" : "text-[#8f8378] hover:text-[#cfc4b9]"
+                "h-11 min-w-11 shrink-0 rounded-[6px] px-3 text-[13px] tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-[#A7B1D4]",
+                item.number === page.number ? "bg-white/[0.07] text-[#ECE8DF]" : "text-[#8C877A] hover:text-[#CAC6BE]"
               )}
               key={item.number}
               onClick={() => onPage(item.number)}
@@ -162,7 +162,7 @@ export function PageViewer({ pages, pageNumber, onPage, selected, focus, onSelec
             >
               {item.number}
             </button>
-          )) : <p className="px-2 text-[13px] text-[#8f8378]">Your working</p>}
+          )) : <p className="px-2 text-[13px] text-[#8C877A]">Your working</p>}
         </div>
         <div className="flex shrink-0 items-center">
           <ToolButton disabled={zoom <= 1} icon={ZoomOut} label="Zoom out" onClick={() => zoomTo(zoom / 1.5)} />
@@ -172,7 +172,7 @@ export function PageViewer({ pages, pageNumber, onPage, selected, focus, onSelec
       </div>
       <div className="max-h-[min(68vh,760px)] overflow-auto overscroll-contain [touch-action:pan-x_pan-y]" ref={scroller}>
         <div className="relative overflow-hidden" style={{ width: `${zoom * 100}%`, aspectRatio: `${page.width} / ${page.height * shown}` }}>
-          <div className={cn("absolute left-0 top-0 w-full", page.strokes && "bg-[#191410]")} onClick={tapNear} style={{ aspectRatio: `${page.width} / ${page.height}` }}>
+          <div className={cn("absolute left-0 top-0 w-full", page.strokes && "bg-[#1A1712]")} onClick={tapNear} style={{ aspectRatio: `${page.width} / ${page.height}` }}>
             {page.src
               // eslint-disable-next-line @next/next/no-img-element
               ? <img alt={`Your page ${page.number}`} className="absolute inset-0 h-full w-full select-none" draggable={false} src={page.src} />
@@ -185,10 +185,10 @@ export function PageViewer({ pages, pageNumber, onPage, selected, focus, onSelec
                   aria-label={`Line ${region.id.split(".")[1]}, ${WORDS[region.tone]}${region.number ? `, note ${region.number}` : ""}`}
                   aria-pressed={chosen}
                   className={cn(
-                    "absolute rounded-[4px] transition-[box-shadow,background-color,opacity] duration-150",
-                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dba476]",
+                    "absolute rounded-lg transition-[box-shadow,background-color,opacity] duration-150",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A7B1D4]",
                     shades[region.tone],
-                    chosen ? "z-10 shadow-[0_0_0_2px_#dba476]" : selected.length > 0 && "opacity-45"
+                    chosen ? "z-10 shadow-[0_0_0_2px_#A7B1D4]" : selected.length > 0 && "opacity-45"
                   )}
                   data-line={region.id}
                   key={region.id}
@@ -203,7 +203,7 @@ export function PageViewer({ pages, pageNumber, onPage, selected, focus, onSelec
               <span
                 aria-hidden="true"
                 className={cn(
-                  "pointer-events-none absolute z-20 flex size-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums text-[#1a120c] shadow-[0_1px_4px_rgba(0,0,0,0.45)]",
+                  "pointer-events-none absolute z-20 flex size-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums text-[#191610] shadow-[0_1px_4px_rgba(0,0,0,0.45)]",
                   NUMBER_COLOURS[region.kind]
                 )}
                 key={region.id}

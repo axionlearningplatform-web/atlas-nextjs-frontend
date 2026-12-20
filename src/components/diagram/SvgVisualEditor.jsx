@@ -38,8 +38,8 @@ function addUsage(total, usage) {
 }
 
 const buttonBase = "inline-flex h-9 items-center justify-center gap-1.5 rounded-full border px-3 text-[12px] disabled:opacity-50"
-const quietButton = cn(buttonBase, "border-[#3b2a22]/55 text-[#c4b5a8] hover:text-[#dba476]")
-const primaryButton = cn(buttonBase, "border-[#c8864a]/60 bg-[#c8864a]/15 font-semibold text-[#f0c99e] hover:bg-[#c8864a]/25")
+const quietButton = cn(buttonBase, "border-[#2E2C26]/55 text-[#ADA898] hover:text-[#A7B1D4]")
+const primaryButton = cn(buttonBase, "border-[#8D9AC4]/60 bg-[#8D9AC4]/15 font-semibold text-[#C3CAE4] hover:bg-[#8D9AC4]/25")
 
 export function SvgVisualEditor({ visual, subjectId, onApply }) {
   const [history, setHistory] = useState(() => (visual?.scene ? createHistory(visual.scene, "Saved diagram") : null))
@@ -219,17 +219,17 @@ export function SvgVisualEditor({ visual, subjectId, onApply }) {
   }
 
   if (!subjectId) {
-    return <p className="text-[12px] text-[#8c8178]">Choose the subject first.</p>
+    return <p className="text-[12px] text-[#8C877A]">Choose the subject first.</p>
   }
 
   const uncertain = Array.isArray(scene?.uncertain) ? scene.uncertain.filter(Boolean).slice(0, 8) : []
 
   return (
-    <div className="grid gap-3 rounded-2xl border border-[#7c573a]/40 bg-[#1e1511]/60 p-3">
-      <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold text-[#dba476]">
+    <div className="grid gap-3 rounded-2xl border border-[#433F37]/40 bg-[#1D1A14]/60 p-3">
+      <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold text-[#A7B1D4]">
         <ScanSearch className="size-4" aria-hidden />
         {svg ? "Change this SVG visual" : "Create an SVG visual from an image"}
-        <span className="font-normal text-[#8c8178]">· the image is used only to build the diagram, never stored</span>
+        <span className="font-normal text-[#8C877A]">· the image is used only to build the diagram, never stored</span>
       </div>
 
       <input
@@ -242,7 +242,7 @@ export function SvgVisualEditor({ visual, subjectId, onApply }) {
 
       {!source && svg ? (
         <div
-          className="flex max-h-[260px] justify-center overflow-hidden rounded-xl border border-[#3b2a22]/55 bg-[#16130f] p-3 [&_svg]:h-auto [&_svg]:max-h-[236px] [&_svg]:max-w-full"
+          className="flex max-h-[260px] justify-center overflow-hidden rounded-xl border border-[#2E2C26]/55 bg-[#1B1A16] p-3 [&_svg]:h-auto [&_svg]:max-h-[236px] [&_svg]:max-w-full"
           aria-label="Saved SVG visual"
           // Built by our renderer and sanitised again by the server before it was stored.
           dangerouslySetInnerHTML={{ __html: svg }}
@@ -258,7 +258,7 @@ export function SvgVisualEditor({ visual, subjectId, onApply }) {
             event.preventDefault()
             pickFile(event.dataTransfer.files?.[0])
           }}
-          className="flex min-h-[90px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#3b2a22] bg-white/[0.02] text-[12px] text-[#a28c83] hover:border-[#c8864a]/60 hover:text-[#dba476]"
+          className="flex min-h-[90px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#2E2C26] bg-white/[0.02] text-[12px] text-[#9C9789] hover:border-[#8D9AC4]/60 hover:text-[#A7B1D4]"
         >
           <ImagePlus className="size-5" />
           {svg ? "Drop the original image here to regenerate or run a visual check" : "Drop a diagram image here or click to choose (photo, scan, screenshot)"}
@@ -267,35 +267,35 @@ export function SvgVisualEditor({ visual, subjectId, onApply }) {
         <>
           <div className="grid gap-3 sm:grid-cols-2">
             <figure className="grid gap-1.5">
-              <figcaption className="flex items-center justify-between text-[11px] text-[#8c8178]">
+              <figcaption className="flex items-center justify-between text-[11px] text-[#8C877A]">
                 <span>{showOriginal ? "Original" : "Cleaned (sent to the model)"}</span>
-                <button type="button" className="hover:text-[#dba476]" onClick={() => setShowOriginal((value) => !value)}>
+                <button type="button" className="hover:text-[#A7B1D4]" onClick={() => setShowOriginal((value) => !value)}>
                   {showOriginal ? "show cleaned" : "show original"}
                 </button>
               </figcaption>
-              <div className="flex h-[220px] items-center justify-center overflow-hidden rounded-xl border border-[#3b2a22]/55 bg-white">
+              <div className="flex h-[220px] items-center justify-center overflow-hidden rounded-xl border border-[#2E2C26]/55 bg-white">
                 {/* eslint-disable-next-line @next/next/no-img-element -- local preview only */}
                 <img src={showOriginal ? source.originalUrl : source.dataUrl} alt="Source diagram" className="max-h-full max-w-full object-contain" />
               </div>
             </figure>
             <figure className="grid gap-1.5">
-              <figcaption className="text-[11px] text-[#8c8178]">SVG reconstruction</figcaption>
+              <figcaption className="text-[11px] text-[#8C877A]">SVG reconstruction</figcaption>
               <div
-                className="flex h-[220px] items-center justify-center overflow-hidden rounded-xl border border-[#3b2a22]/55 bg-[#16130f] p-2 [&_svg]:h-auto [&_svg]:max-h-full [&_svg]:max-w-full"
+                className="flex h-[220px] items-center justify-center overflow-hidden rounded-xl border border-[#2E2C26]/55 bg-[#1B1A16] p-2 [&_svg]:h-auto [&_svg]:max-h-full [&_svg]:max-w-full"
                 aria-label="SVG reconstruction"
               >
                 {svg ? (
                   // Built by our renderer from validated numbers and escaped text, never model markup.
                   <div className="flex h-full w-full items-center justify-center" dangerouslySetInnerHTML={{ __html: svg }} />
                 ) : busy ? (
-                  <Loader2 className="size-5 animate-spin text-[#c8864a]" />
+                  <Loader2 className="size-5 animate-spin text-[#8D9AC4]" />
                 ) : (
-                  <span className="px-4 text-center text-[12px] text-[#6f6258]">Click Reconstruct to build the SVG.</span>
+                  <span className="px-4 text-center text-[12px] text-[#8C877A]">Click Reconstruct to build the SVG.</span>
                 )}
               </div>
             </figure>
           </div>
-          <p className="text-[11px] text-[#7a6d63]">
+          <p className="text-[11px] text-[#8C877A]">
             {source.name} · {source.original.width}×{source.original.height}px
             {source.steps.length ? ` · ${source.steps.join(", ")}` : " · no cleanup needed"}
           </p>
@@ -308,13 +308,13 @@ export function SvgVisualEditor({ visual, subjectId, onApply }) {
         rows={2}
         disabled={busy}
         placeholder="Optional note for the model when reconstructing, e.g. this is a velocity–time graph"
-        className="min-h-[56px] resize-y rounded-xl border border-[#3b2a22]/55 bg-white/[0.035] px-3 py-2 text-[13px] leading-relaxed text-[#e5e2e1] outline-none placeholder:text-[#6f6258] focus:border-[#ffb595]/40"
+        className="min-h-[56px] resize-y rounded-xl border border-[#2E2C26]/55 bg-white/[0.035] px-3 py-2 text-[13px] leading-relaxed text-[#ECE8DF] outline-none placeholder:text-[#68645D] focus:border-[#B4BDDD]/40"
         aria-label="Note for the SVG reconstruction"
       />
 
       <div className="flex flex-wrap items-center gap-2">
         {busy ? (
-          <button type="button" onClick={() => abortRef.current?.abort()} className={cn(buttonBase, "border-red-400/30 text-red-200 hover:bg-red-500/10")}>
+          <button type="button" onClick={() => abortRef.current?.abort()} className={cn(buttonBase, "border-[#E5A49B]/30 text-[#EDBDB5] hover:bg-[#E5A49B]/10")}>
             Cancel
           </button>
         ) : (
@@ -358,27 +358,27 @@ export function SvgVisualEditor({ visual, subjectId, onApply }) {
               </button>
             )}
             {source && (
-              <button type="button" onClick={clearImage} className={cn(quietButton, "hover:text-red-200")} aria-label="Remove the source image">
+              <button type="button" onClick={clearImage} className={cn(quietButton, "hover:text-[#EDBDB5]")} aria-label="Remove the source image">
                 <X className="size-4" />
               </button>
             )}
           </>
         )}
-        <label className="ml-auto flex cursor-pointer items-center gap-2 text-[12px] text-[#c4b5a8]">
-          <input type="checkbox" checked={autoRefine} disabled={busy} onChange={(event) => setAutoRefine(event.target.checked)} className="size-3.5 accent-[#c8864a]" />
+        <label className="ml-auto flex cursor-pointer items-center gap-2 text-[12px] text-[#ADA898]">
+          <input type="checkbox" checked={autoRefine} disabled={busy} onChange={(event) => setAutoRefine(event.target.checked)} className="size-3.5 accent-[#8D9AC4]" />
           Visual check after reconstructing
         </label>
       </div>
 
       {busy && step && (
-        <p className="flex items-center gap-2 text-[12px] text-[#c99f7d]">
+        <p className="flex items-center gap-2 text-[12px] text-[#9DA6D0]">
           <Loader2 className="size-3.5 animate-spin" /> {step}
         </p>
       )}
-      {error && <p role="alert" className="rounded-xl border border-red-400/25 bg-red-500/10 px-3 py-2 text-[12px] text-red-200">{error}</p>}
+      {error && <p role="alert" className="rounded-xl border border-[#E5A49B]/25 bg-[#E5A49B]/10 px-3 py-2 text-[12px] text-[#EDBDB5]">{error}</p>}
 
       {(warnings.length > 0 || uncertain.length > 0) && (
-        <div className="grid gap-1 rounded-xl border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-[12px] text-amber-100/80">
+        <div className="grid gap-1 rounded-xl border border-[#433F37] bg-[#24221E] px-3 py-2 text-[12px] text-[#ECE8DF]/80">
           {uncertain.map((item, index) => <p key={`u${index}`}>Unclear in the image: {String(item).slice(0, 200)}</p>)}
           {warnings.map((item, index) => <p key={`w${index}`}>Renderer: {item}</p>)}
         </div>
@@ -386,11 +386,11 @@ export function SvgVisualEditor({ visual, subjectId, onApply }) {
 
       {scene && (
         <details className="group/scene">
-          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[12px] text-[#8c8178] hover:text-[#dba476] [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[12px] text-[#8C877A] hover:text-[#A7B1D4] [&::-webkit-details-marker]:hidden">
             <Code2 className="size-3.5" /> Scene JSON from the model
-            {usage ? <span className="ml-auto text-[11px] text-[#6f6258]">{usage.calls} calls · {usage.tokens.toLocaleString()} tokens · ${usage.cost.toFixed(4)}</span> : null}
+            {usage ? <span className="ml-auto text-[11px] text-[#8C877A]">{usage.calls} calls · {usage.tokens.toLocaleString()} tokens · ${usage.cost.toFixed(4)}</span> : null}
           </summary>
-          <pre className="mt-2 max-h-64 overflow-auto rounded-xl border border-[#3b2a22]/55 bg-black/20 p-3 text-[11px] leading-relaxed text-[#c4b5a8]">
+          <pre className="mt-2 max-h-64 overflow-auto rounded-xl border border-[#2E2C26]/55 bg-black/20 p-3 text-[11px] leading-relaxed text-[#ADA898]">
             {JSON.stringify(scene, null, 2)}
           </pre>
         </details>

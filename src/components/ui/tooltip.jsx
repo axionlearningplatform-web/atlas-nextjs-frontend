@@ -50,7 +50,7 @@ function TooltipContent({
           {...props}>
           {children}
           <TooltipPrimitive.Arrow
-className="z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-[#725f50]
+className="z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-lg bg-[#66635C]
 data-[side=bottom]:top-1
 data-[side=inline-end]:top-1/2!
 data-[side=inline-end]:-left-1

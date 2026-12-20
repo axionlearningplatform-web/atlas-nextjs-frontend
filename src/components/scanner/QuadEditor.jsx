@@ -65,7 +65,7 @@ export default function QuadEditor({ imageUrl, width, height, quad, onChange }) 
     ctx.fillStyle = "#000"
     ctx.fillRect(0, 0, LOUPE_SIZE, LOUPE_SIZE)
     ctx.drawImage(img, sx, sy, sw, sw, 0, 0, LOUPE_SIZE, LOUPE_SIZE)
-    ctx.strokeStyle = "#dba476"
+    ctx.strokeStyle = "#A7B1D4"
     ctx.lineWidth = 1.5
     ctx.beginPath()
     ctx.moveTo(LOUPE_SIZE / 2, LOUPE_SIZE / 2 - 14)
@@ -135,7 +135,7 @@ export default function QuadEditor({ imageUrl, width, height, quad, onChange }) 
   }, [loupe])
 
   const points = quad.map((p) => `${p.x},${p.y}`).join(" ")
-  const outline = valid ? "#dba476" : "#ef6b5b"
+  const outline = valid ? "#A7B1D4" : "#ef6b5b"
 
   return (
     <div ref={containerRef} className="relative flex h-full w-full items-center justify-center overflow-hidden">
@@ -162,20 +162,20 @@ export default function QuadEditor({ imageUrl, width, height, quad, onChange }) 
               fill="rgba(0,0,0,0.45)"
               fillRule="evenodd"
             />
-            <polygon points={points} fill={valid ? "rgba(219,164,118,0.10)" : "rgba(239,107,91,0.12)"} stroke={outline} strokeWidth={2.5 * unit} />
+            <polygon points={points} fill={valid ? "rgba(167,177,212,0.10)" : "rgba(239,107,91,0.12)"} stroke={outline} strokeWidth={2.5 * unit} />
             {quad.map((a, i) => {
               const m = midpoint(a, quad[(i + 1) % 4])
               return (
                 <g key={`edge-${i}`} onPointerDown={(e) => startDrag(e, "edge", i)} style={{ cursor: "grab" }}>
                   <circle cx={m.x} cy={m.y} r={22 * unit} fill="transparent" />
-                  <circle cx={m.x} cy={m.y} r={7 * unit} fill="#1a1714" stroke={outline} strokeWidth={2.5 * unit} />
+                  <circle cx={m.x} cy={m.y} r={7 * unit} fill="#1F1D19" stroke={outline} strokeWidth={2.5 * unit} />
                 </g>
               )
             })}
             {quad.map((p, i) => (
               <g key={`corner-${i}`} onPointerDown={(e) => startDrag(e, "corner", i)} style={{ cursor: "grab" }}>
                 <circle cx={p.x} cy={p.y} r={28 * unit} fill="transparent" />
-                <circle cx={p.x} cy={p.y} r={12 * unit} fill="rgba(219,164,118,0.25)" stroke={outline} strokeWidth={3 * unit} />
+                <circle cx={p.x} cy={p.y} r={12 * unit} fill="rgba(167,177,212,0.25)" stroke={outline} strokeWidth={3 * unit} />
               </g>
             ))}
           </svg>
@@ -184,7 +184,7 @@ export default function QuadEditor({ imageUrl, width, height, quad, onChange }) 
       {loupe && (
         <canvas
           ref={loupeRef}
-          className="pointer-events-none absolute top-3 rounded-full border-2 border-[#dba476] shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+          className="pointer-events-none absolute top-3 rounded-full border-2 border-[#A7B1D4] shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
           style={{ width: LOUPE_SIZE, height: LOUPE_SIZE, [loupe.left ? "left" : "right"]: 12 }}
         />
       )}

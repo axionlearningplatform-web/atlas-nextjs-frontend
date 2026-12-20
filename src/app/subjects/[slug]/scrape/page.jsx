@@ -54,17 +54,17 @@ function Summary({ batch }) {
   ].filter(([label, value]) => value || ["Questions", "Parts", "Diagrams"].includes(label))
   return (
     <div>
-      <p className="break-words text-[14px] text-[#cfc4b9]">{batch.filename}</p>
-      <p className="mt-1 text-[13px] text-[#8f8378]">{facts.length ? `${facts.join(" · ")} · ` : ""}Source: {batch.source}</p>
+      <p className="break-words text-[14px] text-[#CAC6BE]">{batch.filename}</p>
+      <p className="mt-1 text-[13px] text-[#8C877A]">{facts.length ? `${facts.join(" · ")} · ` : ""}Source: {batch.source}</p>
       <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-4">
         {numbers.map(([label, value]) => (
           <div key={label}>
-            <dd className="text-[26px] font-medium leading-none text-[#f0ebe4]">{value}</dd>
-            <dt className="mt-1.5 text-[12px] text-[#8f8378]">{label}</dt>
+            <dd className="text-[26px] font-medium leading-none text-[#F2EFE8]">{value}</dd>
+            <dt className="mt-1.5 text-[12px] text-[#8C877A]">{label}</dt>
           </div>
         ))}
       </dl>
-      <p className="mt-5 max-w-[70ch] text-[13px] text-[#8f8378]">
+      <p className="mt-5 max-w-[70ch] text-[13px] text-[#8C877A]">
         {[
           summary.examples_skipped > 0 && `Left out ${plural(summary.examples_skipped, "worked example")}.`,
           summary.diagrams_not_imported > 0 && `Left out ${plural(summary.diagrams_not_imported, "diagram")} that ${summary.diagrams_not_imported === 1 ? "is" : "are"} not in a question.`,
@@ -259,17 +259,17 @@ function Preview({ batch, slug, mutate, onReset }) {
           <section className="grid gap-3" key={section.id}>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="font-serif text-[20px] text-[#e8e0d8]">{section.name}</h2>
-                <p className="mt-1 text-[13px] text-[#8f8378]">
+                <h2 className="text-[16.5px] text-[#E4DFD5] font-semibold">{section.name}</h2>
+                <p className="mt-1 text-[13px] text-[#8C877A]">
                   {mine.length ? `${plural(mine.length, "question")}, ${plural(parts, "part")}` : "No questions in this file"}
                 </p>
                 {mine[0]?.question.context.length > 0 && (
-                  <p className="mt-1 text-[12px] text-[#7a6d63]">Topic: {mine[0].question.context.join(", ")}</p>
+                  <p className="mt-1 text-[12px] text-[#8C877A]">Topic: {mine[0].question.context.join(", ")}</p>
                 )}
               </div>
               {open.length > 0 && (
                 <button
-                  className="h-9 text-[13px] text-[#dba476] underline-offset-4 hover:underline disabled:opacity-40"
+                  className="h-9 text-[13px] text-[#A7B1D4] underline-offset-4 hover:underline disabled:opacity-40"
                   disabled={Boolean(progress)}
                   type="button"
                   onClick={() => setPicks((current) => ({ ...current, ...Object.fromEntries(open.map((row) => [row.question.id, !all])) }))}
@@ -309,26 +309,26 @@ function Preview({ batch, slug, mutate, onReset }) {
 
       <AiUsage usage={answers?.usage} />
 
-      <div className="sticky bottom-3 z-20 rounded-[10px] border border-[#5a3d2e]/70 bg-[#1b1713] px-4 py-3 shadow-2xl shadow-black/50">
+      <div className="sticky bottom-3 z-20 rounded-[10px] border border-[#3A3731]/70 bg-[#1F1D19] px-4 py-3 shadow-2xl shadow-black/50">
         {progress && (
           <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-white/[0.06]" role="progressbar" aria-label="Sending questions" aria-valuemax={progress.total} aria-valuemin={0} aria-valuenow={progress.done}>
-            <div className="h-full rounded-full bg-[#d49a71] transition-[width]" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
+            <div className="h-full rounded-full bg-[#8D9AC4] transition-[width]" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
           </div>
         )}
         {!progress && (saveError || notice) && (
-          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[#3b2a22]/55 pb-3 text-[13px]">
-            <p className={saveError ? "text-red-200" : "text-[#d8cfc6]"} role={saveError ? "alert" : "status"}>{saveError || notice.message}</p>
+          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[#2E2C26]/55 pb-3 text-[13px]">
+            <p className={saveError ? "text-[#EDBDB5]" : "text-[#D4D0C8]"} role={saveError ? "alert" : "status"}>{saveError || notice.message}</p>
             {!saveError && notice.without && (
-              <button className="min-h-9 text-[#dba476] underline-offset-4 hover:underline" type="button" onClick={leaveStemOut}>Leave the stem out</button>
+              <button className="min-h-9 text-[#A7B1D4] underline-offset-4 hover:underline" type="button" onClick={leaveStemOut}>Leave the stem out</button>
             )}
             {!saveError && history.length > 0 && (
-              <button className="flex min-h-9 items-center gap-1.5 text-[#dba476] underline-offset-4 hover:underline" type="button" onClick={undo}><Undo2 className="size-3.5" />Undo</button>
+              <button className="flex min-h-9 items-center gap-1.5 text-[#A7B1D4] underline-offset-4 hover:underline" type="button" onClick={undo}><Undo2 className="size-3.5" />Undo</button>
             )}
-            <span className="ml-auto text-[12px] text-[#7a6d63]">{saving ? "Saving" : saveError ? "" : "Saved"}</span>
+            <span className="ml-auto text-[12px] text-[#8C877A]">{saving ? "Saving" : saveError ? "" : "Saved"}</span>
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[13px] text-[#b5a89d]" role="status">
+          <p className="text-[13px] text-[#ADA898]" role="status">
             {progress
               ? `Sending ${Math.min(progress.done + 1, progress.total)} of ${progress.total}`
               : [
@@ -344,20 +344,20 @@ function Preview({ batch, slug, mutate, onReset }) {
           </p>
           <div className="flex flex-wrap gap-2">
             {progress ? (
-              <Button className="h-10 rounded-[6px] border-[#5a3d2e]/70 bg-transparent px-4 text-[#b5a89d]" type="button" variant="outline" onClick={() => { stopRef.current = true }}>
+              <Button className="h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[#ADA898]" type="button" variant="outline" onClick={() => { stopRef.current = true }}>
                 Stop
               </Button>
             ) : (
               <>
-                <Button className="h-10 rounded-[6px] border-[#5a3d2e]/70 bg-transparent px-4 text-[#b5a89d]" type="button" variant="outline" onClick={onReset}>
+                <Button className="h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[#ADA898]" type="button" variant="outline" onClick={onReset}>
                   New import
                 </Button>
                 {unwritten.length > 0 && (
-                  <Button className="h-10 rounded-[6px] border-[#5a3d2e]/70 bg-transparent px-4 text-[#dba476]" disabled={starting} type="button" variant="outline" onClick={writeAnswers}>
+                  <Button className="h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[#A7B1D4]" disabled={starting} type="button" variant="outline" onClick={writeAnswers}>
                     Write {plural(unwritten.length, "answer")} with AI
                   </Button>
                 )}
-                <Button className="h-10 rounded-[6px] bg-[#d49a71] px-5 font-semibold text-[#1b120c] hover:bg-[#e0ab85]" disabled={!queue.length} type="button" onClick={send}>
+                <Button className="h-10 rounded-[6px] bg-[#ECE8DF] px-5 font-semibold text-[#191711] hover:bg-[#ECE8DF]" disabled={!queue.length} type="button" onClick={send}>
                   Send {queue.length} to moderation
                 </Button>
               </>
@@ -374,10 +374,10 @@ export default function ScrapePage() {
   const { slug } = useParams()
   if (scraperFor(slug) === ACE_BOOKLET) return <BookletImport slug={slug} />
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-8 text-[#e5e2e1] sm:px-6">
-      <h1 className="font-serif text-[30px] font-medium text-[#f0ebe4]">Scrape</h1>
-      <p className="mb-6 mt-2 max-w-[65ch] text-[14px] leading-relaxed text-[#9a8880]">Scraping is not available for this subject yet. You can write questions in the Creator.</p>
-      <Link className="text-[14px] text-[#dba476] underline-offset-4 hover:underline" href={`/subjects/${slug}/create`}>Open the Creator</Link>
+    <main className="ax-rise mx-auto w-full max-w-4xl px-6 pb-20 pt-12 text-[#ECE8DF] md:px-12">
+      <h1 className="text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]">Scrape</h1>
+      <p className="mb-6 mt-4 max-w-[65ch] text-[15px] leading-relaxed text-[#ADA898]">Scraping is not available for this subject yet. You can write questions in the Creator.</p>
+      <Link className="text-[14px] text-[#A7B1D4] underline-offset-4 hover:underline" href={`/subjects/${slug}/create`}>Open the Creator</Link>
     </main>
   )
 }
@@ -395,23 +395,23 @@ function BookletImport({ slug }) {
   }
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-8 text-[#e5e2e1] sm:px-6">
-      <h1 className="font-serif text-[30px] font-medium text-[#f0ebe4]">Import a booklet</h1>
-      <p className="mb-8 mt-2 max-w-[65ch] text-[14px] text-[#9a8880]">
+    <main className="ax-rise mx-auto w-full max-w-4xl px-6 pb-20 pt-12 text-[#ECE8DF] md:px-12">
+      <h1 className="text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]">Import a booklet</h1>
+      <p className="mb-8 mt-4 max-w-[65ch] text-[15px] leading-relaxed text-[#ADA898]">
         {batch
-          ? "Check each question, then select the ones you are happy with. The AI only writes answers for selected questions, when you ask it to."
-          : "Upload an ACE Maths LaTeX booklet. Axion reads its quiz, practice questions and problem sets."}
+          ? "Select the questions to keep. Answers are only drafted for selected questions, when you ask."
+          : "Upload an ACE Maths LaTeX booklet."}
       </p>
       {!importId && (subject ? (
         <ImportForm subject={subject} onDone={(data) => show(data.id)} />
       ) : !subjectsLoading && (
-        <p className="text-[14px] text-[#8f8378]">You need access to this subject to import questions.</p>
+        <p className="text-[14px] text-[#8C877A]">You need access to this subject to import questions.</p>
       ))}
       {importId && !batch && !error && (
-        <p className="flex items-center gap-2 text-[14px] text-[#8f8378]"><Loader2 className="size-4 animate-spin" /> Loading the import</p>
+        <p className="flex items-center gap-2 text-[14px] text-[#8C877A]"><Loader2 className="size-4 animate-spin" /> Loading the import</p>
       )}
       {importId && error && !batch && (
-        <div className="grid justify-items-start gap-3 text-[14px] text-[#b5a89d]">
+        <div className="grid justify-items-start gap-3 text-[14px] text-[#ADA898]">
           <p>This import could not be opened.</p>
           <div className="flex gap-2">
             <Button type="button" variant="outline" onClick={() => mutate()}>Try again</Button>

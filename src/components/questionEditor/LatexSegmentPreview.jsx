@@ -22,7 +22,7 @@ function KaTeXBlock({ tex }) {
       return katex.renderToString(tex, {
         ...KATEX_RENDER_OPTIONS,
         displayMode: true,
-        errorColor: "#7d7068",
+        errorColor: "#76736B",
       })
     } catch {
       return `<span class="axion-katex-fallback">${escapeTextHtml(tex)}</span>`
@@ -42,7 +42,7 @@ function KaTeXInline({ tex }) {
       return katex.renderToString(tex, {
         ...KATEX_RENDER_OPTIONS,
         displayMode: false,
-        errorColor: "#7d7068",
+        errorColor: "#76736B",
       })
     } catch {
       return `<span class="axion-katex-fallback">${escapeTextHtml(tex)}</span>`
@@ -64,7 +64,7 @@ export function LatexSegmentPreview({ value, className, emptyMessage }) {
 
   if (!segments.length) {
     return (
-      <p className="font-serif text-sm italic text-[#6f6258]">
+      <p className="text-sm text-[#8C877A]">
         {emptyMessage || "Preview will appear here."}
       </p>
     )
@@ -73,7 +73,7 @@ export function LatexSegmentPreview({ value, className, emptyMessage }) {
   return (
     <div
       className={cn(
-        "axion-question-math max-w-none break-words font-serif text-[17px] leading-[1.7] text-[#eee9e4]",
+        "axion-question-math max-w-none break-words text-[15px] leading-[1.7] text-[#ECE8DF]",
         className
       )}
     >

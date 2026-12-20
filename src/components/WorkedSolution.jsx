@@ -24,7 +24,7 @@ function Diagram({ visual, editing }) {
     )
   }
   if (editing && visual.code) return <TikzInlinePreview code={visual.code} server />
-  return <p className="my-4 text-[13px] italic text-[#8f8378]">This diagram could not be shown.</p>
+  return <p className="my-4 text-[13px] italic text-[#8C877A]">This diagram could not be shown.</p>
 }
 
 /** The diagram that belongs to one marking criterion. */
@@ -39,7 +39,7 @@ export function WorkedSolution({ text, visuals = [], editing = false, className 
       ? <Diagram editing={editing} key={`${block.visual.id}-${index}`} visual={block.visual} />
       : (
         <MarkdownMath
-          className={cn("overflow-x-auto text-[14px] leading-relaxed text-[#d8c4b0] [&_.katex-display]:my-3 [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1", className)}
+          className={cn("overflow-x-auto text-[15px] leading-[1.7] text-[#DCD8CE] [&_.katex-display]:my-3 [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1", className)}
           key={index}
         >
           {block.text}
@@ -52,19 +52,20 @@ export function WorkedSolution({ text, visuals = [], editing = false, className 
 export function CriteriaList({ rows, editing = false }) {
   const shown = (rows || []).filter((row) => String(row.text || "").trim())
   return (
-    <ol className="grid gap-3">
+    <ol className="divide-y divide-[#2E2C26]">
       {shown.map((row, index) => (
-        <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-b border-white/[0.06] pb-3 last:border-0 last:pb-0" key={index}>
-          <div className="min-w-0 text-[13px] leading-relaxed text-[#cfc4b9]">
-            <MarkdownMath className="text-[13px] leading-relaxed text-[#cfc4b9]">{row.text}</MarkdownMath>
+        <li className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-3 py-3 first:pt-0 last:pb-0" key={index}>
+          <span className="pt-0.5 font-mono text-[12.5px] text-[#8C877A]">{index + 1}</span>
+          <div className="min-w-0">
+            <MarkdownMath className="text-[14px] leading-relaxed text-[#DCD8CE]">{row.text}</MarkdownMath>
             {row.accept && (
-              <div className="mt-1 text-[#9b8f84]">
-                <MarkdownMath className="text-[12px] leading-relaxed text-[#9b8f84]">{`Accept: ${row.accept}`}</MarkdownMath>
+              <div className="mt-1">
+                <MarkdownMath className="text-[13px] leading-relaxed text-[#8C877A]">{`Also accept: ${row.accept}`}</MarkdownMath>
               </div>
             )}
             {row.visual && <Diagram editing={editing} visual={row.visual} />}
           </div>
-          <span className="whitespace-nowrap pt-0.5 text-[12px] font-semibold text-[#dba476]">{marksLabel(criterionMarks(row))}</span>
+          <span className="whitespace-nowrap pt-0.5 font-mono text-[12.5px] text-[#A7B1D4]">{marksLabel(criterionMarks(row))}</span>
         </li>
       ))}
     </ol>
@@ -76,13 +77,13 @@ export function AnswerSection({ title, text, visuals, criteria, editing = false,
   const written = (criteria || []).some((row) => String(row.text || "").trim())
   return (
     <section className="grid gap-4">
-      {title && <h3 className="text-[14px] font-semibold text-[#d8cfc6]">{title}</h3>}
+      {title && <h3 className="text-[15.5px] text-[#ECE8DF] font-semibold">{title}</h3>}
       {isBlankSolution(text) && !visuals?.length
-        ? !hideMissing && <p className="text-[13px] italic text-[#8f8378]">Nothing written yet.</p>
+        ? !hideMissing && <p className="text-[13px] italic text-[#8C877A]">Nothing written yet.</p>
         : <div><WorkedSolution editing={editing} text={text} visuals={visuals} /></div>}
       {written && (
-        <div className="rounded-[6px] border border-white/[0.06] bg-[#120f0d] p-4">
-          <p className="mb-3 text-[13px] font-semibold text-[#b5a89d]">Marking criteria</p>
+        <div className="border-t border-[#2E2C26] pt-4">
+          <p className="mb-3 text-[13px] text-[#8C877A]">How it is marked</p>
           <CriteriaList editing={editing} rows={criteria} />
         </div>
       )}
@@ -94,10 +95,10 @@ export function AnswerSection({ title, text, visuals, criteria, editing = false,
 export function AnswerPreview({ getQuestion }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="min-w-0 rounded-[12px] border border-[#4c3427]/60 bg-[#0d0d0b]">
-      <button aria-expanded={open} className="flex min-h-12 w-full items-center justify-between gap-3 px-5 text-left text-[14px] font-semibold text-[#cfc4b9]" type="button" onClick={() => setOpen(!open)}>
+    <div className="min-w-0 rounded-2xl border border-[#2E2C26] bg-[#1F1D19]">
+      <button aria-expanded={open} className="flex min-h-12 w-full items-center justify-between gap-3 px-5 text-left text-[14px] font-medium text-[#ECE8DF]" type="button" onClick={() => setOpen(!open)}>
         Preview the answers as students see them
-        <ChevronDown className={cn("size-4 shrink-0 text-[#8f8378] transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("size-4 shrink-0 text-[#8C877A] transition-transform", open && "rotate-180")} />
       </button>
       {open && <PreviewedAnswers question={getQuestion()} />}
     </div>
@@ -109,7 +110,7 @@ function PreviewedAnswers({ question }) {
   const mcq = question.question_type === "mcq"
   const sources = mcq || !question.parts?.length ? [question] : question.parts
   return (
-    <div className="grid gap-8 border-t border-[#3b2a22]/55 p-5">
+    <div className="grid gap-8 border-t border-[#2E2C26]/55 p-5">
       {sources.map((source, index) => (
         <AnswerSection
           criteria={mcq ? [] : source.marking_criteria}

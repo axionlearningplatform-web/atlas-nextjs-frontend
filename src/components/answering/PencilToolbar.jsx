@@ -25,9 +25,9 @@ function ToolButton({ active, children, disabled, label, onClick }) {
       className={cn(
         "inline-flex size-9 items-center justify-center rounded-[8px] border transition-colors",
         active
-          ? "border-[#d49a71]/55 bg-[#d49a71]/18 text-[#f0bd97]"
-          : "border-white/[0.06] bg-[#15110e]/70 text-[#8f8982] hover:border-[#8b5e42]/65 hover:text-[#e8d6c4]",
-        disabled && "cursor-not-allowed opacity-40 hover:border-white/[0.06] hover:text-[#8f8982]"
+          ? "border-[#8D9AC4]/55 bg-[#8D9AC4]/18 text-[#C0C7E7]"
+          : "border-[#2E2C26] bg-[#161511]/70 text-[#8C877A] hover:border-[#433F37]/65 hover:text-[#e8d6c4]",
+        disabled && "cursor-not-allowed opacity-40 hover:border-[#2E2C26] hover:text-[#8C877A]"
       )}
     >
       {children}
@@ -70,7 +70,7 @@ export default function PencilToolbar({
   // Positioning (sticky while the canvas is on screen) is owned by the parent.
   if (collapsed) {
     return (
-      <div className="flex items-center gap-1.5 rounded-[12px] border border-white/[0.08] bg-[#15110e]/80 p-1.5 shadow-[0_14px_50px_rgba(0,0,0,0.34)] backdrop-blur-md">
+      <div className="flex items-center gap-1.5 rounded-[12px] border border-[#433F37] bg-[#161511]/80 p-1.5 shadow-[0_14px_50px_rgba(0,0,0,0.34)] backdrop-blur-md">
         <ToolButton label="Show toolbar" onClick={onToggleCollapsed}>
           <ChevronsLeft className="size-4" />
         </ToolButton>
@@ -83,7 +83,7 @@ export default function PencilToolbar({
 
   return (
     <div className="grid justify-items-end gap-2">
-      <div className="flex items-center gap-1.5 rounded-[12px] border border-white/[0.08] bg-[#15110e]/80 p-1.5 shadow-[0_14px_50px_rgba(0,0,0,0.34)] backdrop-blur-md">
+      <div className="flex items-center gap-1.5 rounded-[12px] border border-[#433F37] bg-[#161511]/80 p-1.5 shadow-[0_14px_50px_rgba(0,0,0,0.34)] backdrop-blur-md">
         <ToolButton label="Hide toolbar" onClick={onToggleCollapsed}>
           <ChevronsRight className="size-4" />
         </ToolButton>
@@ -120,14 +120,14 @@ export default function PencilToolbar({
       </div>
 
       {eraserActive && eraserPanelOpen && (
-        <div className="w-[230px] rounded-[14px] border border-white/[0.08] bg-[#15110e]/85 p-3 shadow-[0_18px_50px_rgba(0,0,0,0.34)] backdrop-blur-md">
+        <div className="w-[230px] rounded-[14px] border border-[#433F37] bg-[#161511]/85 p-3 shadow-[0_18px_50px_rgba(0,0,0,0.34)] backdrop-blur-md">
           <div className="mb-2 flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8f8982]">
+            <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#8C877A]">
               <SlidersHorizontal className="size-3.5" />
               Eraser size
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="rounded-full border border-white/[0.06] bg-black/20 px-2 py-0.5 text-[11px] text-[#d8c4b0]">
+              <span className="rounded-full border border-[#2E2C26] bg-black/20 px-2 py-0.5 text-[12px] text-[#CBC7BF]">
                 {eraserSize}
               </span>
               <button
@@ -135,7 +135,7 @@ export default function PencilToolbar({
                 aria-label="Hide eraser size"
                 title="Hide (tap the eraser again to reopen)"
                 onClick={onToggleEraserPanel}
-                className="inline-flex size-6 items-center justify-center rounded-[6px] border border-white/[0.06] text-[#8f8982] transition-colors hover:border-[#8b5e42]/65 hover:text-[#e8d6c4]"
+                className="inline-flex size-6 items-center justify-center rounded-[6px] border border-[#2E2C26] text-[#8C877A] transition-colors hover:border-[#433F37]/65 hover:text-[#e8d6c4]"
               >
                 <ChevronDown className="size-3.5" />
               </button>
@@ -149,7 +149,7 @@ export default function PencilToolbar({
               step="1"
               value={eraserSize}
               onChange={(event) => onEraserSizeChange(Number(event.target.value))}
-              className="h-1.5 w-full accent-[#d49a71]"
+              className="h-1.5 w-full accent-[#8D9AC4]"
             />
             <div className="grid grid-cols-3 gap-1.5">
               {eraserPresets.map((preset) => (
@@ -158,10 +158,10 @@ export default function PencilToolbar({
                   type="button"
                   onClick={() => onEraserSizeChange(preset.value)}
                   className={cn(
-                    "h-7 rounded-[7px] border text-[10px] font-semibold transition-colors",
+                    "h-7 rounded-[7px] border text-[11.5px] font-semibold transition-colors",
                     Math.abs(eraserSize - preset.value) <= 2
-                      ? "border-[#d49a71]/60 bg-[#d49a71]/16 text-[#efbd94]"
-                      : "border-white/[0.06] bg-[#15110e]/70 text-[#7f766e] hover:border-[#8b5e42]/55 hover:text-[#d8c4b0]"
+                      ? "border-[#8D9AC4]/60 bg-[#8D9AC4]/16 text-[#BAC2E0]"
+                      : "border-[#2E2C26] bg-[#161511]/70 text-[#7B7770] hover:border-[#433F37]/55 hover:text-[#CBC7BF]"
                   )}
                 >
                   {preset.label}

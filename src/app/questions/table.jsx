@@ -118,8 +118,8 @@ function FilterDropdown({ active = false, label, onChange, options, value }) {
         type="button"
         aria-expanded={open}
         className={cn(
-          "flex h-10 w-full items-center justify-between gap-2 rounded-full border border-[#3b2a22]/55 bg-[#181410] px-4 text-[13px] text-[#c8bdb6] transition-colors hover:border-[#7c573a]/70 hover:text-[#e8e0d8]",
-          active && "border-[#7c573a]/70 text-[#dba476]"
+          "flex h-10 w-full items-center justify-between gap-2 rounded-full border border-[#2E2C26]/55 bg-[#1F1D19] px-4 text-[13px] text-[#C3BFB7] transition-colors hover:border-[#433F37]/70 hover:text-[#E4DFD5]",
+          active && "border-[#433F37]/70 text-[#A7B1D4]"
         )}
         onClick={() => setOpen((value) => !value)}
       >
@@ -129,7 +129,7 @@ function FilterDropdown({ active = false, label, onChange, options, value }) {
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 top-[calc(100%+8px)] z-30 min-w-full overflow-hidden rounded-[8px] border border-[#3b2a22]/55 bg-[#181410] py-1 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+          className="absolute left-0 top-[calc(100%+8px)] z-30 min-w-full overflow-hidden rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] py-1 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
         >
           {options.map((option) => {
             const selected = String(value) === String(option.value)
@@ -139,13 +139,13 @@ function FilterDropdown({ active = false, label, onChange, options, value }) {
                 type="button"
                 role="option"
                 aria-selected={selected}
-                className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-[#c8bdb6] transition-colors hover:bg-[#251a14] hover:text-[#e8e0d8]"
+                className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-[#C3BFB7] transition-colors hover:bg-[#24221E] hover:text-[#E4DFD5]"
                 onClick={() => {
                   onChange(option.value)
                   setOpen(false)
                 }}
               >
-                <span className="flex size-3 items-center justify-center text-[#dba476]">
+                <span className="flex size-3 items-center justify-center text-[#A7B1D4]">
                   {selected && <Check className="size-3" />}
                 </span>
                 <span className="whitespace-nowrap">{option.label}</span>
@@ -200,8 +200,8 @@ function TagFilterDropdown({
         type="button"
         aria-expanded={open}
         className={cn(
-          "flex h-10 w-full items-center justify-between gap-2 rounded-full border border-[#3b2a22]/55 bg-[#181410] px-4 text-[13px] text-[#c8bdb6] transition-colors hover:border-[#7c573a]/70 hover:text-[#e8e0d8]",
-          active && "border-[#7c573a]/70 text-[#dba476]"
+          "flex h-10 w-full items-center justify-between gap-2 rounded-full border border-[#2E2C26]/55 bg-[#1F1D19] px-4 text-[13px] text-[#C3BFB7] transition-colors hover:border-[#433F37]/70 hover:text-[#E4DFD5]",
+          active && "border-[#433F37]/70 text-[#A7B1D4]"
         )}
         onClick={() => {
           setFocusedLayer1Id(layer1Id || layer1Options[0]?.id || "")
@@ -214,20 +214,20 @@ function TagFilterDropdown({
       {open && (
         <div
           role="listbox"
-          className="absolute right-0 top-[calc(100%+8px)] z-30 grid w-[min(560px,calc(100vw-48px))] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] overflow-hidden rounded-[8px] border border-[#3b2a22]/55 bg-[#181410] shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+          className="absolute right-0 top-[calc(100%+8px)] z-30 grid w-[min(560px,calc(100vw-48px))] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] overflow-hidden rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
         >
-          <div className="border-r border-[#3b2a22]/55 py-1">
+          <div className="border-r border-[#2E2C26]/55 py-1">
             <button
               type="button"
               role="option"
               aria-selected={!layer1Id && !layer2Id}
-              className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-[#c8bdb6] transition-colors hover:bg-[#251a14] hover:text-[#e8e0d8]"
+              className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-[#C3BFB7] transition-colors hover:bg-[#24221E] hover:text-[#E4DFD5]"
               onClick={() => {
                 onClear()
                 setOpen(false)
               }}
             >
-              <span className="flex size-3 items-center justify-center text-[#dba476]">
+              <span className="flex size-3 items-center justify-center text-[#A7B1D4]">
                 {!layer1Id && !layer2Id && <Check className="size-3" />}
               </span>
               Any tag
@@ -243,8 +243,8 @@ function TagFilterDropdown({
                   role="option"
                   aria-selected={selected}
                   className={cn(
-                    "flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-[#c8bdb6] transition-colors hover:bg-[#251a14] hover:text-[#e8e0d8]",
-                    focused && "bg-[#251a14] text-[#e8e0d8]"
+                    "flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-[#C3BFB7] transition-colors hover:bg-[#24221E] hover:text-[#E4DFD5]",
+                    focused && "bg-[#24221E] text-[#E4DFD5]"
                   )}
                   onMouseEnter={() => setFocusedLayer1Id(tag.id)}
                   onFocus={() => setFocusedLayer1Id(tag.id)}
@@ -258,11 +258,11 @@ function TagFilterDropdown({
                     }
                   }}
                 >
-                  <span className="flex size-3 items-center justify-center text-[#dba476]">
+                  <span className="flex size-3 items-center justify-center text-[#A7B1D4]">
                     {selected && <Check className="size-3" />}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{tag.name}</span>
-                  {hasChildren && <span className="text-[#5f5953]">›</span>}
+                  {hasChildren && <span className="text-[#8C877A]">›</span>}
                 </button>
               )
             })}
@@ -278,13 +278,13 @@ function TagFilterDropdown({
                       type="button"
                       role="option"
                       aria-selected={selected}
-                      className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-[#c8bdb6] transition-colors hover:bg-[#251a14] hover:text-[#e8e0d8]"
+                      className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-[#C3BFB7] transition-colors hover:bg-[#24221E] hover:text-[#E4DFD5]"
                       onClick={() => {
                         onSelectLayer2(focusedLayer1.id, tag.id)
                         setOpen(false)
                       }}
                     >
-                      <span className="flex size-3 items-center justify-center text-[#dba476]">
+                      <span className="flex size-3 items-center justify-center text-[#A7B1D4]">
                         {selected && <Check className="size-3" />}
                       </span>
                       <span className="min-w-0 truncate">{tag.name}</span>
@@ -292,15 +292,34 @@ function TagFilterDropdown({
                   )
                 })
               ) : (
-                <p className="px-4 py-3 text-[13px] text-[#5f5953]">No subtopics</p>
+                <p className="px-4 py-3 text-[13px] text-[#8C877A]">No subtopics</p>
               )
             ) : (
-              <p className="px-4 py-3 text-[13px] text-[#5f5953]">Choose a tag</p>
+              <p className="px-4 py-3 text-[13px] text-[#8C877A]">Choose a tag</p>
             )}
           </div>
         </div>
       )}
     </div>
+  )
+}
+
+const MODERATION_LABELS = {
+  published: ["Published", "bg-[#9DBF98]"],
+  submitted: ["Coordinator review", "bg-[#8D9AC4]"],
+  under_review: ["Coordinator review", "bg-[#8D9AC4]"],
+  needs_revision: ["Needs changes", "bg-[#FECA36]"],
+  rejected: ["Rejected", "bg-[#E5A49B]"],
+}
+
+function ModerationLabel({ status }) {
+  const known = MODERATION_LABELS[status]
+  if (!known) return null
+  return (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+      <span className={`size-1.5 shrink-0 rounded-full ${known[1]}`} aria-hidden />
+      {known[0]}
+    </span>
   )
 }
 
@@ -310,52 +329,31 @@ const QuestionRow = memo(function QuestionRow({ item, onRowClick }) {
 
   return (
     <TableRow
-      className="cursor-pointer border-0 bg-[#181410] text-[#e5e2e1] shadow-sm transition-colors hover:bg-[#211913] [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
+      className="cursor-pointer border-0 border-t border-[#2E2C26] text-[14px] text-[#ECE8DF] transition-colors hover:bg-[#24221E]"
       onClick={() => onRowClick(item.id)}
     >
-      <TableCell className="px-4 text-xs text-[#dac1b7]">
-        {item.moderation_status === "published" && (
-          <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-1 text-[10px] text-emerald-100">
-            Published
-          </span>
-        )}
-        {(item.moderation_status === "submitted" || item.moderation_status === "under_review") && (
-          <span className="rounded-full border border-sky-400/25 bg-sky-500/10 px-2 py-1 text-[10px] text-sky-100">
-            Coordinator review
-          </span>
-        )}
-        {item.moderation_status === "needs_revision" && (
-          <span className="rounded-full border border-orange-400/30 bg-orange-500/12 px-2 py-1 text-[10px] text-orange-100">
-            Needs changes
-          </span>
-        )}
-        {item.moderation_status === "rejected" && (
-          <span className="rounded-full border border-red-400/25 bg-red-400/10 px-2 py-1 text-[10px] text-red-100">
-            Rejected
-          </span>
-        )}
+      <TableCell className="px-4 py-4 text-[13px] text-[#ADA898]">
+        <ModerationLabel status={item.moderation_status} />
       </TableCell>
-      <TableCell className="px-4 font-semibold text-[#ffb595]">{item.id}</TableCell>
-      <TableCell className="px-4">
-        <span className="rounded-full border border-[#8b5e42]/45 bg-[#d49a71]/10 px-2 py-1 text-[10px] font-semibold text-[#dba476]">
-          {questionTypeLabel(item.question_type)}
-        </span>
+      <TableCell className="px-4 font-mono text-[13px]">
+        <span className="block text-[#A7B1D4]">{item.id}</span>
+        <span className="block text-[12px] text-[#8C877A]">{questionTypeLabel(item.question_type)}</span>
       </TableCell>
-      <TableCell className="max-w-[375px] px-4">
+      <TableCell className="w-full min-w-[14rem] max-w-0 px-4">
         <div className="overflow-hidden whitespace-nowrap [mask-image:linear-gradient(to_right,black_70%,transparent_100%)]">
           <InlineMathPreview>{preview}</InlineMathPreview>
         </div>
       </TableCell>
-      <TableCell className="w-44 shrink-0 px-4 text-[#dac1b7]">
+      <TableCell className="w-36 min-w-36 px-4 text-[13px] text-[#ADA898]">
         <div className="line-clamp-2 whitespace-normal break-words">
           {item.import_source || "Manual"}
         </div>
       </TableCell>
-      <TableCell className="min-w-0 max-w-[11rem] px-4 align-top">
+      <TableCell className="min-w-0 max-w-[11rem] px-4 py-3">
         <div className="flex min-w-0 flex-wrap content-start gap-1.5">
           {tags.slice(0, 3).map((tag) => (
             <span
-              className="max-w-full truncate rounded-full border border-[#3b2a22]/60 bg-[#211913] px-2 py-1 text-[11px] text-[#dac1b7]"
+              className="max-w-full truncate rounded-md border border-[#2E2C26] px-2 py-0.5 text-[12px] text-[#ADA898]"
               key={tag.id}
               title={tag.name}
             >
@@ -363,26 +361,22 @@ const QuestionRow = memo(function QuestionRow({ item, onRowClick }) {
             </span>
           ))}
           {tags.length > 3 && (
-            <span className="shrink-0 rounded-full border border-[#3b2a22]/55 bg-white/[0.035] px-2 py-1 text-[11px] text-[#a28c83]">
+            <span className="shrink-0 px-1 py-0.5 text-[12px] text-[#8C877A]">
               +{tags.length - 3}
             </span>
           )}
-          {tags.length === 0 && <span className="text-xs text-[#6f5c55]">Untagged</span>}
+          {tags.length === 0 && <span className="text-[12.5px] italic text-[#8C877A]">Untagged</span>}
         </div>
       </TableCell>
-      <TableCell className="min-w-0 max-w-[9rem] px-4 text-[#dac1b7]">
+      <TableCell className="min-w-0 max-w-[9rem] px-4 text-[13px] text-[#ADA898]">
         <div className="line-clamp-1 whitespace-normal break-words">
           {item.creator_name || "Unknown"}
         </div>
+        <div className="font-mono text-[12px] text-[#8C877A]">{new Date(item.created_at).toLocaleDateString()}</div>
       </TableCell>
-      <TableCell className="px-4">{item.marks}</TableCell>
+      <TableCell className="px-4 font-mono text-[13px] text-[#ECE8DF]">{item.marks}</TableCell>
       <TableCell className="px-4">
-        <span className="rounded-[2px] border border-[#7c573a]/70 bg-[#c8864a]/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#d99658]">
-          {titleCase(item.level || "exam_practice")}
-        </span>
-      </TableCell>
-      <TableCell className="px-4 text-[#dac1b7]">
-        {new Date(item.created_at).toLocaleDateString()}
+        <span className="whitespace-nowrap text-[13px] text-[#ADA898]">{titleCase(item.level || "exam_practice")}</span>
       </TableCell>
     </TableRow>
   )
@@ -520,38 +514,36 @@ export default function QuestionTable() {
     [lockedSubject, router]
   )
 
-  if (error) return <div className="p-10 text-[#ffb4ab]">Failed to load questions</div>
+  if (error) return <div className="p-12 text-[15px] text-[#E5A49B]">Could not load questions. Try again in a moment.</div>
   if (subjectSlug && !subjectsLoading && !lockedSubject) {
-    return <div className="p-10 text-[#ffb4ab]">Subject not available for this user</div>
+    return <div className="p-12 text-[15px] text-[#ADA898]">This subject is not available to your account.</div>
   }
   if ((!subjectSlug && subjectsLoading) || (isLoading && !listPayload)) {
-    return <div className="p-10 text-[#dac1b7]">Loading questions...</div>
+    return <div className="p-12 text-[15px] text-[#8C877A]">Loading questions…</div>
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-8 py-10">
-      <div className="mb-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#ffb595]">
-          {lockedSubject?.name || "Question Database"}
-        </p>
-        <h1 className="mt-2 text-3xl font-bold text-[#e5e2e1]">Question Database</h1>
+    <div className="ax-rise mx-auto w-full max-w-[1600px] px-6 pb-20 pt-12 md:px-12 lg:px-16">
+      <div className="mb-10">
+        <p className="font-mono text-[12.5px] text-[#8C877A]">{lockedSubject?.name || "All subjects"}</p>
+        <h1 className="mt-3 text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]">Question bank</h1>
       </div>
 
       <div className="mb-6 flex flex-wrap items-end gap-3">
         <div className="min-w-[220px] flex-1">
-          <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#a28c83]">
+          <label className="mb-1.5 block text-[13px] text-[#8C877A]">
             Search
           </label>
           <input
-            className="h-10 w-full rounded-full border border-[#3b2a22]/55 bg-white/[0.035] px-4 text-sm text-[#e5e2e1] outline-none focus:border-[#ffb595]/40"
+            className="h-10 w-full rounded-xl border border-[#2E2C26]/55 bg-white/[0.035] px-4 text-sm text-[#ECE8DF] outline-none focus:border-[#B4BDDD]/40"
             placeholder="Question ID or text..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
           />
         </div>
         <div className="min-w-[160px]">
-          <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#a28c83]">
-            Question Type
+          <label className="mb-1.5 block text-[13px] text-[#8C877A]">
+            Type
           </label>
           <FilterDropdown
             active={Boolean(questionTypeFilter)}
@@ -562,7 +554,7 @@ export default function QuestionTable() {
           />
         </div>
         <div className="min-w-[160px]">
-          <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#a28c83]">
+          <label className="mb-1.5 block text-[13px] text-[#8C877A]">
             Status
           </label>
           <FilterDropdown
@@ -574,7 +566,7 @@ export default function QuestionTable() {
           />
         </div>
         <div className="min-w-[160px]">
-          <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#a28c83]">
+          <label className="mb-1.5 block text-[13px] text-[#8C877A]">
             Level
           </label>
           <FilterDropdown
@@ -587,7 +579,7 @@ export default function QuestionTable() {
         </div>
         {lockedSubject && (
           <div className="min-w-[160px]">
-            <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#a28c83]">
+            <label className="mb-1.5 block text-[13px] text-[#8C877A]">
               Tags
             </label>
             <TagFilterDropdown
@@ -613,47 +605,41 @@ export default function QuestionTable() {
         )}
       </div>
 
-      <div className="rounded-2xl border border-[#3b2a22]/55 bg-[#1b1713]/90 p-4">
+      <div className="rounded-2xl border border-[#2E2C26] bg-[#1F1D19] px-2 pb-2 pt-1">
         <div ref={scrollParentRef} className="max-h-[min(70vh,720px)] overflow-auto">
-          <Table className="w-full table-auto border-separate border-spacing-y-2">
-            <TableHeader className="sticky top-0 z-10 bg-[#1b1713]/95 backdrop-blur-sm [&_tr]:border-0">
+          <Table className="w-full table-auto">
+            <TableHeader className="sticky top-0 z-10 bg-[#1F1D19] [&_tr]:border-0">
               <TableRow className="border-0 hover:bg-transparent">
-                <TableHead className="w-32 px-4 text-xs font-bold uppercase tracking-wide text-[#a28c83]">
+                <TableHead className="w-32 px-4 text-[12.5px] font-normal text-[#8C877A]">
                   Status
                 </TableHead>
-                <TableHead className="w-16 px-4 text-xs font-bold uppercase tracking-wide text-[#a28c83]">
+                <TableHead className="w-16 px-4 text-[12.5px] font-normal text-[#8C877A]">
                   ID
                 </TableHead>
-                <TableHead className="w-20 px-4 text-xs font-bold uppercase tracking-wide text-[#a28c83]">
-                  Type
-                </TableHead>
-                <TableHead className="max-w-[320px] px-4 text-xs font-bold uppercase tracking-wide text-[#a28c83]">
+                <TableHead className="w-full px-4 text-[12.5px] font-normal text-[#8C877A]">
                   Question
                 </TableHead>
-                <TableHead className="w-44 px-4 text-xs font-bold uppercase tracking-wide text-[#a28c83]">
+                <TableHead className="w-36 px-4 text-[12.5px] font-normal text-[#8C877A]">
                   Source
                 </TableHead>
-                <TableHead className="w-56 px-4 text-xs font-bold uppercase tracking-wide text-[#a28c83]">
+                <TableHead className="w-56 px-4 text-[12.5px] font-normal text-[#8C877A]">
                   Topics
                 </TableHead>
-                <TableHead className="w-32 px-4 text-xs font-bold uppercase tracking-wide text-[#a28c83]">
-                  Creator
+                <TableHead className="w-32 px-4 text-[12.5px] font-normal text-[#8C877A]">
+                  Created by
                 </TableHead>
-                <TableHead className="w-16 px-4 text-xs font-bold uppercase tracking-wide text-[#a28c83]">
+                <TableHead className="w-16 px-4 text-[12.5px] font-normal text-[#8C877A]">
                   Marks
                 </TableHead>
-                <TableHead className="w-36 px-4 text-xs font-bold uppercase tracking-wide text-[#a28c83]">
+                <TableHead className="w-36 px-4 text-[12.5px] font-normal text-[#8C877A]">
                   Level
-                </TableHead>
-                <TableHead className="w-28 px-4 text-xs font-bold uppercase tracking-wide text-[#a28c83]">
-                  Created
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {paddingTop > 0 && (
                 <TableRow className="border-0 hover:bg-transparent">
-                  <TableCell colSpan={10} className="p-0" style={{ height: `${paddingTop}px` }} />
+                  <TableCell colSpan={8} className="p-0" style={{ height: `${paddingTop}px` }} />
                 </TableRow>
               )}
               {virtualRows.map((virtualRow) => {
@@ -665,7 +651,7 @@ export default function QuestionTable() {
               })}
               {paddingBottom > 0 && (
                 <TableRow className="border-0 hover:bg-transparent">
-                  <TableCell colSpan={10} className="p-0" style={{ height: `${paddingBottom}px` }} />
+                  <TableCell colSpan={8} className="p-0" style={{ height: `${paddingBottom}px` }} />
                 </TableRow>
               )}
             </TableBody>
@@ -673,7 +659,7 @@ export default function QuestionTable() {
         </div>
 
         {totalCount > 0 && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#3b2a22]/40 px-2 py-2 text-xs text-[#a28c83]">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#2E2C26]/40 px-2 py-2 text-xs text-[#9C9789]">
             <span>
               {totalCount} question{totalCount === 1 ? "" : "s"}
               {isValidating ? " · updating…" : ""}
@@ -681,18 +667,18 @@ export default function QuestionTable() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="rounded-full border border-[#3b2a22]/55 bg-[#181410] px-3 py-1.5 text-[#dac1b7] transition-colors hover:bg-[#211913] disabled:cursor-not-allowed disabled:opacity-35"
+                className="rounded-lg border border-[#433F37] px-3 py-1.5 text-[#ADA898] transition-colors hover:text-[#ECE8DF] disabled:cursor-not-allowed disabled:opacity-35"
                 disabled={!canGoPrev}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
               >
                 Previous
               </button>
-              <span className="tabular-nums text-[#dac1b7]">
+              <span className="tabular-nums text-[#C2BDAF]">
                 {page + 1} / {Math.max(1, Math.ceil(totalCount / PAGE_SIZE))}
               </span>
               <button
                 type="button"
-                className="rounded-full border border-[#3b2a22]/55 bg-[#181410] px-3 py-1.5 text-[#dac1b7] transition-colors hover:bg-[#211913] disabled:cursor-not-allowed disabled:opacity-35"
+                className="rounded-lg border border-[#433F37] px-3 py-1.5 text-[#ADA898] transition-colors hover:text-[#ECE8DF] disabled:cursor-not-allowed disabled:opacity-35"
                 disabled={!canGoNext}
                 onClick={() => setPage((p) => p + 1)}
               >
@@ -703,7 +689,7 @@ export default function QuestionTable() {
         )}
 
         {rows.length === 0 && !isValidating && (
-          <div className="px-4 py-10 text-center text-sm text-[#a28c83]">
+          <div className="px-4 py-10 text-center text-sm text-[#9C9789]">
             No questions in this subject yet.
           </div>
         )}

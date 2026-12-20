@@ -48,24 +48,25 @@ export function formatDate(value, withTime = false) {
   })
 }
 
-export function Page({ eyebrow, title, accent, subtitle, actions, children, wide = false }) {
+// eyebrow is a short line of context ("EC012 · Course"); codes in it read best in mono, so it is set small
+// and quiet rather than in wide-spaced capitals. aside sits to the right of the title (a figure, usually).
+export function Page({ eyebrow, title, accent, subtitle, actions, aside, children, wide = false }) {
   return (
-    <main className="min-h-[calc(100vh-64px)] bg-[#16130f] px-6 py-12 text-[#eee9e4] md:px-12 lg:px-16">
-      <section className={cn("mx-auto w-full", wide ? "max-w-7xl" : "max-w-6xl")}>
-        <header className="flex flex-wrap items-end justify-between gap-6">
-          <div className="min-w-0">
-            {eyebrow && (
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#c8864a]/60">{eyebrow}</p>
-            )}
-            <h1 className="mt-4 font-serif text-[clamp(2.1rem,3.6vw,3.4rem)] font-medium leading-[1.02] text-[#eee9e4]">
+    <main className="min-h-[calc(100vh-64px)] bg-[#1B1A16] px-6 pb-20 pt-12 text-[#ECE8DF] md:px-12 lg:px-16">
+      <section className={cn("ax-rise mx-auto w-full", wide ? "max-w-7xl" : "max-w-6xl")}>
+        <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+          <div className="min-w-0 max-w-3xl">
+            {eyebrow && <p className="font-mono text-[12.5px] tracking-[0.01em] text-[#8C877A]">{eyebrow}</p>}
+            <h1 className="mt-3 text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]">
               {title}
-              {accent && <span className="italic text-[#c8864a]"> {accent}</span>}
+              {accent && <span className="text-[#A7B1D4]"> {accent}</span>}
             </h1>
-            {subtitle && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#8f847a]">{subtitle}</p>}
+            {subtitle && <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-[#ADA898]">{subtitle}</p>}
+            {actions && <div className="mt-7 flex flex-wrap gap-3">{actions}</div>}
           </div>
-          {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
+          {aside && <div className="hidden shrink-0 lg:block">{aside}</div>}
         </header>
-        <div className="my-10 h-px bg-white/[0.07]" />
+        <div className="mb-12 mt-10 h-px bg-[#2E2C26]" />
         {children}
       </section>
     </main>
@@ -74,8 +75,8 @@ export function Page({ eyebrow, title, accent, subtitle, actions, children, wide
 
 export function Loading() {
   return (
-    <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[#16130f] text-[#8f8982]">
-      <Loader2 className="size-7 animate-spin" />
+    <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[#1B1A16] text-[#8C877A]">
+      <Loader2 className="size-6 animate-spin" />
     </main>
   )
 }
@@ -83,64 +84,100 @@ export function Loading() {
 export function NotAvailable({ title = "Not available", children }) {
   return (
     <Page title={title}>
-      <p className="max-w-xl text-[15px] leading-relaxed text-[#8f847a]">
+      <p className="max-w-xl text-[15px] leading-relaxed text-[#ADA898]">
         {children || "This page does not exist, or your account cannot open it. If you think it should, ask your coordinator."}
       </p>
-      <Link href="/dashboard" className="mt-6 inline-flex items-center gap-2 text-[15px] font-semibold text-[#c8864a] hover:text-[#e0a46c]">
+      <Link href="/dashboard" className="mt-6 inline-flex items-center gap-2 text-[15px] font-medium text-[#A7B1D4] hover:text-[#C3CAE4]">
         Back to My Axion <ArrowRight className="size-4" />
       </Link>
     </Page>
   )
 }
 
-export function SectionTitle({ children, action }) {
+// Sections use a sentence-case serif heading. count sits beside it in small muted figures.
+export function SectionTitle({ children, action, count }) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-4">
-      <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f847a]">{children}</h2>
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+      <h2 className="flex items-baseline gap-3 text-[21px] font-semibold leading-tight tracking-[-0.01em] text-[#ECE8DF]">
+        {children}
+        {count !== undefined && count !== null && <span className="font-sans text-[14px] tabular-nums text-[#8C877A]">{count}</span>}
+      </h2>
       {action}
     </div>
   )
 }
 
 export function Panel({ className, children }) {
-  return <div className={cn("rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6", className)}>{children}</div>
+  return <div className={cn("rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-6", className)}>{children}</div>
 }
 
 export function EmptyState({ icon: Icon, title, children, className }) {
   return (
-    <div className={cn("rounded-2xl border border-dashed border-white/[0.09] px-6 py-10 text-center", className)}>
+    <div className={cn("rounded-2xl border border-dashed border-[#2E2C26] px-6 py-12 text-center", className)}>
       {Icon && (
-        <span className="mx-auto mb-4 flex size-11 items-center justify-center rounded-xl bg-[#c8864a]/[0.08] text-[#c8864a]/80">
-          <Icon className="size-5" />
+        <span className="mx-auto mb-4 flex size-10 items-center justify-center rounded-full border border-[#2E2C26] text-[#8C877A]">
+          <Icon className="size-[18px]" strokeWidth={1.6} />
         </span>
       )}
-      <p className="font-serif text-[19px] text-[#ddd5cd]">{title}</p>
-      {children && <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-[#7b7067]">{children}</p>}
+      <p className="text-[16.5px] text-[#ECE8DF] font-semibold">{title}</p>
+      {children && <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-[#8C877A]">{children}</p>}
     </div>
   )
 }
 
-export function Stat({ label, value, hint }) {
+// One figure. Stats in a row share borders (see StatRow) so they read as a single instrument panel.
+export function Stat({ label, value, hint, accent = false }) {
   const empty = value === null || value === undefined
   return (
-    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] px-5 py-5">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7b7067]">{label}</p>
-      <p className={cn("mt-3 font-serif text-[34px] leading-none", empty ? "text-[#4f4740]" : "text-[#eee9e4]")}>
-        {empty ? "—" : value}
-      </p>
-      {hint && <p className="mt-2 text-[12px] text-[#6c625a]">{hint}</p>}
+    <div className="rounded-2xl border border-[#2E2C26] bg-[#1F1D19] px-6 py-5">
+      <StatBody label={label} value={value} hint={hint} empty={empty} accent={accent} />
     </div>
   )
 }
 
+function StatBody({ label, value, hint, empty, accent }) {
+  return (
+    <>
+      <p className="text-[13.5px] text-[#ADA898]">{label}</p>
+      <p className={cn("mt-2 text-[32px] leading-none tracking-[-0.01em] font-semibold", empty ? "text-[#8C877A]" : accent ? "text-[#A7B1D4]" : "text-[#ECE8DF]")}>
+        {empty ? "—" : value}
+      </p>
+      {hint && <p className="mt-2.5 text-[12.5px] text-[#8C877A]">{hint}</p>}
+    </>
+  )
+}
+
+export function StatRow({ items }) {
+  return (
+    <div className="grid overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#1F1D19] sm:grid-cols-2 lg:grid-cols-4">
+      {items.map((item, index) => (
+        <div
+          key={item.label}
+          className={cn(
+            "px-6 py-5",
+            index > 0 && "border-t border-[#2E2C26] sm:border-t-0",
+            index % 2 === 1 && "sm:border-l",
+            index >= 2 && "sm:border-t lg:border-t-0",
+            index > 0 && "lg:border-l"
+          )}
+        >
+          <StatBody {...item} empty={item.value === null || item.value === undefined} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// Small status words. "running" and "published" carry a dot, the way the course lists show them.
 export function Pill({ children, tone = "muted" }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em]",
-        tone === "accent" && "bg-[#c8864a]/[0.12] text-[#e0a46c]",
-        tone === "muted" && "bg-white/[0.05] text-[#8f847a]",
-        tone === "quiet" && "border border-white/[0.08] text-[#6c625a]"
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-medium",
+        tone === "accent" && "bg-[#8D9AC4]/[0.12] text-[#B4BDDD]",
+        tone === "muted" && "bg-[#24221E] text-[#ADA898]",
+        tone === "quiet" && "border border-[#2E2C26] text-[#8C877A]",
+        tone === "good" && "bg-[#9DBF98]/[0.1] text-[#9DBF98]"
       )}
     >
       {children}
@@ -148,15 +185,33 @@ export function Pill({ children, tone = "muted" }) {
   )
 }
 
+export function StatusDot({ tone = "off", children, className }) {
+  return (
+    <span className={cn("inline-flex items-center gap-2 text-[13.5px]", tone === "on" ? "text-[#A7B1D4]" : tone === "good" ? "text-[#9DBF98]" : "text-[#8C877A]", className)}>
+      <span
+        className={cn(
+          "size-1.5 rounded-full",
+          tone === "on" && "bg-[#8D9AC4]",
+          tone === "good" && "bg-[#9DBF98]",
+          tone === "off" && "border border-[#8C877A] bg-transparent",
+          tone === "mark" && "bg-[#FECA36]"
+        )}
+      />
+      {children}
+    </span>
+  )
+}
+
+// Ivory primary, outlined secondary, plain danger. Colour is kept for links and state, not buttons.
 export function Button({ children, variant = "primary", className, ...props }) {
   return (
     <button
       type="button"
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[14px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        variant === "primary" && "bg-[#c8864a] text-[#1a130d] hover:bg-[#d8975b]",
-        variant === "ghost" && "border border-white/[0.09] text-[#ddd5cd] hover:border-[#c8864a]/40 hover:text-[#eee9e4]",
-        variant === "danger" && "text-[#d79b8f] hover:bg-[#d79b8f]/10",
+        "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[14px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45",
+        variant === "primary" && "bg-[#ECE8DF] text-[#1B1A16] hover:bg-[#F7F4EE]",
+        variant === "ghost" && "border border-[#433F37] text-[#ECE8DF] hover:border-[#5B5850] hover:bg-[#24221E]",
+        variant === "danger" && "text-[#E5A49B] hover:bg-[#E5A49B]/10",
         className
       )}
       {...props}
@@ -185,13 +240,20 @@ export function AnnouncementList({ items = [], empty = "No announcements yet.", 
     }
   }
 
-  if (!items.length) return <EmptyState icon={Megaphone} title={empty} />
+  if (!items.length) {
+    return (
+      <div className="flex items-center gap-4 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] px-6 py-5">
+        <Megaphone className="size-[18px] shrink-0 text-[#8C877A]" strokeWidth={1.6} />
+        <p className="text-[15.5px] text-[#ADA898]">{empty}</p>
+      </div>
+    )
+  }
 
   return (
-    <div className="grid gap-3">
-      {error && <p className="text-[13px] text-[#ffb4ab]">{error}</p>}
+    <div className="overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#1F1D19]">
+      {error && <p className="px-6 pt-4 text-[13px] text-[#E5A49B]">{error}</p>}
       {items.map((item) => (
-        <article key={item.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.025] px-6 py-5">
+        <article key={item.id} className="border-t border-[#2E2C26] px-6 py-5 first:border-t-0">
           <div className="flex flex-wrap items-center gap-2">
             {showAudience && (
               <Pill tone="accent">
@@ -200,14 +262,14 @@ export function AnnouncementList({ items = [], empty = "No announcements yet.", 
               </Pill>
             )}
             {item.status !== "published" && <Pill tone="quiet">{item.status}</Pill>}
-            <span className="text-[12px] text-[#6c625a]">
+            <span className="text-[12.5px] text-[#8C877A]">
               {item.author}
               {item.author ? " · " : ""}
               {formatDate(item.published_at || item.created_at, true)}
             </span>
           </div>
-          <h3 className="mt-3 font-serif text-[21px] leading-snug text-[#eee9e4]">{item.title}</h3>
-          <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-[#b3a89e]">{item.body}</p>
+          <h3 className="mt-2.5 text-[17px] leading-snug text-[#ECE8DF] font-semibold">{item.title}</h3>
+          <p className="mt-1.5 max-w-3xl whitespace-pre-line text-[15px] leading-relaxed text-[#ADA898]">{item.body}</p>
           {item.can_edit && onChanged && (
             <div className="mt-4 flex gap-2">
               {item.status !== "published" && (
@@ -265,13 +327,13 @@ export function AnnouncementComposer({ targets = [], onPosted }) {
   }
 
   const field =
-    "w-full rounded-xl border border-white/[0.09] bg-[#1b1713] px-4 py-3 text-[15px] text-[#eee9e4] outline-none placeholder:text-[#5f564f] focus:border-[#c8864a]/50"
+    "w-full rounded-xl border border-[#2E2C26] bg-[#1B1A16] px-4 py-3 text-[15px] text-[#ECE8DF] outline-none transition-colors placeholder:text-[#68645D] focus:border-[#8D9AC4]/60"
 
   return (
     <Panel className="w-full">
       <div className="grid gap-3">
         {targets.length > 1 && (
-          <label className="grid gap-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#7b7067]">
+          <label className="grid gap-1.5 text-[13px] font-medium text-[#ADA898]">
             Send to
             <select className={field} value={target} onChange={(event) => setTarget(Number(event.target.value))}>
               {targets.map((item, index) => (
@@ -282,7 +344,7 @@ export function AnnouncementComposer({ targets = [], onPosted }) {
             </select>
           </label>
         )}
-        {targets.length === 1 && <p className="text-[13px] text-[#7b7067]">Sent to {targets[0].label}</p>}
+        {targets.length === 1 && <p className="text-[13px] text-[#8C877A]">Sent to {targets[0].label}</p>}
         <input className={field} maxLength={200} placeholder="Title" value={title} onChange={(event) => setTitle(event.target.value)} />
         <textarea
           className={cn(field, "min-h-[130px] resize-y")}
@@ -291,7 +353,7 @@ export function AnnouncementComposer({ targets = [], onPosted }) {
           value={body}
           onChange={(event) => setBody(event.target.value)}
         />
-        {error && <p className="text-[13px] text-[#ffb4ab]">{error}</p>}
+        {error && <p className="text-[13px] text-[#E5A49B]">{error}</p>}
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="danger" disabled={busy} onClick={() => setOpen(false)}>
             Cancel

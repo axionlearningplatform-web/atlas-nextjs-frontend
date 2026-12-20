@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import useSWR from "swr"
-import { ArrowUpRight, BookOpen, Library, Users } from "lucide-react"
+import { BookOpen, ChevronRight } from "lucide-react"
 
 import {
   AnnouncementComposer,
@@ -12,101 +12,86 @@ import {
   Loading,
   NotAvailable,
   Page,
-  Pill,
   SectionTitle,
+  StatusDot,
 } from "@/components/org/OrgUI"
+import SubjectFigure from "@/components/org/SubjectFigure"
 import fetcher from "@/lib/fetcher"
-import { cn } from "@/lib/utils"
 
-function CourseCard({ course, label }) {
+function plural(n, one, many = `${one}s`) {
+  return `${n} ${n === 1 ? one : many}`
+}
+
+// One course as a row: its code, its name, what it holds, and whether classes are running.
+function CourseRow({ course }) {
   const running = course.classes_running
+  const classes = course.classes || []
+  const live = classes.filter((c) => c.is_live)
   return (
     <Link
       href={`/subjects/${course.slug}`}
-      className="group flex min-h-[230px] flex-col rounded-2xl border border-white/[0.07] bg-white/[0.025] p-7 transition-colors hover:border-[#c8864a]/40 hover:bg-white/[0.035]"
+      className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 border-t border-[#2E2C26] px-6 py-5 transition-colors first:border-t-0 hover:bg-[#24221E] md:grid-cols-[92px_minmax(0,1fr)_150px_120px_130px_20px]"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="font-mono text-[12px] text-[#7b7067]">{course.code}</p>
-          <h3 className="mt-2 font-serif text-[30px] leading-none text-[#eee9e4]">
-            {label || (course.year_level ? `Year ${course.year_level}` : course.name)}
-          </h3>
-        </div>
-        <ArrowUpRight className="size-4 text-[#5f564f] transition-colors group-hover:text-[#c8864a]" />
-      </div>
-
-      <div className="mt-6 flex flex-wrap gap-1.5">
-        {course.classes.map((c) => (
-          <span
-            key={c.id}
-            className={cn(
-              "rounded-lg border px-2.5 py-1 font-mono text-[12px]",
-              c.is_live ? "border-[#c8864a]/20 text-[#e0a46c]" : "border-white/[0.06] text-[#5f564f]"
-            )}
-          >
-            {c.code}
-          </span>
-        ))}
-        {!course.classes.length && <span className="text-[13px] text-[#5f564f]">No classes yet</span>}
-      </div>
-
-      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-7 text-[13px] text-[#7b7067]">
-        <span className="inline-flex items-center gap-1.5">
-          <Library className="size-3.5" /> {course.questions} {course.questions === 1 ? "question" : "questions"}
-        </span>
-        {running && (
-          <span className="inline-flex items-center gap-1.5">
-            <Users className="size-3.5" /> {course.students} {course.students === 1 ? "student" : "students"}
+      <span className="hidden font-mono text-[12.5px] text-[#8C877A] md:block">{course.code || "—"}</span>
+      <span className="min-w-0">
+        <span className="block truncate text-[16.5px] text-[#ECE8DF]">{course.title || course.name}</span>
+        {!!classes.length && (
+          <span className="mt-0.5 block truncate font-mono text-[12px] text-[#8C877A]" title={classes.map((c) => c.code).join(", ")}>
+            {classes.map((c) => c.code).join(" · ")}
           </span>
         )}
-        <span className="ml-auto">{running ? <Pill tone="accent">Classes running</Pill> : <Pill tone="quiet">Not running yet</Pill>}</span>
-      </div>
+      </span>
+      <span className="hidden text-[14px] text-[#ADA898] md:block">
+        {classes.length ? plural(classes.length, "class", "classes") : "No classes"}
+        {running && !!course.students && <span className="text-[#8C877A]"> · {plural(course.students, "student")}</span>}
+      </span>
+      <span className="hidden text-[14px] tabular-nums text-[#ADA898] md:block">{plural(course.questions, "question")}</span>
+      <span className="justify-self-end md:justify-self-start">
+        <StatusDot tone={running ? "on" : "off"}>{running ? (live.length ? `${live.length} running` : "Running") : "Not running"}</StatusDot>
+      </span>
+      <ChevronRight className="hidden size-4 text-[#5B5850] transition-colors group-hover:text-[#ECE8DF] md:block" strokeWidth={1.6} />
     </Link>
   )
 }
 
-// A subject with tracks inside it (Mathematics): a track with one course is one card named after the track
-// (straight to its classes); a track with several years gets its own row.
-function Streams({ streams, area }) {
+// "Mathematics Extension 1" inside Mathematics reads as "Extension 1"; the subject's own courses get their year.
+function groupLabel(stream, area) {
+  if (stream.id === area.id) {
+    const years = [...new Set(stream.courses.map((c) => c.year_level).filter(Boolean))]
+    return years.length === 1 ? `Year ${years[0]}` : "Courses"
+  }
+  const short = stream.name.startsWith(area.name) ? stream.name.slice(area.name.length).trim() : ""
+  return short || stream.name
+}
+
+function CourseGroups({ streams, area }) {
   const nested = streams.some((stream) => stream.id !== area.id)
   if (!nested) {
     return (
-      <>
-        <SectionTitle>Courses</SectionTitle>
-        <CourseGrid>{streams.flatMap((stream) => stream.courses.map((course) => <CourseCard key={course.id} course={course} />))}</CourseGrid>
-      </>
+      <div className="overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#1F1D19]">
+        {streams.flatMap((stream) => stream.courses).map((course) => (
+          <CourseRow key={course.id} course={course} />
+        ))}
+      </div>
     )
   }
-  const singles = streams.filter((stream) => stream.courses.length === 1)
-  const multi = streams.filter((stream) => stream.courses.length > 1)
   return (
-    <div className="grid gap-12">
-      {!!singles.length && (
-        <section>
-          <SectionTitle>Courses</SectionTitle>
-          <CourseGrid>
-            {singles.map((stream) => (
-              <CourseCard key={stream.id} course={stream.courses[0]} label={stream.name} />
-            ))}
-          </CourseGrid>
-        </section>
-      )}
-      {multi.map((stream) => (
+    <div className="grid gap-10">
+      {streams.map((stream) => (
         <section key={stream.id}>
-          <SectionTitle>{stream.name}</SectionTitle>
-          <CourseGrid>
+          <div className="mb-3 flex items-center gap-4">
+            <h3 className="shrink-0 text-[17px] text-[#ADA898]">{groupLabel(stream, area)}</h3>
+            <span className="h-px flex-1 bg-[#2E2C26]" />
+          </div>
+          <div className="overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#1F1D19]">
             {stream.courses.map((course) => (
-              <CourseCard key={course.id} course={course} />
+              <CourseRow key={course.id} course={course} />
             ))}
-          </CourseGrid>
+          </div>
         </section>
       ))}
     </div>
   )
-}
-
-function CourseGrid({ children }) {
-  return <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{children}</div>
 }
 
 export default function SubjectAreaPage() {
@@ -122,23 +107,29 @@ export default function SubjectAreaPage() {
         { scope: "organization", id: data.organization.id, label: `All of ${data.organization.name}` },
       ]
     : []
+  const running = data.courses.filter((c) => c.classes_running).length
 
   return (
     <Page
-      eyebrow={`${data.organization.name} · Subject`}
+      eyebrow={`${data.organization.name} · Subject · ${plural(data.courses.length, "course")}`}
       title={data.area.name}
-      subtitle="Each year is its own course, with its own question bank, classes and statistics."
+      aside={<SubjectFigure subject={data.area} lit className="h-[150px]" />}
       wide
     >
-      {data.courses.length ? (
-        <Streams streams={data.streams} area={data.area} />
-      ) : (
-        <EmptyState icon={BookOpen} title="No courses yet">
-          A Head Coordinator adds courses such as &ldquo;Year 11 {data.area.name}&rdquo; in Django Admin.
-        </EmptyState>
-      )}
+      <section>
+        <SectionTitle action={<span className="text-[14px] text-[#8C877A]">{running ? `${running} running` : "None running yet"}</span>}>
+          Courses
+        </SectionTitle>
+        {data.courses.length ? (
+          <CourseGroups streams={data.streams} area={data.area} />
+        ) : (
+          <EmptyState icon={BookOpen} title="No courses yet">
+            A Head Coordinator adds courses such as &ldquo;Year 11 {data.area.name}&rdquo; in Django Admin.
+          </EmptyState>
+        )}
+      </section>
 
-      <section className="mt-14">
+      <section className="mt-16">
         <SectionTitle action={<AnnouncementComposer targets={targets} onPosted={mutate} />}>Announcements</SectionTitle>
         <AnnouncementList
           items={[...data.drafts, ...data.announcements]}

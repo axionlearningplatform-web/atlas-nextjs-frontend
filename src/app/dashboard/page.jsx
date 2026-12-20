@@ -2,12 +2,13 @@
 
 import Link from "next/link"
 import useSWR from "swr"
-import { ArrowUpRight, BookOpen, GraduationCap, Layers, Presentation } from "lucide-react"
+import { ArrowUpRight, GraduationCap } from "lucide-react"
 
 import { useAuth } from "@/components/authProvider"
-import { AnnouncementList, EmptyState, Loading, SectionTitle, useOrgMe } from "@/components/org/OrgUI"
+import { AnnouncementList, EmptyState, Loading, SectionTitle, StatusDot, useOrgMe } from "@/components/org/OrgUI"
+import SubjectFigure, { subjectCode } from "@/components/org/SubjectFigure"
 import fetcher from "@/lib/fetcher"
-import { courseSummary, subjectMark } from "@/lib/subjectMarks"
+import { compactSubjectName, courseSummary, yearLabel } from "@/lib/subjectMarks"
 
 function greeting() {
   const hour = new Date().getHours()
@@ -16,34 +17,136 @@ function greeting() {
   return "Good evening,"
 }
 
-function Card({ href, mark, eyebrow, title, detail }) {
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+  "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
+
+function counted(n, one, many = `${one}s`) {
+  return `${WORDS[n] ?? n} ${n === 1 ? one : many}`
+}
+
+function capitalise(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+// A short line under the greeting that says what is here, in words rather than a dashboard of numbers.
+function summary({ areas, teaching, learning, waiting }) {
+  if (areas.length) {
+    const courses = areas.reduce((sum, area) => sum + area.courses.length, 0)
+    const running = areas.reduce((sum, area) => sum + area.courses.filter((c) => c.classes_running).length, 0)
+    const parts = [`${capitalise(counted(areas.length, "subject"))} and ${counted(courses, "course")}.`]
+    parts.push(running ? `${capitalise(counted(running, "course"))} ${running === 1 ? "is" : "are"} running classes.` : "No course is running classes yet.")
+    if (teaching.length) parts.push(`You teach ${counted(teaching.length, "class", "classes")}.`)
+    return parts.join(" ")
+  }
+  if (teaching.length) return `You teach ${counted(teaching.length, "class", "classes")}.`
+  if (learning.length) return null
+  if (waiting.length) return "Your class is on its way."
+  return null
+}
+
+function today() {
+  return new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" })
+}
+
+// A subject or class: a small line drawing, a code, the name and one quiet line of detail.
+function Card({ href, subject, code, title, detail, footer }) {
   return (
     <Link
       href={href}
-      className="group relative flex min-h-[168px] flex-col rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6 transition-colors hover:border-[#c8864a]/40 hover:bg-white/[0.035]"
+      className="group flex min-h-[236px] flex-col rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-7 transition-[border-color,background-color] duration-200 hover:border-[#433F37] hover:bg-[#211F1B]"
     >
-      <div className="flex items-start justify-between">
-        <span className="flex size-11 items-center justify-center rounded-xl border border-[#c8864a]/15 bg-[#c8864a]/[0.07] font-serif text-[17px] text-[#e0a46c]">
-          {mark}
-        </span>
-        <ArrowUpRight className="size-4 text-[#5f564f] transition-colors group-hover:text-[#c8864a]" />
-      </div>
-      <p className="mt-auto pt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7b7067]">{eyebrow}</p>
-      <h3 className="mt-1.5 font-serif text-[22px] leading-tight text-[#eee9e4]">{title}</h3>
-      {detail && <p className="mt-1 text-[13px] text-[#7b7067]">{detail}</p>}
+      <CardHead subject={subject} code={code} />
+      <h3 className="mt-auto pt-8 text-[24px] font-semibold leading-[1.08] tracking-[-0.01em] text-[#ECE8DF]">{title}</h3>
+      {detail && <p className="mt-1.5 text-[14.5px] text-[#ADA898]">{detail}</p>}
+      {footer && <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#2E2C26] pt-4 text-[13.5px] text-[#8C877A]">{footer}</div>}
     </Link>
   )
 }
 
-function Section({ icon: Icon, title, children }) {
+function CardHead({ subject, code }) {
   return (
-    <section className="mt-12">
-      <SectionTitle>
-        <span className="inline-flex items-center gap-2">
-          <Icon className="size-3.5" /> {title}
-        </span>
-      </SectionTitle>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{children}</div>
+    <div className="flex items-start justify-between gap-4">
+      <SubjectFigure subject={subject} />
+      <span className="flex items-center gap-2 font-mono text-[12px] text-[#8C877A]">
+        {code}
+        <ArrowUpRight className="size-3.5 text-[#5B5850] transition-colors group-hover:text-[#A7B1D4]" strokeWidth={1.6} />
+      </span>
+    </div>
+  )
+}
+
+// Short course names for the hover links, so a subject with many tracks still fits on two lines:
+// "Year 10", or "Ext 1 · Y12" when the subject has several tracks.
+function shortCourse(course, area) {
+  if (course.stream && course.stream.name !== area.name) {
+    // "Maths Ext 1" -> "Ext 1"; a track named after its year ("Year 10 Mathematics") is just "Year 10".
+    const track = compactSubjectName(course.stream.name).replace(/^Maths\s+/, "").replace(area.name, "").replace(/Year \d+/, "").trim()
+    if (!track) return yearLabel(course) || course.name
+    return course.year_level ? `${track} · Y${course.year_level}` : track
+  }
+  return yearLabel(course) || course.name
+}
+
+// Tracks in the order they first appear, each one's years from youngest up.
+function orderedCourses(area) {
+  const first = new Map()
+  area.courses.forEach((course, index) => {
+    const key = course.stream?.name || ""
+    if (!first.has(key)) first.set(key, index)
+  })
+  return [...area.courses].sort((a, b) =>
+    first.get(a.stream?.name || "") - first.get(b.stream?.name || "") || (a.year_level || 0) - (b.year_level || 0))
+}
+
+// A subject: the whole card opens the subject, and hovering it swaps the detail and status lines for
+// its courses so you can go straight into one year. The courses sit over that area rather than
+// adding height, so every card stays the same size. Touch screens, which cannot hover, always show them.
+function SubjectCard({ area }) {
+  const running = area.courses.filter((c) => c.classes_running).length
+  // "Year 10 · Adv · Ext 1 · Ext 2" rather than repeating the subject's name in every track.
+  const summary = courseSummary(area)
+    .split(" · ")
+    .map((name) => name.replace(/^Maths\s+/, "").replace(new RegExp(`\\s+${area.name}$`), ""))
+    .join(" · ")
+  const shown = "opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto"
+  const hidden = "group-hover:opacity-0 group-focus-within:opacity-0 [@media(hover:none)]:opacity-0"
+  return (
+    <div className="group relative flex min-h-[236px] flex-col rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-7 transition-[border-color,background-color] duration-200 hover:border-[#433F37] hover:bg-[#211F1B]">
+      <Link href={`/areas/${area.slug}`} className="absolute inset-0 rounded-2xl" aria-label={`Open ${area.name}`} />
+      <CardHead subject={area} code={subjectCode(area)} />
+      <h3 className="mt-auto pt-8 text-[24px] font-semibold leading-[1.08] tracking-[-0.01em] text-[#ECE8DF]">{area.name}</h3>
+      <div className="relative mt-1.5">
+        <div className={`transition-opacity duration-200 ${hidden}`}>
+          <p className="truncate text-[14.5px] text-[#ADA898]" title={summary}>{summary}</p>
+          <div className="mt-6 flex items-center gap-x-4 whitespace-nowrap border-t border-[#2E2C26] pt-4 text-[13.5px] text-[#8C877A]">
+            <span>{area.courses.length} {area.courses.length === 1 ? "course" : "courses"}</span>
+            <span className="ml-auto">
+              <StatusDot tone={running ? "on" : "off"}>{running ? `${running} running` : "Not running"}</StatusDot>
+            </span>
+          </div>
+        </div>
+        <div className={`absolute inset-x-0 bottom-0 flex flex-wrap content-end gap-1.5 transition-opacity duration-200 ${shown}`}>
+          {orderedCourses(area).map((course) => (
+            <Link
+              key={course.id}
+              href={`/subjects/${course.slug}`}
+              title={course.title || course.name}
+              className="rounded-full border border-[#433F37] bg-[#211F1B] px-2.5 py-1 text-[12.5px] text-[#ADA898] transition-colors hover:border-[#8D9AC4]/60 hover:text-[#ECE8DF] focus-visible:border-[#8D9AC4]/60 focus-visible:text-[#ECE8DF] focus-visible:outline-none"
+            >
+              {shortCourse(course, area)}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Section({ title, count, children }) {
+  return (
+    <section className="mt-16">
+      <SectionTitle count={count}>{title}</SectionTitle>
+      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">{children}</div>
     </section>
   )
 }
@@ -71,26 +174,33 @@ export default function DashboardPage() {
   const nothing = !areas.length && !teaching.length && !learning.length && !other.length
   const announcements = (inbox?.announcements || []).slice(0, 4)
   const organisation = me?.organizations?.[0]?.name
+  const role = me?.head_coordinator ? "Head Coordinator" : teaching.length ? "Teacher" : learning.length ? "Student" : null
 
   return (
-    <main className="min-h-[calc(100vh-64px)] bg-[#16130f] px-6 py-14 text-[#eee9e4] md:px-12 lg:px-16">
-      <section className="mx-auto w-full max-w-6xl">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#c8864a]/60">
-          My Axion{organisation ? ` · ${organisation}` : ""}
-          {me?.head_coordinator ? " · Head Coordinator" : ""}
+    <main className="min-h-[calc(100vh-64px)] bg-[#1B1A16] px-6 pb-20 pt-14 text-[#ECE8DF] md:px-12 lg:px-16">
+      <section className="ax-rise mx-auto w-full max-w-6xl">
+        <p className="font-mono text-[12.5px] text-[#8C877A]" suppressHydrationWarning>
+          {today()}
+          {organisation ? ` · ${organisation}` : ""}
+          {role ? ` · ${role}` : ""}
         </p>
-        <h1 className="mt-5 font-serif text-[clamp(2.6rem,4.6vw,4.4rem)] font-medium leading-[1] text-[#eee9e4]">
-          {greeting()}
-          <span className="block italic text-[#c8864a]">{auth.username || "there"}.</span>
+        <h1 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]" suppressHydrationWarning>
+          {greeting()} <span className="text-[#A7B1D4]">{auth.username || "there"}.</span>
         </h1>
+        {summary({ areas, teaching, learning, waiting }) && (
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#ADA898]">{summary({ areas, teaching, learning, waiting })}</p>
+        )}
 
         {!!waiting.length && (
-          <div className="mt-14 rounded-2xl border border-[#c8864a]/25 bg-[#c8864a]/[0.06] p-6">
-            <p className="font-serif text-[20px] text-[#eee9e4]">You&apos;re signed up. Your class is on its way.</p>
-            <p className="mt-2 text-[14px] leading-relaxed text-[#a99d92]">
-              You joined {waiting.map((w) => w.title).join(", ")} from Canvas. Your teacher will add you to your class
-              soon, and it will appear here.
-            </p>
+          <div className="mt-12 flex gap-4 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-6">
+            <span className="mt-2.5 size-2 shrink-0 rounded-full bg-[#FECA36]" aria-hidden />
+            <div>
+              <p className="text-[17px] text-[#ECE8DF] font-semibold">You&apos;re signed up. Your class is on its way.</p>
+              <p className="mt-1.5 max-w-2xl text-[14.5px] leading-relaxed text-[#ADA898]">
+                You joined {waiting.map((w) => w.title).join(", ")} from Canvas. Your teacher will add you to your class
+                soon, and it will appear here.
+              </p>
+            </div>
           </div>
         )}
 
@@ -102,14 +212,14 @@ export default function DashboardPage() {
         )}
 
         {!!learning.length && (
-          <Section icon={GraduationCap} title="Your classes">
+          <Section title="Your classes">
             {learning.map((c) => (
               <Card
                 key={c.id}
                 href={`/classes/${c.id}`}
-                mark={subjectMark(c.course)}
-                eyebrow={c.code}
-                title={c.course.name}
+                subject={c.course}
+                code={c.code}
+                title={compactSubjectName(c.course.name)}
                 detail={c.course.title}
               />
             ))}
@@ -117,50 +227,44 @@ export default function DashboardPage() {
         )}
 
         {!!teaching.length && (
-          <Section icon={Presentation} title="Classes you teach">
+          <Section title="Classes you teach" count={teaching.length}>
             {teaching.map((c) => (
               <Card
                 key={c.id}
                 href={`/classes/${c.id}`}
-                mark={subjectMark(c.course)}
-                eyebrow={c.code}
+                subject={c.course}
+                code={c.code}
                 title={c.title}
                 detail={c.course.title}
+                footer={<StatusDot tone={c.is_live ? "on" : "off"}>{c.is_live ? "Running" : "Not running"}</StatusDot>}
               />
             ))}
           </Section>
         )}
 
         {!!areas.length && (
-          <Section icon={Layers} title={me?.head_coordinator ? "Subjects" : "Subjects you work on"}>
-            {areas.map((area) => (
-              <Card
-                key={area.id}
-                href={`/areas/${area.slug}`}
-                mark={subjectMark(area)}
-                eyebrow={courseSummary(area)}
-                title={area.name}
-              />
-            ))}
+          <Section title={me?.head_coordinator ? "Subjects" : "Subjects you work on"}>
+            {areas.map((area) => <SubjectCard key={area.id} area={area} />)}
           </Section>
         )}
 
         {!!other.length && (
-          <Section icon={BookOpen} title="Other subjects">
+          <Section title="Other subjects">
             {other.map((m) => (
               <Card
                 key={m.subject.id}
                 href={`/subjects/${m.subject.slug}`}
-                mark={subjectMark(m.subject)}
-                eyebrow="Whole course"
-                title={m.subject.title || m.subject.name}
+                subject={m.subject}
+                code={yearLabel(m.subject) || "Course"}
+                title={compactSubjectName(m.subject.title || m.subject.name)}
+                detail="Whole course"
               />
             ))}
           </Section>
         )}
 
         {!nothing && (
-          <section className="mt-14">
+          <section className="mt-16">
             <SectionTitle>Announcements</SectionTitle>
             <AnnouncementList items={announcements} empty="Nothing new from your classes." onChanged={mutate} />
           </section>

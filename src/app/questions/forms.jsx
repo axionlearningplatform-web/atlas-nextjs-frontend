@@ -5,6 +5,7 @@ import { useParams } from "next/navigation"
 import useSWR from "swr"
 
 import { QuestionEditor } from "@/components/question-editor"
+import { Page } from "@/components/org/OrgUI"
 import { TaggingRunNotice } from "@/components/tagging/TaggingRunNotice"
 import fetcher from "@/lib/fetcher"
 
@@ -87,13 +88,13 @@ export default function Questions() {
 
   return (
 
-    <div className="flex min-h-[calc(100vh-64px)] flex-col items-center bg-[#16130f] px-6 py-10 md:px-10">
+    <Page
+      wide
+      eyebrow={lockedSubject ? `${lockedSubject.name} · Question bank` : "Question bank"}
+      title="Question Creator"
+    >
 
-      <div className="w-full max-w-7xl mx-auto flex flex-col gap-8">
-
-        <h1 className="text-center font-serif text-3xl font-bold text-[#e5e2e1]">
-          Create Question
-        </h1>
+      <div className="flex flex-col gap-8">
 
         <QuestionEditor
           subjects={subjects}
@@ -123,6 +124,6 @@ export default function Questions() {
 
       </div>
 
-    </div>
+    </Page>
   )
 }

@@ -17,15 +17,14 @@ function Prescriptions({ cls }) {
     <Page
       eyebrow={`${cls.code} · Prescriptions`}
       title="Prescriptions"
-      subtitle="Sets of questions a teacher assigns to the class, a group or one student."
     >
       {items.length ? (
         <div className="grid gap-3">
           {items.map((p) => (
-            <div key={p.id} className="flex items-center justify-between rounded-2xl border border-white/[0.07] bg-white/[0.025] px-6 py-4">
+            <div key={p.id} className="flex items-center justify-between rounded-2xl border border-[#2E2C26] bg-white/[0.025] px-6 py-4">
               <div>
-                <p className="font-serif text-[19px] text-[#eee9e4]">{p.title}</p>
-                <p className="text-[13px] text-[#7b7067]">
+                <p className="text-[16px] text-[#ECE8DF] font-semibold">{p.title}</p>
+                <p className="text-[13px] text-[#8C877A]">
                   {p.questions} questions{p.due_at ? ` · due ${formatDate(p.due_at)}` : ""}
                 </p>
               </div>

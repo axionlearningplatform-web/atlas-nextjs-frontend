@@ -42,10 +42,10 @@ export default function PageNavigator({
             type="button"
             onClick={() => onSelectPage(index)}
             className={cn(
-              "group relative flex h-16 shrink-0 basis-16 min-w-20 items-center justify-center rounded-[8px] border px-2 text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors md:min-w-0 md:basis-16",
+              "group relative flex h-16 shrink-0 basis-16 min-w-20 items-center justify-center rounded-[8px] border px-2 text-[12.5px] font-medium transition-colors md:min-w-0 md:basis-16",
               currentPageIndex === index
-                ? "border-[#d49a71]/55 bg-[#d49a71]/14 text-[#efbd94]"
-                : "border-white/[0.06] bg-[#1a1714] text-[#6f6861] hover:border-[#8b5e42]/55 hover:text-[#d8c4b0]"
+                ? "border-[#8D9AC4]/55 bg-[#8D9AC4]/14 text-[#BAC2E0]"
+                : "border-[#2E2C26] bg-[#1F1D19] text-[#6C6962] hover:border-[#433F37]/55 hover:text-[#CBC7BF]"
             )}
           >
             <span>Page {index + 1}</span>
@@ -59,7 +59,7 @@ export default function PageNavigator({
                   event.stopPropagation()
                   onDeletePage(index)
                 }}
-                className="absolute right-1 top-1 inline-flex size-5 items-center justify-center rounded-full border border-white/[0.05] bg-[#120f0d]/72 text-[#6f6861] opacity-0 shadow-sm backdrop-blur transition-all duration-150 hover:border-red-300/15 hover:bg-red-400/12 hover:text-red-200 group-hover:opacity-100"
+                className="absolute right-1 top-1 inline-flex size-5 items-center justify-center rounded-full border border-[#2E2C26] bg-[#161511]/72 text-[#6C6962] opacity-0 shadow-sm backdrop-blur transition-all duration-150 hover:border-[#E5A49B]/15 hover:bg-[#E5A49B]/12 hover:text-[#EDBDB5] group-hover:opacity-100"
               >
                 <Trash2 className="size-2" />
               </span>
@@ -70,7 +70,7 @@ export default function PageNavigator({
           <button
             type="button"
             onClick={onAddPage}
-            className="inline-flex h-16 shrink-0 basis-16 min-w-20 items-center justify-center gap-1.5 rounded-[8px] border border-dashed border-white/[0.09] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6f6861] transition-colors hover:border-[#8b5e42]/55 hover:text-[#d8c4b0] md:min-w-0 md:basis-16"
+            className="inline-flex h-16 shrink-0 basis-16 min-w-20 items-center justify-center gap-1.5 rounded-[8px] border border-dashed border-[#433F37] text-[12.5px] font-medium text-[#6C6962] transition-colors hover:border-[#433F37]/55 hover:text-[#CBC7BF] md:min-w-0 md:basis-16"
           >
             <Plus className="size-3.5" />
             Add

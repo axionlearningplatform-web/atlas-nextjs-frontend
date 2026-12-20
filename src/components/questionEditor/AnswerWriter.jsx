@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Loader2, Sparkles } from "lucide-react"
+import { Loader2 } from "lucide-react"
 
 import { AnswerSection } from "@/components/WorkedSolution"
 import { answerGaps, defaultWrite, questionFingerprint } from "@/lib/solutions"
@@ -13,10 +13,10 @@ const CHOICES = [
   { value: "solution", label: "Solution only" },
   { value: "criteria", label: "Criteria only" },
 ]
-const BUTTON = "flex min-h-10 items-center justify-center gap-2 rounded-[6px] border px-4 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45"
-const PRIMARY = "border-[#7c573a]/60 bg-[#1e1511] text-[#dba476] hover:border-[#c8864a]/70 hover:bg-[#261a12] hover:text-[#f0c99e]"
-const QUIET = "border-[#3b2a22]/55 bg-transparent text-[#9a8880] hover:border-[#5a3d2e]/70 hover:text-[#dba476]"
-const CHIP = "flex min-h-9 cursor-pointer items-center gap-2 rounded-[6px] border border-[#3b2a22]/55 px-3 text-[13px] text-[#9a8880] transition-colors hover:text-[#dba476] has-checked:border-[#7c573a]/60 has-checked:bg-[#2a1f1a] has-checked:text-[#e8d5c4] has-focus-visible:ring-2 has-focus-visible:ring-[#ffb595]/40 has-disabled:cursor-default has-disabled:opacity-60"
+const BUTTON = "flex min-h-10 items-center justify-center gap-2 rounded-lg border px-4 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45"
+const PRIMARY = "border-[#ECE8DF] bg-[#ECE8DF] text-[#1B1A16] hover:border-[#F7F4EE] hover:bg-[#F7F4EE]"
+const QUIET = "border-[#433F37] bg-transparent text-[#ADA898] hover:border-[#5A554B] hover:text-[#ECE8DF]"
+const CHIP = "flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-[#2E2C26] px-3.5 text-[13px] text-[#ADA898] transition-colors hover:text-[#ECE8DF] has-checked:border-[#8D9AC4]/50 has-checked:bg-[#8D9AC4]/10 has-checked:text-[#ECE8DF] has-focus-visible:ring-2 has-focus-visible:ring-[#B4BDDD]/40 has-disabled:cursor-default has-disabled:opacity-60"
 
 /**
  * Lets the AI write what the teacher does not have yet: the solution, the marking criteria or both, for
@@ -85,11 +85,11 @@ export function AnswerWriter({ question, problem, onUse }) {
   })
 
   return (
-    <section aria-label="Write answers with AI" className="grid min-w-0 grid-cols-1 gap-4 rounded-[8px] border border-[#3b2a22]/55 bg-[#181410] p-4">
+    <section aria-label="Draft with AI" className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-[#2E2C26] bg-[#1B1A16] p-4">
       <div>
-        <h3 className="flex items-center gap-2 text-[14px] font-semibold text-[#c4b5a8]"><Sparkles className="size-4 text-[#dba476]" /> Write answers with AI</h3>
-        <p className="mt-1 text-[12px] leading-relaxed text-[#8c8178]">
-          {mcq ? "Writes the explanation of the correct answer." : "For whatever you do not have yet. Criteria only follows the solution you wrote."} You read it before it goes in.
+        <h3 className="text-[14px] font-medium text-[#ECE8DF]">Draft with AI</h3>
+        <p className="mt-1 text-[13px] leading-relaxed text-[#8C877A]">
+          {mcq ? "Drafts the explanation of the correct answer." : "Criteria are drafted from your solution."} You review it before it goes in.
         </p>
       </div>
 
@@ -98,7 +98,7 @@ export function AnswerWriter({ question, problem, onUse }) {
           <legend className="sr-only">What to write</legend>
           {CHOICES.map((choice) => (
             <label className={CHIP} key={choice.value}>
-              <input checked={write === choice.value} className="accent-[#c8864a]" type="radio" onChange={() => { setChosenWrite(choice.value); setChosenParts(null) }} />
+              <input checked={write === choice.value} className="accent-[#8D9AC4]" type="radio" onChange={() => { setChosenWrite(choice.value); setChosenParts(null) }} />
               {choice.label}
             </label>
           ))}
@@ -111,7 +111,7 @@ export function AnswerWriter({ question, problem, onUse }) {
             <label className={CHIP} key={index}>
               <input
                 checked={parts.includes(label)}
-                className="accent-[#c8864a]"
+                className="accent-[#8D9AC4]"
                 type="checkbox"
                 onChange={(event) => setChosenParts(event.target.checked ? [...parts, label] : parts.filter((item) => item !== label))}
               />
@@ -124,27 +124,27 @@ export function AnswerWriter({ question, problem, onUse }) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <button className={cn(BUTTON, PRIMARY)} disabled={running || Boolean(blocked)} type="button" onClick={start}>
           {running && <Loader2 className="size-4 animate-spin" />}
-          {running ? "Writing" : answer ? "Write again" : "Write"}
+          {running ? "Drafting" : answer ? "Draft again" : "Draft"}
         </button>
-        <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-[#8c8178]" role="status">
+        <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-[#8C877A]" role="status">
           {running
             ? `${message && message !== "Writing" ? `${message}. ` : ""}This usually takes about a minute. You can keep editing.`
             : blocked ? `First: ${blocked}` : undo ? "" : missing.length || answer ? "" : "Everything is already written. Writing again gives you another version to compare."}
         </p>
       </div>
 
-      {error && <p className="text-[13px] leading-relaxed text-red-200" role="alert">{error}</p>}
+      {error && <p className="text-[13px] leading-relaxed text-[#EDBDB5]" role="alert">{error}</p>}
       {undo && !running && (
-        <p className="flex flex-wrap items-center gap-3 text-[13px] text-emerald-200/90" role="status">
+        <p className="flex flex-wrap items-center gap-3 text-[13px] text-[#B5D0B0]/90" role="status">
           Added to the question. It is saved when you save the question.
-          <button className="min-h-9 text-[#dba476] underline-offset-4 hover:underline" type="button" onClick={() => { undo(); setUndo(null) }}>Undo</button>
+          <button className="min-h-9 text-[#A7B1D4] underline-offset-4 hover:underline" type="button" onClick={() => { undo(); setUndo(null) }}>Undo</button>
         </p>
       )}
 
       {result && (
-        <div className="grid min-w-0 grid-cols-1 gap-5 border-t border-[#3b2a22]/55 pt-4">
+        <div className="grid min-w-0 grid-cols-1 gap-5 border-t border-[#2E2C26]/55 pt-4">
           {(result.issues.length > 0 || changed) && (
-            <ul className="grid gap-1 rounded-[6px] border border-amber-400/25 bg-amber-400/[0.06] px-4 py-3 text-[13px] leading-relaxed text-amber-100">
+            <ul className="grid gap-1.5 rounded-lg border border-[#2E2C26] bg-[#24221E] px-4 py-3 text-[13px] leading-relaxed text-[#ADA898] [&>li]:relative [&>li]:pl-4 [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:top-[0.6em] [&>li]:before:size-1.5 [&>li]:before:rounded-full [&>li]:before:bg-[#FECA36] [&>li]:before:content-['']">
               {changed && <li>The question changed after this was written. Check that it still fits.</li>}
               {result.issues.map((issue, index) => (
                 <li key={index}>{issue.part_id && issue.part_id !== "question" ? `Part ${issue.part_id}: ` : ""}{issue.message}</li>

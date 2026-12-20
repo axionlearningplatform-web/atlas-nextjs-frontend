@@ -2,36 +2,37 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useMemo, useState } from "react"
+import { Fragment, useEffect, useMemo, useRef, useState } from "react"
 import useSWR from "swr"
 import {
-  ArrowLeft,
   BarChart3,
   CalendarDays,
+  ChevronRight,
   ChevronsUpDown,
   ClipboardCheck,
   ClipboardList,
   Database,
-  FlaskConical,
   Home,
   LayoutGrid,
-  LibraryBig,
   Link2,
   Megaphone,
-  Menu,
-  PenSquare,
-  Sparkles,
-  Tags,
+  PanelLeft,
+  PenLine,
+  ShieldCheck,
+  Sprout,
+  SquareCheckBig,
+  Tag,
   Upload,
   Users,
 } from "lucide-react"
 
 import AccountDropdown from "@/components/layout/AccountDropdown"
+import BrandMark from "@/components/layout/BrandMark"
 import { useAuth } from "@/components/authProvider"
 import { useClassDetail } from "@/components/org/OrgUI"
 import fetcher from "@/lib/fetcher"
 import { scraperFor } from "@/lib/scrapers"
-import { compactSubjectName, courseLabel, courseSummary, subjectMark, yearLabel } from "@/lib/subjectMarks"
+import { compactSubjectName, courseInArea, courseLabel, courseSummary, subjectMark, yearLabel } from "@/lib/subjectMarks"
 import { cn } from "@/lib/utils"
 
 const QUESTION_BANK_ROLES = ["head_coordinator", "teacher_analyst"]
@@ -43,118 +44,353 @@ function readPlace(pathname) {
   if (classMatch) return { kind: "class", id: classMatch[1], tab: classMatch[2] || "" }
   const areaMatch = pathname.match(/^\/areas\/([^/]+)/)
   if (areaMatch) return { kind: "area", slug: areaMatch[1] }
-  const subjectMatch = pathname.match(/^\/subjects\/([^/]+)/)
-  if (subjectMatch) return { kind: "subject", slug: subjectMatch[1] }
+  const subjectMatch = pathname.match(/^\/subjects\/([^/]+)(?:\/([^/]+))?(?:\/([^/]+))?/)
+  if (subjectMatch) return { kind: "subject", slug: subjectMatch[1], tab: subjectMatch[2] || "", rest: subjectMatch[3] || "" }
   return { kind: "home" }
+}
+
+const SUBJECT_TABS = {
+  announcements: "Announcements",
+  testing: "Practice",
+  "test-log": "Test log",
+  create: "Creator",
+  scrape: "Scrape",
+  questions: "Question bank",
+  moderation: "Moderation",
+  tags: "Syllabus tags",
+  practice: "Daily practice",
+  progress: "Progress",
+}
+const CLASS_TABS = {
+  students: "Students",
+  announcements: "Announcements",
+  prescriptions: "Prescriptions",
+  statistics: "Statistics",
+  practice: "Daily practice",
+  progress: "Progress",
+}
+const HOME_PAGES = {
+  "/canvas": "Canvas",
+  "/questions": "Questions",
+  "/create": "Creator",
+  "/teacher/questions": "Questions",
+  "/student": "Student",
+  "/coordinator": "Coordinator",
 }
 
 function NavItem({ href, icon: Icon, label, active, collapsed, disabled = false, mark }) {
   const content = (
     <span
       className={cn(
-        "flex h-11 items-center gap-3 rounded-xl px-4 font-serif text-[16px] font-medium transition-colors",
+        "group flex h-10 items-center gap-3 rounded-lg px-3 text-[14.5px] transition-colors",
         collapsed && "justify-center px-0",
-        active ? "bg-[#4a2f26] text-[#ffb595]" : "text-[#dac1b7] hover:bg-[#201f1f] hover:text-[#e5e2e1]",
-        disabled && "cursor-default opacity-55 hover:bg-transparent"
+        active ? "bg-[#24221E] text-[#ECE8DF]" : "text-[#ADA898] hover:bg-[#1F1D19] hover:text-[#ECE8DF]",
+        disabled && "cursor-default text-[#8C877A] hover:bg-transparent hover:text-[#8C877A]"
       )}
       title={collapsed ? label : undefined}
+      aria-current={active ? "page" : undefined}
     >
       {mark ? (
-        <span className="flex size-5 shrink-0 items-center justify-center text-[13px] font-bold">{mark}</span>
+        <span
+          className={cn(
+            "flex w-[18px] shrink-0 items-center justify-center font-mono text-[11.5px]",
+            active ? "text-[#A7B1D4]" : "text-[#8C877A] group-hover:text-[#ADA898]"
+          )}
+        >
+          {mark}
+        </span>
       ) : (
-        <Icon className="size-5 shrink-0" />
+        <Icon
+          className={cn("size-[18px] shrink-0", active ? "text-[#A7B1D4]" : "text-[#8C877A] group-hover:text-[#ADA898]", disabled && "text-[#8C877A] group-hover:text-[#8C877A]")}
+          strokeWidth={1.6}
+        />
       )}
-      {!collapsed && <span className="truncate">{label}</span>}
+      {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
+      {!collapsed && disabled && <span className="text-[12px] text-[#5B5850]">Soon</span>}
     </span>
   )
   if (disabled) return content
   return <Link href={href}>{content}</Link>
 }
 
-function NavHeading({ collapsed, children }) {
-  if (collapsed) return <div className="mx-auto my-3 h-px w-8 bg-[#2a2118]/80" />
-  return <p className="px-4 pb-1 pt-6 text-[11px] font-semibold uppercase tracking-wide text-[#a28c83]">{children}</p>
+// A subject in the side navigation: clicking opens the subject, and resting on it shows its courses
+// in a panel beside the sidebar so you can go straight into one year. Touch screens, which cannot
+// rest on a row, get the courses from the arrow at the row's end.
+function NavSubjectItem({ item, collapsed }) {
+  const [peek, setPeek] = useState(null) // { top, left }
+  const row = useRef(null)
+  const panel = useRef(null)
+  const leave = useRef(null)
+  const courses = item.children || []
+
+  useEffect(() => () => clearTimeout(leave.current), [])
+
+  useEffect(() => {
+    if (!peek) return undefined
+    function close(event) {
+      if (!row.current?.contains(event.target) && !panel.current?.contains(event.target)) setPeek(null)
+    }
+    function escape(event) {
+      if (event.key === "Escape") setPeek(null)
+    }
+    function away() {
+      setPeek(null)
+    }
+    document.addEventListener("mousedown", close)
+    document.addEventListener("keydown", escape)
+    window.addEventListener("scroll", away, true)
+    return () => {
+      document.removeEventListener("mousedown", close)
+      document.removeEventListener("keydown", escape)
+      window.removeEventListener("scroll", away, true)
+    }
+  }, [peek])
+
+  function show() {
+    clearTimeout(leave.current)
+    if (!courses.length || !row.current) return
+    const rect = row.current.getBoundingClientRect()
+    const aside = row.current.closest("aside")?.getBoundingClientRect()
+    const height = Math.min(courses.length * 52 + 44, 420)
+    setPeek({ top: Math.max(8, Math.min(rect.top - 6, window.innerHeight - height - 16)), left: (aside?.right ?? rect.right) + 8 })
+  }
+
+  function hide() {
+    clearTimeout(leave.current)
+    leave.current = setTimeout(() => setPeek(null), 160)
+  }
+
+  const label = (
+    <NavItem href={item.href} mark={<span className="text-[14px] font-semibold">{item.mark}</span>} label={item.title} collapsed={collapsed} />
+  )
+  if (!courses.length) return label
+
+  return (
+    <div ref={row} className="group/subject relative" onMouseEnter={show} onMouseLeave={hide}>
+      {label}
+      {!collapsed && (
+        <ChevronRight
+          className={cn(
+            "pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 transition-opacity",
+            peek ? "text-[#ECE8DF] opacity-100" : "text-[#8C877A] opacity-0 group-hover/subject:opacity-100 [@media(hover:none)]:opacity-100"
+          )}
+          strokeWidth={1.6}
+        />
+      )}
+      <button
+        type="button"
+        aria-label={`Courses in ${item.title}`}
+        aria-expanded={!!peek}
+        className="absolute inset-y-0 right-0 w-10 rounded-r-lg [@media(hover:hover)]:pointer-events-none"
+        onClick={show}
+      />
+      {peek && (
+        <div
+          ref={panel}
+          className="ax-fade fixed z-[60] max-h-[420px] w-[260px] overflow-y-auto rounded-xl border border-[#2E2C26] bg-[#1F1D19] p-1.5 shadow-2xl shadow-black/50"
+          style={{ top: peek.top, left: peek.left }}
+          onMouseEnter={() => clearTimeout(leave.current)}
+          onMouseLeave={hide}
+        >
+          <p className="px-2.5 pb-1 pt-1.5 text-[12px] text-[#8C877A]">Courses in {item.title}</p>
+          {courses.map((course) => (
+            <Link
+              key={course.key}
+              href={course.href}
+              onClick={() => setPeek(null)}
+              className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-[#24221E]"
+            >
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-[#2E2C26] font-mono text-[12.5px] text-[#ADA898]">
+                {course.mark}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] text-[#ECE8DF]">{course.title}</span>
+                {course.detail && <span className="block truncate text-[12px] text-[#8C877A]">{course.detail}</span>}
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 
-function SwitcherRow({ mark, title, detail, active, onClick }) {
+function NavHeading({ collapsed, children }) {
+  if (collapsed) return <div className="mx-auto my-3 h-px w-6 bg-[#2E2C26]" />
+  return <p className="px-3 pb-1.5 pt-6 text-[12.5px] text-[#8C877A]">{children}</p>
+}
+
+function SwitcherRow({ mark, title, detail, active, onClick, nested = false, open = false }) {
   return (
     <button
       className={cn(
-        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#201f1f]",
-        active && "bg-[#241b18]"
+        "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-[#24221E]",
+        (active || open) && "bg-[#24221E]"
       )}
       type="button"
       onClick={onClick}
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-[#54433c]/50 bg-[#201f1f] text-[13px] font-bold text-[#ffb595]">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-[#2E2C26] text-[14px] text-[#ADA898]">
         {mark}
       </span>
-      <span className="min-w-0">
-        <span className="block truncate font-serif text-[15px] font-semibold text-[#e5e2e1]">{title}</span>
-        {detail && <span className="block truncate text-xs text-[#a28c83]">{detail}</span>}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[14px] text-[#ECE8DF]">{title}</span>
+        {detail && <span className="block truncate text-[12px] text-[#8C877A]">{detail}</span>}
       </span>
+      {active && <span className="size-1.5 shrink-0 rounded-full bg-[#8D9AC4]" aria-hidden />}
+      {nested && <ChevronRight className={cn("size-3.5 shrink-0 transition-colors", open ? "text-[#ECE8DF]" : "text-[#8C877A]")} strokeWidth={1.6} />}
     </button>
   )
 }
 
-// Bottom-left: what you are looking at, and a menu to move to any other class or subject.
+// Under the logo: what you are looking at, and a menu to move to any other class or subject. A subject
+// opens its own page when clicked; resting on it (or tapping its arrow) shows its courses beside the menu.
 function ContextSwitcher({ collapsed, current, options }) {
   const [open, setOpen] = useState(false)
+  const [peek, setPeek] = useState(null) // { item, top, left }
   const router = useRouter()
+  const box = useRef(null)
+  const leave = useRef(null)
+
+  useEffect(() => {
+    if (!open) return undefined
+    function close(event) {
+      if (box.current && !box.current.contains(event.target)) {
+        setOpen(false)
+        setPeek(null)
+      }
+    }
+    function escape(event) {
+      if (event.key === "Escape") {
+        setOpen(false)
+        setPeek(null)
+      }
+    }
+    document.addEventListener("mousedown", close)
+    document.addEventListener("keydown", escape)
+    return () => {
+      document.removeEventListener("mousedown", close)
+      document.removeEventListener("keydown", escape)
+    }
+  }, [open])
+
+  useEffect(() => () => clearTimeout(leave.current), [])
 
   function go(href) {
     setOpen(false)
+    setPeek(null)
     router.push(href)
   }
 
+  function show(item, row) {
+    clearTimeout(leave.current)
+    if (!item.children?.length) {
+      setPeek(null)
+      return
+    }
+    const rect = row.getBoundingClientRect()
+    const menu = row.closest("[data-switcher-menu]").getBoundingClientRect()
+    setPeek({ item, top: Math.max(8, Math.min(rect.top - 6, window.innerHeight - 24 - Math.min(item.children.length * 52 + 12, 420))), left: menu.right + 6 })
+  }
+
+  function hide() {
+    clearTimeout(leave.current)
+    leave.current = setTimeout(() => setPeek(null), 160)
+  }
+
   return (
-    <div className="relative border-t border-[#2a2118]/60 p-4">
+    <div ref={box} className={cn("relative px-3", collapsed && "px-2")}>
+      <button
+        type="button"
+        aria-expanded={open}
+        className={cn(
+          "flex w-full items-center gap-3 rounded-xl border border-[#2E2C26] bg-[#1B1A16] px-3.5 py-2.5 text-left transition-colors hover:border-[#433F37]",
+          collapsed && "justify-center px-0 py-2.5"
+        )}
+        onClick={() => {
+          setOpen((value) => !value)
+          setPeek(null)
+        }}
+        title={collapsed ? current.title : undefined}
+      >
+        {collapsed ? (
+          <span className="text-[14px] text-[#ADA898]">{current.mark}</span>
+        ) : (
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-mono text-[11.5px] text-[#8C877A]">{current.detail}</span>
+              <span className="mt-0.5 block truncate text-[15px] font-medium text-[#ECE8DF]">{current.title}</span>
+            </span>
+            <ChevronsUpDown className="size-4 shrink-0 text-[#8C877A]" strokeWidth={1.6} />
+          </>
+        )}
+      </button>
       {open && (
         <div
+          data-switcher-menu
+          onScroll={() => setPeek(null)}
           className={cn(
-            "absolute z-50 max-h-[420px] overflow-y-auto rounded-2xl border border-[#54433c]/60 bg-[#151515] p-3 shadow-2xl shadow-black/40",
-            collapsed ? "bottom-4 left-[76px] w-[300px]" : "bottom-[88px] left-4 w-[300px]"
+            "ax-fade absolute z-50 max-h-[min(460px,70vh)] overflow-y-auto rounded-xl border border-[#2E2C26] bg-[#1F1D19] p-1.5 shadow-2xl shadow-black/50",
+            collapsed ? "left-[64px] top-0 w-[290px]" : "left-3 right-3 top-[calc(100%+6px)]"
           )}
         >
-          <SwitcherRow mark={<Home className="size-4" />} title="My Axion" detail="All your classes" active={current.key === "home"} onClick={() => go("/dashboard")} />
+          <div onMouseEnter={() => hide()}>
+            <SwitcherRow mark={<Home className="size-3.5" strokeWidth={1.6} />} title="My Axion" detail="Home" active={current.key === "home"} onClick={() => go("/dashboard")} />
+          </div>
           {options.map((section) => (
             <div key={section.title}>
-              <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-[#a28c83]">{section.title}</p>
+              <p className="px-2.5 pb-1 pt-3 text-[12px] text-[#8C877A]">{section.title}</p>
               {section.items.map((item) => (
-                <SwitcherRow
+                <div
                   key={item.key}
-                  mark={item.mark}
-                  title={item.title}
-                  detail={item.detail}
-                  active={item.key === current.key}
-                  onClick={() => go(item.href)}
-                />
+                  className="relative"
+                  onMouseEnter={(event) => show(item, event.currentTarget)}
+                  onMouseLeave={hide}
+                >
+                  <SwitcherRow
+                    mark={item.mark}
+                    title={item.title}
+                    detail={item.detail}
+                    active={item.key === current.key}
+                    nested={!!item.children?.length}
+                    open={peek?.item.key === item.key}
+                    onClick={() => go(item.href)}
+                  />
+                  {!!item.children?.length && (
+                    // Touch screens cannot rest on a row, so the arrow end of it opens the courses instead.
+                    <button
+                      type="button"
+                      aria-label={`Courses in ${item.title}`}
+                      className="absolute inset-y-0 right-0 w-10 rounded-r-lg [@media(hover:hover)]:pointer-events-none"
+                      onClick={(event) => show(item, event.currentTarget.parentElement)}
+                    />
+                  )}
+                </div>
               ))}
             </div>
           ))}
         </div>
       )}
-      <button
-        type="button"
-        className={cn(
-          "flex w-full items-center gap-3 rounded-2xl border border-transparent p-2 text-left transition-colors hover:border-[#54433c]/50 hover:bg-[#201f1f]",
-          collapsed && "justify-center"
-        )}
-        onClick={() => setOpen((value) => !value)}
-      >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#54433c]/40 bg-[#2b201c] text-base font-bold text-[#ffb595]">
-          {current.mark}
-        </span>
-        {!collapsed && (
-          <>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-serif text-[15px] font-semibold text-[#e5e2e1]">{current.title}</span>
-              <span className="block truncate text-[10px] font-semibold uppercase tracking-wide text-[#a28c83]">{current.detail}</span>
-            </span>
-            <ChevronsUpDown className="size-5 text-[#dac1b7]" />
-          </>
-        )}
-      </button>
+      {open && peek && (
+        <div
+          className="ax-fade fixed z-[60] max-h-[420px] w-[260px] overflow-y-auto rounded-xl border border-[#2E2C26] bg-[#1F1D19] p-1.5 shadow-2xl shadow-black/50"
+          style={{ top: peek.top, left: peek.left }}
+          onMouseEnter={() => clearTimeout(leave.current)}
+          onMouseLeave={hide}
+        >
+          <p className="px-2.5 pb-1 pt-1.5 text-[12px] text-[#8C877A]">Courses in {peek.item.title}</p>
+          {peek.item.children.map((child) => (
+            <SwitcherRow
+              key={child.key}
+              mark={child.mark}
+              title={child.title}
+              detail={child.detail}
+              active={child.key === current.key}
+              onClick={() => go(child.href)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -164,6 +400,10 @@ function switcherOptions(me, legacy) {
   const hubs = (me?.areas || []).map((area) => ({
     key: `area:${area.slug}`, href: `/areas/${area.slug}`, mark: subjectMark(area), title: area.name,
     detail: courseSummary(area),
+    children: area.courses.map((course) => ({
+      key: `subject:${course.slug}`, href: `/subjects/${course.slug}`, mark: course.year_level || subjectMark(course),
+      title: courseInArea(course, area),
+    })),
   }))
   const teaching = (me?.teaching || []).map((c) => ({
     key: `class:${c.id}`, href: `/classes/${c.id}`, mark: subjectMark(c.course), title: c.code, detail: `Teaching · ${c.course.title}`,
@@ -189,54 +429,72 @@ function switcherOptions(me, legacy) {
   return sections
 }
 
-function ClassNav({ cls, place, pathname, collapsed }) {
+function ClassNav({ cls, place, collapsed }) {
   const base = `/classes/${place.id}`
   if (!cls) return null
   const item = (tab, icon, label) => (
     <NavItem key={tab} href={tab ? `${base}/${tab}` : base} icon={icon} label={label} active={place.tab === tab} collapsed={collapsed} />
   )
-  return (
-    <>
-      {cls.viewer === "teacher"
-        ? [
-            item("", Home, "Overview"),
-            item("students", Users, "Students"),
-            item("announcements", Megaphone, "Announcements"),
-            item("prescriptions", ClipboardList, "Prescriptions"),
-            item("statistics", BarChart3, "Statistics"),
-          ]
-        : [
-            item("", Home, "Overview"),
-            item("practice", CalendarDays, "Daily Practice"),
-            <NavItem key="development" href={base} icon={Sparkles} label="Development" collapsed={collapsed} disabled />,
-            item("progress", BarChart3, "Progress"),
-          ]}
-      {(cls.can_open_course || cls.can_open_area) && <NavHeading collapsed={collapsed}>Up</NavHeading>}
-      {cls.can_open_course && (
-        <NavItem href={`/subjects/${cls.course.slug}`} icon={ArrowLeft} label={compactSubjectName(cls.course.title)} collapsed={collapsed} />
-      )}
-      {cls.can_open_area && (
-        <NavItem href={`/areas/${cls.course.area.slug}`} icon={LayoutGrid} label={`All of ${compactSubjectName(cls.course.area.name)}`} collapsed={collapsed} />
-      )}
-    </>
-  )
+  return cls.viewer === "teacher"
+    ? [
+        item("", LayoutGrid, "Overview"),
+        item("students", Users, "Students"),
+        item("announcements", Megaphone, "Announcements"),
+        item("prescriptions", ClipboardList, "Prescriptions"),
+        item("statistics", BarChart3, "Statistics"),
+      ]
+    : [
+        item("", Home, "Home"),
+        item("practice", CalendarDays, "Daily practice"),
+        <NavItem key="development" href={base} icon={Sprout} label="Development" collapsed={collapsed} disabled />,
+        item("progress", BarChart3, "Progress"),
+        item("announcements", Megaphone, "Announcements"),
+      ]
 }
 
 function SubjectAdminNav({ base, slug, pathname, collapsed, canModerate }) {
   return (
     <>
-      <NavHeading collapsed={collapsed}>Admin Area</NavHeading>
-      <NavItem href={`${base}/create`} icon={PenSquare} label="Creator" active={pathname === `${base}/create`} collapsed={collapsed} />
+      <NavHeading collapsed={collapsed}>Authoring</NavHeading>
+      <NavItem href={`${base}/create`} icon={PenLine} label="Creator" active={pathname === `${base}/create`} collapsed={collapsed} />
       {scraperFor(slug) && (
         <NavItem href={`${base}/scrape`} icon={Upload} label="Scrape" active={pathname === `${base}/scrape`} collapsed={collapsed} />
       )}
-      <NavItem href={`${base}/questions`} icon={Database} label="Database" active={pathname.startsWith(`${base}/questions`)} collapsed={collapsed} />
+      <NavItem href={`${base}/questions`} icon={Database} label="Question bank" active={pathname.startsWith(`${base}/questions`)} collapsed={collapsed} />
       {canModerate && (
-        <NavItem href={`${base}/moderation`} icon={ClipboardList} label="Moderation" active={pathname.startsWith(`${base}/moderation`)} collapsed={collapsed} />
+        <NavItem href={`${base}/moderation`} icon={ShieldCheck} label="Moderation" active={pathname.startsWith(`${base}/moderation`)} collapsed={collapsed} />
       )}
-      <NavItem href={`${base}/tags`} icon={Tags} label="Tags" active={pathname === `${base}/tags`} collapsed={collapsed} />
+      <NavItem href={`${base}/tags`} icon={Tag} label="Syllabus tags" active={pathname === `${base}/tags`} collapsed={collapsed} />
     </>
   )
+}
+
+function Breadcrumbs({ trail }) {
+  return (
+    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-[14px]">
+      {trail.map((crumb, index) => {
+        const last = index === trail.length - 1
+        return (
+          <Fragment key={`${crumb.label}-${index}`}>
+            {index > 0 && <span className="text-[#433F37]" aria-hidden>/</span>}
+            {crumb.href && !last ? (
+              <Link href={crumb.href} className="truncate text-[#8C877A] transition-colors hover:text-[#ECE8DF]">
+                {crumb.label}
+              </Link>
+            ) : (
+              <span className={cn("truncate", last ? "text-[#ECE8DF]" : "text-[#8C877A]")} aria-current={last ? "page" : undefined}>
+                {crumb.label}
+              </span>
+            )}
+          </Fragment>
+        )
+      })}
+    </nav>
+  )
+}
+
+function today() {
+  return new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" })
 }
 
 export default function AppShell({ children }) {
@@ -245,7 +503,6 @@ export default function AppShell({ children }) {
   const [collapsed, setCollapsed] = useState(false)
 
   const publicPage = pathname === "/login" || pathname === "/signup" || pathname === "/logout"
-  const authChoicePage = pathname === "/login" || pathname === "/signup"
   const signedIn = auth.isAuthenticated && !publicPage
   const place = useMemo(() => readPlace(pathname), [pathname])
 
@@ -256,12 +513,7 @@ export default function AppShell({ children }) {
   const options = useMemo(() => switcherOptions(me, legacy), [me, legacy])
 
   if (publicPage) {
-    return (
-      <div className="min-h-screen bg-[#16130f] text-[#e5e2e1]">
-        <TopBar authChoicePage={authChoicePage} publicPage collapsed={false} />
-        <main className="pt-16">{children}</main>
-      </div>
-    )
+    return <div className="min-h-screen bg-[#1B1A16] text-[#ECE8DF]">{children}</div>
   }
 
   const area = place.kind === "area" ? (me?.areas || []).find((a) => a.slug === place.slug) || null : null
@@ -272,13 +524,29 @@ export default function AppShell({ children }) {
   const canUseQuestionBank = hub?.can_author || QUESTION_BANK_ROLES.includes(membership?.role)
   const canModerate = membership?.role === "head_coordinator"
 
-  let access = me?.head_coordinator ? "Head Coordinator" : "My Axion"
-  let current = { key: "home", mark: <Home className="size-5" />, title: "My Axion", detail: "Home" }
-  if (place.kind === "class" && cls) {
-    access = cls.viewer === "teacher" ? "Teacher" : "Student"
-    current = { key: `class:${cls.id}`, mark: subjectMark(cls.course), title: cls.code, detail: compactSubjectName(cls.course.title) }
-  } else if (area) {
-    current = { key: `area:${area.slug}`, mark: subjectMark(area), title: compactSubjectName(area.name), detail: "Every year" }
+  // Who you are here, shown with your name at the bottom of the sidebar.
+  let access = me?.head_coordinator ? "Head Coordinator" : "Member"
+  let current = { key: "home", mark: <Home className="size-4" strokeWidth={1.6} />, title: "My Axion", detail: "Workspace" }
+  const trail = [{ label: "My Axion", href: "/dashboard" }]
+
+  if (place.kind === "class") {
+    if (cls) {
+      access = cls.viewer === "teacher" ? "Teacher" : "Student"
+      current = {
+        key: `class:${cls.id}`,
+        mark: subjectMark(cls.course),
+        title: cls.viewer === "teacher" ? cls.code : compactSubjectName(cls.course.title),
+        detail: cls.viewer === "teacher" ? compactSubjectName(cls.course.title) : `${cls.code}${cls.course.year_level ? ` · Year ${cls.course.year_level}` : ""}`,
+      }
+      trail.length = 0
+      if (cls.can_open_area) trail.push({ label: cls.course.area.name, href: `/areas/${cls.course.area.slug}` })
+      trail.push({ label: compactSubjectName(cls.course.title), href: cls.can_open_course ? `/subjects/${cls.course.slug}` : null })
+      trail.push({ label: cls.code, href: `/classes/${cls.id}` })
+      if (place.tab) trail.push({ label: CLASS_TABS[place.tab] || place.tab })
+    }
+  } else if (place.kind === "area") {
+    if (area) current = { key: `area:${area.slug}`, mark: subjectMark(area), title: area.name, detail: `Subject · ${area.courses.length} ${area.courses.length === 1 ? "course" : "courses"}` }
+    trail.push({ label: area?.name || "Subject" })
   } else if (slug) {
     const subject = hub || membership?.subject
     if (hub) {
@@ -286,41 +554,57 @@ export default function AppShell({ children }) {
         ? "Head Coordinator"
         : hub.can_manage ? "Course coordinator" : hub.can_author ? "Question author" : "Teacher"
     } else if (membership) access = membership.role === "student" ? "Student" : "Teacher"
+    const courseName = compactSubjectName(subject?.title || subject?.name || "Course")
     current = {
       key: hub ? `area:${hub.area.slug}` : `subject:${slug}`,
       mark: subjectMark(subject || { slug }),
-      title: compactSubjectName(subject?.title || subject?.name || "Course"),
-      detail: hub ? compactSubjectName(hub.area.name) : "Whole course",
+      title: courseName,
+      detail: hub ? `${hub.area.name}${hub.code ? ` · ${hub.code}` : ""}` : subject?.year_level ? `Year ${subject.year_level} course` : "Course",
     }
+    if (hub) {
+      trail.push({ label: hub.area.name, href: `/areas/${hub.area.slug}` })
+      if (hub.stream && !hub.stream.single && hub.stream.id !== hub.area.id) {
+        trail.push({ label: hub.stream.name, href: `/areas/${hub.stream.slug}` })
+      }
+    } else {
+      trail.length = 0
+    }
+    trail.push({ label: hub?.year_level && hub.stream && !hub.stream.single ? `Year ${hub.year_level}` : courseName, href: subjectBase })
+    if (place.tab) {
+      // Progress lives at /progress/favourites; anything deeper is one saved question.
+      const progress = place.tab === "progress"
+      const rest = progress && !/\/progress\/favourites\/[^/]+/.test(pathname) ? "" : place.rest
+      const tabHref = progress ? `${subjectBase}/progress/favourites` : `${subjectBase}/${place.tab}`
+      trail.push({ label: SUBJECT_TABS[place.tab] || place.tab, href: rest ? tabHref : null })
+      if (rest && place.tab === "questions") trail.push({ label: `Q${rest}` })
+      else if (rest && progress) trail.push({ label: "Saved question" })
+    }
+  } else {
+    const page = Object.entries(HOME_PAGES).find(([prefix]) => pathname.startsWith(prefix))
+    if (page) trail.push({ label: page[1] })
   }
 
   return (
-    <div className="min-h-screen bg-[#16130f] text-[#e5e2e1]">
+    <div className="min-h-screen bg-[#1B1A16] text-[#ECE8DF]">
       <aside
         className={cn(
-          "fixed left-0 top-0 z-50 flex h-screen flex-col border-r border-[#2a2118]/60 bg-[#131110] transition-all duration-200",
-          collapsed ? "w-[88px]" : "w-[280px]"
+          "fixed left-0 top-0 z-50 flex h-screen flex-col border-r border-[#2E2C26] bg-[#161511] transition-[width] duration-200",
+          collapsed ? "w-[76px]" : "w-[264px]"
         )}
       >
-        <div className={cn("flex h-16 items-center gap-3 px-4", collapsed && "justify-center")}>
-          <button
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#54433c]/40 bg-[#201f1f] text-[#ffb595] transition-colors hover:bg-[#2a211e] active:scale-95"
-            type="button"
-            onClick={() => setCollapsed((value) => !value)}
-            aria-label="Toggle sidebar"
-          >
-            {collapsed ? <Menu className="size-5" /> : <LibraryBig className="size-5" />}
-          </button>
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="truncate font-serif text-[16px] font-semibold text-[#e5e2e1]">{access}</p>
-              <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-[#a28c83]">Current Access</p>
-            </div>
-          )}
+        <div className={cn("flex h-16 shrink-0 items-center px-5", collapsed && "justify-center px-0")}>
+          <Link href="/dashboard" className="flex items-center gap-3" aria-label="Axion home">
+            <BrandMark />
+            {!collapsed && <span className="text-[19px] leading-none tracking-[-0.01em] text-[#ECE8DF] font-semibold">Axion</span>}
+          </Link>
         </div>
 
-        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 pt-4">
-          {place.kind === "class" && <ClassNav cls={cls} place={place} pathname={pathname} collapsed={collapsed} />}
+        <div className="pt-3">
+          <ContextSwitcher collapsed={collapsed} current={current} options={options} />
+        </div>
+
+        <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-4 pt-5">
+          {place.kind === "class" && <ClassNav cls={cls} place={place} collapsed={collapsed} />}
 
           {place.kind === "area" && (
             <>
@@ -331,7 +615,7 @@ export default function AppShell({ children }) {
                   key={course.id}
                   href={`/subjects/${course.slug}`}
                   mark={course.year_level || subjectMark(course)}
-                  label={course.stream && course.stream.name !== area.name ? courseLabel(course) : yearLabel(course) || course.name}
+                  label={courseInArea(course, area)}
                   collapsed={collapsed}
                 />
               ))}
@@ -340,9 +624,9 @@ export default function AppShell({ children }) {
 
           {slug && hub && (
             <>
-              <NavItem href={subjectBase} icon={Home} label="Overview" active={pathname === subjectBase} collapsed={collapsed} />
+              <NavItem href={subjectBase} icon={LayoutGrid} label="Overview" active={pathname === subjectBase} collapsed={collapsed} />
               <NavItem href={`${subjectBase}/announcements`} icon={Megaphone} label="Announcements" active={pathname === `${subjectBase}/announcements`} collapsed={collapsed} />
-              <NavItem href={`${subjectBase}/testing`} icon={FlaskConical} label="Testing" active={pathname === `${subjectBase}/testing`} collapsed={collapsed} />
+              <NavItem href={`${subjectBase}/testing`} icon={SquareCheckBig} label="Practice" active={pathname === `${subjectBase}/testing`} collapsed={collapsed} />
               <NavItem href={`${subjectBase}/test-log`} icon={ClipboardCheck} label="Test log" active={pathname === `${subjectBase}/test-log`} collapsed={collapsed} />
             </>
           )}
@@ -350,21 +634,14 @@ export default function AppShell({ children }) {
           {slug && !hub && (
             <>
               <NavItem href={subjectBase} icon={Home} label="Home" active={pathname === subjectBase} collapsed={collapsed} />
-              <NavItem href={`${subjectBase}/practice`} icon={CalendarDays} label="Daily Practice" active={pathname === `${subjectBase}/practice`} collapsed={collapsed} />
-              <NavItem href={subjectBase} icon={Sparkles} label="Development" collapsed={collapsed} disabled />
+              <NavItem href={`${subjectBase}/practice`} icon={CalendarDays} label="Daily practice" active={pathname === `${subjectBase}/practice`} collapsed={collapsed} />
+              <NavItem href={subjectBase} icon={Sprout} label="Development" collapsed={collapsed} disabled />
               <NavItem href={`${subjectBase}/progress/favourites`} icon={BarChart3} label="Progress" active={pathname.startsWith(`${subjectBase}/progress`)} collapsed={collapsed} />
             </>
           )}
 
           {slug && canUseQuestionBank && (
             <SubjectAdminNav base={subjectBase} slug={slug} pathname={pathname} collapsed={collapsed} canModerate={canModerate} />
-          )}
-
-          {slug && hub && (
-            <>
-              <NavHeading collapsed={collapsed}>Up</NavHeading>
-              <NavItem href={`/areas/${hub.area.slug}`} icon={ArrowLeft} label={`All of ${compactSubjectName(hub.area.name)}`} collapsed={collapsed} />
-            </>
           )}
 
           {place.kind === "home" && (
@@ -374,10 +651,10 @@ export default function AppShell({ children }) {
                 <NavItem href="/canvas" icon={Link2} label="Canvas" active={pathname === "/canvas"} collapsed={collapsed} />
               )}
               {options.map((section) => (
-                <div key={section.title} className="grid gap-1">
+                <div key={section.title} className="grid gap-0.5">
                   <NavHeading collapsed={collapsed}>{section.title}</NavHeading>
                   {section.items.map((item) => (
-                    <NavItem key={item.key} href={item.href} mark={item.mark} label={item.title} collapsed={collapsed} />
+                    <NavSubjectItem key={item.key} item={item} collapsed={collapsed} />
                   ))}
                 </div>
               ))}
@@ -385,51 +662,35 @@ export default function AppShell({ children }) {
           )}
         </nav>
 
-        <ContextSwitcher collapsed={collapsed} current={current} options={options} />
+        <div className={cn("shrink-0 border-t border-[#2E2C26] p-3", collapsed && "px-2")}>
+          <AccountDropdown collapsed={collapsed} role={access} />
+        </div>
       </aside>
 
-      <div className={cn("min-h-screen transition-[padding] duration-200", collapsed ? "pl-[88px]" : "pl-[280px]")}>
-        <TopBar collapsed={collapsed} />
+      <div className={cn("min-h-screen transition-[padding] duration-200", collapsed ? "pl-[76px]" : "pl-[264px]")}>
+        <header
+          className={cn(
+            "fixed right-0 top-0 z-40 flex h-16 items-center gap-4 border-b border-[#2E2C26] bg-[#1B1A16]/90 px-6 backdrop-blur-md transition-[left] duration-200 md:px-8",
+            collapsed ? "left-[76px]" : "left-[264px]"
+          )}
+        >
+          <button
+            type="button"
+            onClick={() => setCollapsed((value) => !value)}
+            className="-ml-2 flex size-8 shrink-0 items-center justify-center rounded-md text-[#8C877A] transition-colors hover:bg-[#24221E] hover:text-[#ECE8DF]"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            <PanelLeft className="size-[18px]" strokeWidth={1.6} />
+          </button>
+          <Breadcrumbs trail={trail} />
+          {pathname !== "/dashboard" && (
+            <span className="ml-auto hidden shrink-0 font-mono text-[12.5px] text-[#8C877A] xl:block" suppressHydrationWarning>
+              {today()}
+            </span>
+          )}
+        </header>
         <main className="min-h-[calc(100vh-64px)] pt-16">{children}</main>
       </div>
     </div>
-  )
-}
-
-function TopBar({ authChoicePage = false, publicPage = false, collapsed }) {
-  const auth = useAuth()
-
-  return (
-    <header
-      className={cn(
-        "fixed right-0 top-0 z-40 flex h-16 items-center justify-center border-b border-[#2a2118]/60 bg-[#131110] px-8 backdrop-blur",
-        publicPage ? "left-0" : collapsed ? "left-[88px]" : "left-[280px]"
-      )}
-    >
-      <Link
-        href="/dashboard"
-        className="bg-gradient-to-r from-[#e5e2e1] via-[#ffdbc9] to-[#ffb595] bg-[length:180%_100%] bg-clip-text font-serif text-2xl font-semibold tracking-normal text-transparent transition-all duration-500 [background-position:0_0] hover:[background-position:100%_0]"
-      >
-        Axion
-      </Link>
-
-      <div className="absolute right-8 flex items-center gap-4">
-        {authChoicePage ? (
-          <div className="flex items-center gap-4 text-sm font-medium">
-            <Link className="text-[14px] text-[#dac1b7] hover:text-[#ffb595]" href="/login">
-              Login
-            </Link>
-            <Link
-              className="rounded-md border border-[#c8864a]/35 px-4 py-1.5 text-[14px] text-[#c8864a] transition-colors hover:bg-[#c8864a]/10"
-              href="/signup"
-            >
-              Sign up
-            </Link>
-          </div>
-        ) : !publicPage && auth.isAuthenticated ? (
-          <AccountDropdown />
-        ) : null}
-      </div>
-    </header>
   )
 }
