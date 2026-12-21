@@ -18,6 +18,7 @@ import {
   Megaphone,
   PanelLeft,
   PenLine,
+  ScrollText,
   ShieldCheck,
   Sprout,
   SquareCheckBig,
@@ -31,7 +32,7 @@ import { BrandLockup } from "@/components/layout/BrandMark"
 import { useAuth } from "@/components/authProvider"
 import { useClassDetail } from "@/components/org/OrgUI"
 import fetcher from "@/lib/fetcher"
-import { scraperFor } from "@/lib/scrapers"
+import { hasEssayBank, scraperFor } from "@/lib/scrapers"
 import { compactSubjectName, courseInArea, courseLabel, courseSummary, subjectMark, yearLabel } from "@/lib/subjectMarks"
 import { cn } from "@/lib/utils"
 
@@ -53,6 +54,7 @@ const SUBJECT_TABS = {
   announcements: "Announcements",
   testing: "Practice",
   "test-log": "Test log",
+  essays: "Essays",
   create: "Creator",
   scrape: "Scrape",
   questions: "Question bank",
@@ -627,6 +629,7 @@ export default function AppShell({ children }) {
               <NavItem href={`${subjectBase}/announcements`} icon={Megaphone} label="Announcements" active={pathname === `${subjectBase}/announcements`} collapsed={collapsed} />
               <NavItem href={`${subjectBase}/testing`} icon={SquareCheckBig} label="Practice" active={pathname === `${subjectBase}/testing`} collapsed={collapsed} />
               <NavItem href={`${subjectBase}/test-log`} icon={ClipboardCheck} label="Test log" active={pathname === `${subjectBase}/test-log`} collapsed={collapsed} />
+              {hasEssayBank(slug) && <NavItem href={`${subjectBase}/essays`} icon={ScrollText} label="Essays" active={pathname === `${subjectBase}/essays`} collapsed={collapsed} />}
             </>
           )}
 
@@ -636,6 +639,7 @@ export default function AppShell({ children }) {
               <NavItem href={`${subjectBase}/practice`} icon={CalendarDays} label="Daily practice" active={pathname === `${subjectBase}/practice`} collapsed={collapsed} />
               <NavItem href={subjectBase} icon={Sprout} label="Development" collapsed={collapsed} disabled />
               <NavItem href={`${subjectBase}/progress/favourites`} icon={BarChart3} label="Progress" active={pathname.startsWith(`${subjectBase}/progress`)} collapsed={collapsed} />
+              {hasEssayBank(slug) && <NavItem href={`${subjectBase}/essays`} icon={ScrollText} label="Essays" active={pathname === `${subjectBase}/essays`} collapsed={collapsed} />}
             </>
           )}
 

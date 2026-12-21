@@ -41,7 +41,11 @@ const buttonBase = "inline-flex h-9 items-center justify-center gap-1.5 rounded-
 const quietButton = cn(buttonBase, "border-[#2E2C26]/55 text-[#ADA898] hover:text-[#A7B1D4]")
 const primaryButton = cn(buttonBase, "border-[#8D9AC4]/60 bg-[#8D9AC4]/15 font-semibold text-[#C3CAE4] hover:bg-[#8D9AC4]/25")
 
-export function SvgVisualEditor({ visual, subjectId, onApply }) {
+/**
+ * `sourceUrl` (optional): an image to start from instead of an upload, such as a picture cut from an
+ * imported paper. It is loaded once, when the editor opens.
+ */
+export function SvgVisualEditor({ visual, subjectId, onApply, sourceUrl = "", sourceName = "", importId = null, onAiUsed = null }) {
   const [history, setHistory] = useState(() => (visual?.scene ? createHistory(visual.scene, "Saved diagram") : null))
   // The latest history for async jobs (a job may finish after the teacher made other changes).
   const historyRef = useRef(history)
@@ -125,6 +129,21 @@ export function SvgVisualEditor({ visual, subjectId, onApply }) {
     }
   }
 
+  useEffect(() => {
+    if (!sourceUrl) return
+    let cancelled = false
+    fetch(sourceUrl, { credentials: "include" })
+      .then((response) => {
+        if (!response.ok) throw new Error("The picture could not be loaded. Choose the image yourself.")
+        return response.blob()
+      })
+      .then((blob) => { if (!cancelled) pickFile(new File([blob], sourceName || "picture.jpg", { type: blob.type || "image/jpeg" })) })
+      .catch((failure) => { if (!cancelled) setError(failure.message) })
+    return () => { cancelled = true }
+    // pickFile is recreated every render; the image is loaded once per URL.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sourceUrl, sourceName])
+
   function clearImage() {
     abortRef.current?.abort()
     if (source?.originalUrl) URL.revokeObjectURL(source.originalUrl)
@@ -149,7 +168,7 @@ export function SvgVisualEditor({ visual, subjectId, onApply }) {
       let current = scene
       if (mode === "generate") {
         const result = await requestScene({
-          subjectId, mode: "generate", image: source.dataUrl, instruction, ...size, onStatus: setStep, signal: controller.signal,
+          subjectId, mode: "generate", image: source.dataUrl, instruction, ...size, importId, onStatus: setStep, signal: controller.signal,
         })
         total = addUsage(total, result.usage)
         current = result.scene
@@ -162,7 +181,7 @@ export function SvgVisualEditor({ visual, subjectId, onApply }) {
         setStep("Rendering for a visual check…")
         const render = await rasteriseScene(current)
         const result = await requestScene({
-          subjectId, mode: "refine", image: source.dataUrl, render, scene: current, ...size, onStatus: setStep, signal: controller.signal,
+          subjectId, mode: "refine", image: source.dataUrl, render, scene: current, ...size, importId, onStatus: setStep, signal: controller.signal,
         })
         total = addUsage(total, result.usage)
         try {
@@ -181,6 +200,7 @@ export function SvgVisualEditor({ visual, subjectId, onApply }) {
         setError(scene ? `${message} The previous version is kept.` : message)
       }
     } finally {
+      onAiUsed?.()
       if (!mounted.current) return
       setUsage(total)
       abortRef.current = null
@@ -403,6 +423,8 @@ export function SvgVisualEditor({ visual, subjectId, onApply }) {
           onDone={() => setEditing(null)}
           onDiscard={discardEdits}
           subjectId={subjectId}
+          importId={importId}
+          onAiUsed={onAiUsed}
           sourceImage={source?.dataUrl || null}
           originalScene={visual?.original_scene || null}
         />

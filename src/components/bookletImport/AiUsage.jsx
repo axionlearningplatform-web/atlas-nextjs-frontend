@@ -3,20 +3,23 @@ import { plural } from "@/lib/bookletImport"
 const count = (value) => Number(value || 0).toLocaleString("en-AU")
 const money = (value) => `US$${Number(value || 0).toFixed(value >= 1 ? 2 : 4)}`
 
-/** What the AI answers of this import have used: every call, also repairs and retries. */
+/** What the AI has used for this import: every call, also repairs and retries, and diagrams redrawn with AI. */
 export function AiUsage({ usage }) {
   if (!usage) return null
+  const redraws = usage.diagram_redraws || 0
+  const answerCalls = usage.calls - (usage.diagram_calls || 0)
   const numbers = [
     ["Total tokens", count(usage.total_tokens)],
     ["Input", count(usage.input_tokens)],
     ["Input read from cache", count(usage.cached_tokens)],
     ["Output", count(usage.output_tokens)],
     ["Cost", money(usage.cost)],
-    ...(usage.questions ? [["Average per question", money(usage.cost / usage.questions)]] : []),
+    ...(redraws ? [["Answers and marking criteria", money(usage.answer_cost)], ["Diagrams redrawn", money(usage.diagram_cost)]] : []),
+    ...(usage.questions ? [["Average answer per question", money((usage.answer_cost ?? usage.cost) / usage.questions)]] : []),
   ]
   return (
     <section aria-labelledby="ai-usage" className="border-t border-[#2E2C26]/55 pt-6">
-      <h2 className="text-[16px] font-semibold text-[#D4D0C8]" id="ai-usage">AI use for these answers</h2>
+      <h2 className="text-[16px] font-semibold text-[#D4D0C8]" id="ai-usage">AI use for this import</h2>
       <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-4">
         {numbers.map(([label, value]) => (
           <div key={label}>
@@ -27,7 +30,7 @@ export function AiUsage({ usage }) {
       </dl>
       <p className="mt-4 max-w-[70ch] text-[13px] text-[#8C877A]">
         {usage.calls
-          ? `${plural(usage.questions, "question")} and ${plural(usage.calls, "request")} to ${usage.model}, including repairs and retries.`
+          ? `${usage.questions ? `${plural(usage.questions, "question")} answered with ${plural(answerCalls, "request")} to ${usage.model}, including repairs and retries.` : ""}${redraws ? ` ${plural(redraws, "diagram step")} with AI (reconstructing, checking and improving).` : ""}`
           : "No tokens used yet."}
         {usage.unmetered_calls > 0 && ` ${plural(usage.unmetered_calls, "request")} came back without complete usage numbers, so the real totals are higher.`}
       </p>

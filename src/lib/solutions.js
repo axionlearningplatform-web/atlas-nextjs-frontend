@@ -3,6 +3,8 @@
  * (services/solutions/content.py, questions/completeness.py). The server checks them again.
  *
  * A diagram in a solution is a line [[diagram:ID]] in its text, naming one of `solution_visuals`.
+ * Economics also marks text that is not needed for full marks, shown greyed: lines [[extra]] ... [[/extra]]
+ * (e.g. a diagram's explanation) and one [[stats]] ... [[/stats]] at the end ("Possible stats to include").
  */
 
 import { hasVisualContent, optionHasContent } from "./questionText.js"
@@ -25,28 +27,54 @@ export function removeDiagram(text, id) {
   return String(text || "").replace(MARKER, (line, found) => (found === id ? "" : line)).replace(/\n{3,}/g, "\n\n")
 }
 
+const SECTION = /^[ \t]*\[\[(\/?)(extra|stats)\]\][ \t]*$/
+
 /** Early imports stored the word "solution" where a solution belongs. */
 export function isBlankSolution(text) {
-  const plain = String(text || "").replace(MARKER, "").trim()
+  const plain = String(text || "").replace(MARKER, "").replace(/^[ \t]*\[\[\/?(?:extra|stats)\]\][ \t]*$/gm, "").trim()
   return !plain || plain.toLowerCase() === "solution"
 }
 
-/** [{text} | {visual}] in reading order. A diagram that is placed nowhere comes last, so it is never lost. */
+/**
+ * [{text, tone} | {visual}] in reading order. `tone` is "" (needed for full marks), "extra" (helpful, greyed)
+ * or "stats" (possible statistics, greyed). A diagram that is placed nowhere comes last, so it is never lost.
+ */
 export function solutionBlocks(text, visuals = []) {
   if (isBlankSolution(text) && !(visuals || []).some(hasVisualContent)) return []
   const source = String(text || "")
   const byId = new Map((visuals || []).map((visual) => [String(visual.id), visual]))
   const blocks = []
-  let position = 0
-  const addText = (value) => { if (value.trim()) blocks.push({ text: value.trim() }) }
-  for (const match of source.matchAll(MARKER)) {
-    addText(source.slice(position, match.index))
-    position = match.index + match[0].length
-    const visual = byId.get(match[1])
-    if (visual) blocks.push({ visual })
-    byId.delete(match[1])
+  let tone = ""
+  let buffer = []
+  const flush = () => {
+    const value = buffer.join("\n").trim()
+    if (value) {
+      const last = blocks[blocks.length - 1]
+      // Text of the same tone stays one block, so it reads as one passage.
+      if (last && !last.visual && last.tone === tone) last.text = `${last.text}\n\n${value}`
+      else blocks.push({ text: value, tone })
+    }
+    buffer = []
   }
-  addText(source.slice(position))
+  for (const line of source.split("\n")) {
+    const section = line.match(SECTION)
+    if (section) {
+      flush()
+      tone = section[1] ? "" : section[2]
+      continue
+    }
+    let position = 0
+    for (const match of line.matchAll(MARKER)) {
+      buffer.push(line.slice(position, match.index))
+      flush()
+      position = match.index + match[0].length
+      const visual = byId.get(match[1])
+      if (visual) blocks.push({ visual })
+      byId.delete(match[1])
+    }
+    buffer.push(line.slice(position))
+  }
+  flush()
   for (const visual of byId.values()) if (hasVisualContent(visual)) blocks.push({ visual })
   return blocks
 }

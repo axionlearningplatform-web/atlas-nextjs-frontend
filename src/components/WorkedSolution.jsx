@@ -32,19 +32,26 @@ export function CriterionDiagram({ visual }) {
   return <Diagram visual={visual} />
 }
 
+const TEXT = "overflow-x-auto text-[15px] leading-[1.7] text-[#DCD8CE] [&_.katex-display]:my-3 [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1"
+
+/** Text that is not needed for full marks (economics): an explanation of a diagram, or statistics to add. */
+function Greyed({ tone, text, className }) {
+  return (
+    <aside className="my-3 border-l-2 border-[#3A3731] pl-4" aria-label={tone === "stats" ? "Possible stats to include" : "Extra, not needed for full marks"}>
+      <p className="mb-1 text-[11.5px] font-medium tracking-[0.04em] text-[#8C877A]">{tone === "stats" ? "Possible stats to include" : "Extra · not needed for full marks"}</p>
+      <MarkdownMath className={cn(TEXT, "text-[14px] text-[#9C978A]", className)}>{text}</MarkdownMath>
+    </aside>
+  )
+}
+
 /** A worked solution (or explanation) with each diagram at its place in the working. */
 export function WorkedSolution({ text, visuals = [], editing = false, className }) {
   return solutionBlocks(text, visuals).map((block, index) => (
     block.visual
       ? <Diagram editing={editing} key={`${block.visual.id}-${index}`} visual={block.visual} />
-      : (
-        <MarkdownMath
-          className={cn("overflow-x-auto text-[15px] leading-[1.7] text-[#DCD8CE] [&_.katex-display]:my-3 [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1", className)}
-          key={index}
-        >
-          {block.text}
-        </MarkdownMath>
-      )
+      : block.tone
+        ? <Greyed className={className} key={index} text={block.text} tone={block.tone} />
+        : <MarkdownMath className={cn(TEXT, className)} key={index}>{block.text}</MarkdownMath>
   ))
 }
 

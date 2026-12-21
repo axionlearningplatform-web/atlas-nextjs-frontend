@@ -14,10 +14,12 @@ import { useLeaveGuard } from "@/components/bookletImport/LeaveGuard"
 import { SavedScrapes } from "@/components/bookletImport/SavedScrapes"
 import { generateAnswers, ScrapeSubject } from "@/components/bookletImport/SolutionPanel"
 import { useArrange } from "@/components/bookletImport/useArrange"
+import { PaperForm } from "@/components/paperImport/PaperForm"
+import { PaperPreview } from "@/components/paperImport/PaperPreview"
 import { Button } from "@/components/ui/button"
 import { answerState, EMPTY_DECISIONS, isPending, plural, questionState } from "@/lib/bookletImport"
 import fetcher from "@/lib/fetcher"
-import { ACE_BOOKLET, scraperFor } from "@/lib/scrapers"
+import { ACE_BOOKLET, PAPER_PDF, scraperFor } from "@/lib/scrapers"
 
 async function submitQuestion(batchId, question, decisions) {
   try {
@@ -440,10 +442,11 @@ function Preview({ batch, slug, mutate }) {
   )
 }
 
-/** Each subject's own scraping workflow. Only the maths extension subjects have one so far. */
+/** Each subject's own scraping workflow: ACE booklets for maths, past papers for economics. */
 export default function ScrapePage() {
   const { slug } = useParams()
   if (scraperFor(slug) === ACE_BOOKLET) return <BookletImport slug={slug} />
+  if (scraperFor(slug) === PAPER_PDF) return <BookletImport paper slug={slug} />
   return (
     <main className="ax-rise mx-auto w-full max-w-4xl px-6 pb-20 pt-12 text-[#ECE8DF] md:px-12">
       <h1 className="text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]">Scrape</h1>
@@ -453,7 +456,8 @@ export default function ScrapePage() {
   )
 }
 
-function BookletImport({ slug }) {
+/** `paper`: a past paper (PDF) instead of an ACE booklet. Both keep their imports on the same saved list. */
+function BookletImport({ slug, paper = false }) {
   const router = useRouter()
   const importId = useSearchParams().get("import")
   const { data: subjects, isLoading: subjectsLoading } = useSWR("/api/subjects/", fetcher)
@@ -467,15 +471,19 @@ function BookletImport({ slug }) {
 
   return (
     <main className="ax-rise mx-auto w-full max-w-4xl px-6 pb-20 pt-12 text-[#ECE8DF] md:px-12">
-      <h1 className="text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]">Import a booklet</h1>
+      <h1 className="text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]">{paper ? "Import a past paper" : "Import a booklet"}</h1>
       <p className="mb-8 mt-4 max-w-[65ch] text-[15px] leading-relaxed text-[#ADA898]">
         {batch
-          ? "Select the questions to keep. Answers are only drafted for selected questions, when you ask."
-          : "Upload an ACE Maths LaTeX booklet."}
+          ? paper
+            ? "Check each question, then select the ones to send. Essays go to the essay bank; the rest go to moderation with their answers."
+            : "Select the questions to keep. Answers are only drafted for selected questions, when you ask."
+          : paper
+            ? "Upload an HSC or trial paper as a PDF, with its answers if you have them."
+            : "Upload an ACE Maths LaTeX booklet."}
       </p>
       {!importId && (subject ? (
         <>
-          <ImportForm subject={subject} onDone={(data) => show(data.id)} />
+          {paper ? <PaperForm subject={subject} onDone={(data) => show(data.id)} /> : <ImportForm subject={subject} onDone={(data) => show(data.id)} />}
           <SavedScrapes subject={subject} onOpen={show} />
         </>
       ) : !subjectsLoading && (
@@ -495,7 +503,9 @@ function BookletImport({ slug }) {
       )}
       {importId && batch && (
         <ScrapeSubject.Provider value={subject?.id ?? null}>
-          <Preview batch={batch} key={batch.id} mutate={mutate} slug={slug} />
+          {batch.format === "paper"
+            ? <PaperPreview batch={batch} key={batch.id} mutate={mutate} slug={slug} />
+            : <Preview batch={batch} key={batch.id} mutate={mutate} slug={slug} />}
         </ScrapeSubject.Provider>
       )}
     </main>

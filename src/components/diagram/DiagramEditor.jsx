@@ -14,6 +14,7 @@ import {
   Box, Check, ChevronDown, ChevronsDown, ChevronsUp, ChevronUp, Circle, Copy, Egg, Eye, EyeOff, Grid3x3, Group, Hand,
   Cone, Cylinder, Globe, Loader2, Lock, LockOpen, Magnet, Maximize, Minus, MousePointer2, MoveRight, Redo2, RotateCcw, Square,
   Spline, Trash2, Triangle, Type, Undo2, Ungroup, X, ZoomIn, ZoomOut,
+  ImageIcon,
 } from "lucide-react"
 
 import * as M from "@/services/ai/svgScene/model"
@@ -190,7 +191,7 @@ const textButton = "inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-
  * @param {{history: object, onHistory: (next: object, options?: {merge?: boolean}) => void, onDone: Function,
  *          onDiscard: Function, subjectId: number, sourceImage?: string|null, originalScene?: object|null}} props
  */
-export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId, sourceImage = null, originalScene = null }) {
+export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId, sourceImage = null, originalScene = null, importId = null, onAiUsed = null }) {
   const scene = M.currentScene(history)
   const [tool, setTool] = useState("select")
   const [selection, setSelection] = useState([])
@@ -202,6 +203,8 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
   const [snap, setSnap] = useState(true)
   const [focusText, setFocusText] = useState(null)
   const [renaming, setRenaming] = useState(null)
+  // The picture the diagram was rebuilt from, kept in view while editing: beside the canvas, under the diagram to trace, or hidden.
+  const [reference, setReference] = useState(sourceImage ? "beside" : "off")
   const [ai, setAi] = useState({ instruction: "", includeImage: Boolean(sourceImage), busy: false, step: "", error: "", notice: "", proposal: null, showBefore: false, stale: false, usage: null })
 
   const svgRef = useRef(null)
@@ -569,7 +572,7 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
       const render = await rasteriseScene(base)
       const { patch, usage } = await requestImprove({
         subjectId, scene: base, render, image: ai.includeImage && sourceImage ? sourceImage : null, instruction,
-        baseRevision: base.revision, width: base.width, height: base.height,
+        baseRevision: base.revision, width: base.width, height: base.height, importId,
         onStatus: (step) => setAi((a) => ({ ...a, step })), signal: controller.signal,
       })
       if (controller.signal.aborted) return
@@ -595,6 +598,7 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
       setAi((a) => ({ ...a, busy: false, step: "", error: failure?.code === "cancelled" ? "Cancelled." : failure?.message || "Something went wrong." }))
     } finally {
       if (abortRef.current === controller) abortRef.current = null
+      onAiUsed?.()
     }
   }
   function acceptProposal() {
@@ -642,6 +646,17 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
           <button type="button" className={textButton} onClick={restoreOriginal} disabled={previewing} title="Go back to the version generated from the image (undoable)">
             <RotateCcw className="size-4" /> <span className="hidden md:inline">Restore original</span>
           </button>
+        )}
+        {sourceImage && (
+          <div className="ml-1 flex items-center gap-0.5 rounded-lg border border-[#2E2C26]/70 p-0.5" role="group" aria-label="Original picture">
+            <span className="hidden items-center gap-1 px-1.5 text-[11px] text-[#8C877A] lg:inline-flex"><ImageIcon className="size-3.5" />Original</span>
+            {[["beside", "Beside", "Show the original picture in a corner of the canvas"], ["under", "Under", "Show the original picture faintly under the diagram, to trace over"], ["off", "Off", "Hide the original picture"]].map(([mode, label, title]) => (
+              <button key={mode} type="button" aria-pressed={reference === mode} title={title} onClick={() => setReference(mode)}
+                className={cn("h-7 rounded-md px-2 text-[11.5px] text-[#ADA898] hover:text-[#C3CAE4]", reference === mode && "bg-[#8D9AC4]/20 text-[#C3CAE4]")}>
+                {label}
+              </button>
+            ))}
+          </div>
         )}
         <div className="ml-auto flex items-center gap-1.5">
           <button type="button" onClick={onDiscard} className="inline-flex h-9 items-center rounded-full border border-[#2E2C26]/70 px-3 text-[12px] text-[#ADA898] hover:text-[#EDBDB5]">
@@ -692,6 +707,10 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
               </pattern>
             </defs>
             {grid && <rect x={view.x} y={view.y} width={view.w} height={view.h} fill="url(#atlas-diagram-editor-grid)" pointerEvents="none" />}
+            {/* The scene's canvas has the picture's proportions, so the picture lines up with the diagram drawn from it. */}
+            {sourceImage && reference === "under" && (
+              <image href={sourceImage} x={0} y={0} width={shown.width} height={shown.height} preserveAspectRatio="xMidYMid meet" opacity={0.35} pointerEvents="none" />
+            )}
             <rect x={0} y={0} width={shown.width} height={shown.height} fill="none" stroke="var(--diagram-muted, #8f8378)" strokeOpacity="0.35" strokeDasharray={`${6 * scale} ${5 * scale}`} strokeWidth={strokeW} pointerEvents="none" />
             {/* The diagram, rendered from the scene by our renderer (validated numbers, escaped text). */}
             <g dangerouslySetInnerHTML={{ __html: render.inner }} />
@@ -757,6 +776,16 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
             })}
           </svg>
 
+          {sourceImage && reference === "beside" && (
+            <figure className="absolute right-2 top-2 z-10 flex h-[240px] w-[320px] min-h-[100px] min-w-[140px] max-h-[85%] max-w-[70%] resize flex-col overflow-hidden rounded-lg border border-[#2E2C26] bg-[#191814] shadow-xl">
+              <figcaption className="flex items-center gap-2 border-b border-[#2E2C26]/70 px-2 py-1 text-[11px] text-[#8C877A]">
+                Original picture <span className="text-[#68645D]">· drag the corner to resize</span>
+                <button type="button" className="ml-auto text-[#ADA898] hover:text-[#C3CAE4]" onClick={() => setReference("off")} aria-label="Hide the original picture">×</button>
+              </figcaption>
+              {/* eslint-disable-next-line @next/next/no-img-element -- a local data URL of the teacher's picture */}
+              <img alt="The original picture the diagram was rebuilt from" className="min-h-0 flex-1 bg-white object-contain" src={sourceImage} />
+            </figure>
+          )}
           {render.failed && (
             <p className="pointer-events-none absolute inset-x-0 top-6 mx-auto w-fit rounded-lg bg-black/60 px-3 py-1.5 text-[12px] text-[#ECE8DF]/90">
               Nothing to draw — add a shape or undo.

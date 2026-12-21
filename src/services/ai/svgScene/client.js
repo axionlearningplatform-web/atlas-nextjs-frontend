@@ -25,12 +25,13 @@ async function runSceneJob(body, { onStatus = () => {}, signal } = {}) {
 /**
  * Whole-scene jobs (generate from an image, visual check against the image, free-form edit).
  * @param {{subjectId: number, mode: "generate"|"refine"|"edit", image?: string, render?: string, scene?: object,
- *          instruction?: string, width?: number, height?: number, onStatus?: Function, signal?: AbortSignal}} options
+ *          instruction?: string, width?: number, height?: number, importId?: string, onStatus?: Function, signal?: AbortSignal}} options
+ * `importId`: the paper import being checked, so the cost is counted with it.
  * @returns {Promise<{scene: object, usage: object}>}
  */
-export async function requestScene({ subjectId, mode, image = null, render = null, scene = null, instruction = "", width, height, onStatus, signal }) {
+export async function requestScene({ subjectId, mode, image = null, render = null, scene = null, instruction = "", width, height, importId = null, onStatus, signal }) {
   const result = await runSceneJob(
-    { subject_id: subjectId, mode, image, render, scene, instruction, width, height },
+    { subject_id: subjectId, mode, image, render, scene, instruction, width, height, ...(importId ? { import_batch: importId } : {}) },
     { onStatus, signal },
   )
   if (!result.scene) throw new DiagramAssistantError("The model returned no diagram.", "bad_output")
@@ -43,9 +44,9 @@ export async function requestScene({ subjectId, mode, image = null, render = nul
  * `baseRevision`; the editor validates it against the live scene and previews it before applying.
  * @returns {Promise<{patch: {summary: string, operations: object[], base_revision: number}, usage: object}>}
  */
-export async function requestImprove({ subjectId, scene, render, image = null, instruction, baseRevision, width, height, onStatus, signal }) {
+export async function requestImprove({ subjectId, scene, render, image = null, instruction, baseRevision, width, height, importId = null, onStatus, signal }) {
   const result = await runSceneJob(
-    { subject_id: subjectId, mode: "improve", scene, render, image, instruction, base_revision: baseRevision, width, height },
+    { subject_id: subjectId, mode: "improve", scene, render, image, instruction, base_revision: baseRevision, width, height, ...(importId ? { import_batch: importId } : {}) },
     { onStatus, signal },
   )
   if (!result.patch || !Array.isArray(result.patch.operations)) {

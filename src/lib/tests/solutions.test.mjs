@@ -15,6 +15,15 @@ test("diagrams appear where the text places them, and unplaced ones are not lost
   assert.deepEqual(diagramsFor("[[diagram:d1]]", [visual("d1"), visual("d2")], false).map((v) => v.id), ["d1"])
 })
 
+test("economics extras and stats are their own greyed blocks", () => {
+  const text = "Inflation is a rise.\n\n[[diagram:d1]]\n[[extra]]\nThe vertical axis is the price level.\n[[/extra]]\n\nSo AD falls.\n\n[[stats]]\n- CPI was 3% (ABS).\n[[/stats]]"
+  const blocks = solutionBlocks(text, [visual("d1")])
+  assert.deepEqual(blocks.map((block) => block.visual ? block.visual.id : [block.tone, block.text]), [
+    ["", "Inflation is a rise."], "d1", ["extra", "The vertical axis is the price level."], ["", "So AD falls."], ["stats", "- CPI was 3% (ABS)."],
+  ])
+  assert.ok(isBlankSolution("[[stats]]\n[[/stats]]"))
+})
+
 test("placing and removing a diagram leaves the working alone", () => {
   const text = placeDiagram("$x=1$", "d1")
   assert.equal(text, "$x=1$\n\n[[diagram:d1]]\n")
