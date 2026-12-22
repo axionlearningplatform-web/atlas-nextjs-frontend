@@ -73,10 +73,12 @@ function getSvgPathFromStroke(points) {
 // ─────────────────────────────────────────────────────────────────────────────
 // cutStart / cutEnd mark ends made by the pixel eraser: those ends are drawn
 // blunt instead of tapered, so a cut line looks cut rather than re-written.
+const THINNING = 0.618
+
 function getStrokeOptions(width, { cutStart = false, cutEnd = false } = {}) {
   return {
     size: width,
-    thinning: 0.618,
+    thinning: THINNING,
     smoothing: 0.72,
     streamline: 0.62,
     taperStart: cutStart ? 0 : 12,
@@ -84,6 +86,9 @@ function getStrokeOptions(width, { cutStart = false, cutEnd = false } = {}) {
     capStart: true,
     capEnd: true,
     simulatePressure: false,
+    // The stroke ends exactly where the pen lifted. The live ink uses the same
+    // options, so a stroke looks the same while writing and after lifting.
+    last: true,
   }
 }
 
@@ -96,14 +101,30 @@ const outlineCache = new WeakMap()
 const pathCache = new WeakMap()
 const highlightCache = new WeakMap()
 
+function buildOutline(stroke) {
+  const pts = stroke.points.map((p) => [p.x, p.y, p.pressure ?? 0.5])
+  return getStroke(pts, getStrokeOptions(stroke.width, stroke))
+}
+
 function getOrBuildOutline(stroke) {
   let outline = outlineCache.get(stroke)
   if (!outline) {
-    const pts = stroke.points.map((p) => [p.x, p.y, p.pressure ?? 0.5])
-    outline = getStroke(pts, getStrokeOptions(stroke.width, stroke))
+    outline = buildOutline(stroke)
     outlineCache.set(stroke, outline)
   }
   return outline
+}
+
+/** Uncached path, for a stroke that is still being written. */
+export function buildStrokePath(stroke) {
+  if (!stroke?.points?.length) return null
+  const outline = buildOutline(stroke)
+  return outline?.length ? new Path2D(getSvgPathFromStroke(outline)) : null
+}
+
+/** Width of the drawn line at a pressure (matches perfect-freehand's radius). */
+export function inkWidthAt(width, pressure = 0.5) {
+  return width * (1 - 2 * THINNING * (0.5 - (pressure ?? 0.5)))
 }
 
 export function getStrokePath(stroke) {

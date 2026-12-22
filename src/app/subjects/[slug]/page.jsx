@@ -18,8 +18,10 @@ import {
   Pill,
   SectionTitle,
   StatRow,
+  StreamPicker,
   formatDate,
   sendJson,
+  streamLabel,
   useOrgMe,
 } from "@/components/org/OrgUI"
 import StudentHome from "@/components/org/StudentHome"
@@ -49,7 +51,10 @@ function ClassCard({ c, canManage }) {
     <div className="group relative flex flex-col rounded-2xl border border-ax-line bg-ax-surface p-6 transition-colors hover:border-ax-line-strong">
       <Link href={`/classes/${c.id}`} className="absolute inset-0 rounded-2xl" aria-label={`Open ${c.code}`} />
       <div className="flex items-start justify-between gap-3">
-        <p className="font-mono text-[13px] text-ax-peri-soft">{c.code}</p>
+        <p className="font-mono text-[13px] text-ax-peri-soft">
+          {c.code}
+          <span className="ml-2.5 font-sans text-[12px] text-ax-muted">{streamLabel(c.stream)}</span>
+        </p>
         {c.is_live ? (
           <ArrowUpRight className="size-4 text-ax-faint-2 transition-colors group-hover:text-ax-peri-soft" strokeWidth={1.6} />
         ) : (
@@ -89,6 +94,7 @@ function NewClass({ course }) {
   const [open, setOpen] = useState(false)
   const [code, setCode] = useState("")
   const [name, setName] = useState("")
+  const [stream, setStream] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
 
@@ -97,7 +103,7 @@ function NewClass({ course }) {
     setBusy(true)
     setError("")
     try {
-      const data = await sendJson(`/api/org/subjects/${course.slug}/classes/`, "POST", { code, name })
+      const data = await sendJson(`/api/org/subjects/${course.slug}/classes/`, "POST", { code, name, stream })
       router.push(`/classes/${data.class.id}/students`)
     } catch (err) {
       setError(err.message)
@@ -116,7 +122,8 @@ function NewClass({ course }) {
     <form onSubmit={create} className="flex flex-wrap items-center gap-2">
       <input autoFocus className={`${field} w-36 font-mono`} placeholder="M12X2-A" value={code} onChange={(e) => setCode(e.target.value)} />
       <input className={`${field} w-48`} placeholder="Name (optional)" value={name} onChange={(e) => setName(e.target.value)} />
-      <Button type="submit" disabled={busy || !code.trim()}>
+      <StreamPicker value={stream} onChange={setStream} />
+      <Button type="submit" disabled={busy || !code.trim() || !stream} title={stream ? undefined : "Choose Standard or Accelerated"}>
         {busy ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />} Create
       </Button>
       <Button type="button" variant="ghost" onClick={() => setOpen(false)}>

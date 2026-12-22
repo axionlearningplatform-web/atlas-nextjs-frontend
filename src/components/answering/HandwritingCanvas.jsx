@@ -3,8 +3,10 @@
 /**
  * HandwritingCanvas v4 — Incremental Ink Engine
  *
- * Builds on v3 (append-only live ink + perfect-freehand on lift) and fixes the
- * iPad issues found in testing:
+ * Builds on v3 and fixes the iPad issues found in testing:
+ *
+ *   • The live ink is drawn with the same smoothing and outline as the saved
+ *     stroke, so a line never changes (e.g. gets wider) when the pen lifts.
  *
  *   • Coordinates are stored in PAGE units (820 x 1060), not screen pixels, so
  *     ink lands under the Pencil at any display size (iPad portrait, zoom).
@@ -25,7 +27,7 @@
  * LAYER STACK (bottom → top):
  *   paperCanvas      — ruled paper, drawn once
  *   committedCanvas  — finished strokes
- *   inkCanvas        — live pen ink: append only, cleared on lift
+ *   inkCanvas        — live pen ink: the stroke being written, cleared on lift
  *   overlayCanvas    — pen prediction while writing / stroke-eraser hover highlight
  *   activeCanvas     — transparent pointer layer
  */
@@ -50,9 +52,11 @@ import {
   strokeHitBySegment,
 } from "@/services/handwriting/ink_geometry"
 import {
+  buildStrokePath,
   drawEraserHighlight,
   drawPaper,
   drawStroke,
+  inkWidthAt,
   paperColours,
 } from "@/services/handwriting/render_submission"
 
@@ -91,14 +95,9 @@ function createPoint(event, bounds) {
 }
 
 // Accept coalesced samples, reject only true duplicates/jitter.
-function shouldAddPoint(newPoint, lastPoint, velocityRef) {
+function shouldAddPoint(newPoint, lastPoint) {
   if (!lastPoint) return true
-  const dist = Math.hypot(newPoint.x - lastPoint.x, newPoint.y - lastPoint.y)
-  if (velocityRef && newPoint.timestamp && lastPoint.timestamp) {
-    const dt = Math.max(newPoint.timestamp - lastPoint.timestamp, 1)
-    velocityRef.current = dist / dt
-  }
-  return dist >= 0.5
+  return Math.hypot(newPoint.x - lastPoint.x, newPoint.y - lastPoint.y) >= 0.5
 }
 
 // Chaikin smoothing — commit-time only
@@ -127,13 +126,10 @@ function chaikinSmooth(points, iterations = 2) {
   return pts
 }
 
-// Live ink width — cheap pressure + velocity bias (perfect-freehand on lift)
-function liveStrokeWidth(baseWidth, pressure, velocity) {
-  const p = pressure != null ? pressure : 0.55
-  const pressureMul = 0.62 + 0.38 * p
-  const velClamp = Math.min(Math.max(velocity, 0), 4.5)
-  const velocityMul = 1.05 - velClamp * 0.055
-  return baseWidth * pressureMul * Math.max(0.72, Math.min(velocityMul, 1.08))
+// The pen stroke as it will be saved: same smoothing, same outline. The live ink
+// draws exactly this, so nothing changes on screen when the pen lifts.
+function smoothedPenStroke(stroke) {
+  return { ...stroke, points: chaikinSmooth(stroke.points, 2) }
 }
 
 function createPage(index) {
@@ -199,8 +195,9 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
   const currentStrokeRef = useRef(null)
   const eraseGestureRef = useRef(null) // stroke eraser: { before, removed }
   const lastInkPointRef = useRef(null)
+  // Area of the ink layer the live stroke covers (page units), cleared each redraw.
+  const liveInkBoxRef = useRef(null)
   const lastEraserPointRef = useRef(null)
-  const velocityRef = useRef(0)
   const predictedPointsRef = useRef([])
   const overlayHasPredictionRef = useRef(false)
   const lastEraserToolRef = useRef("stroke-eraser")
@@ -380,7 +377,7 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
         for (let i = 0; i < n; i++) {
           const p = predicted[i]
           ctx.globalAlpha = 0.22 + ((i + 1) / (n + 1)) * 0.28
-          ctx.lineWidth = liveStrokeWidth(stroke.width, p.pressure, velocityRef.current) * 0.82
+          ctx.lineWidth = inkWidthAt(stroke.width, p.pressure) * 0.9
           ctx.beginPath()
           ctx.moveTo(px, py)
           ctx.lineTo(p.x, p.y)
@@ -757,7 +754,6 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
       // Pointer already gone — nothing to capture.
     }
     activePointerRef.current = event.pointerId
-    velocityRef.current = 0
     predictedPointsRef.current = []
 
     const activeTool = toolRef.current
@@ -773,17 +769,8 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
     }
 
     if (activeTool === "pen") {
-      const ink = inkCtxRef.current
-      if (ink) {
-        ink.setTransform(canvasScale, 0, 0, canvasScale, 0, 0)
-        ink.fillStyle = colours().ink
-        ink.beginPath()
-        ink.arc(point.x, point.y, PEN_WIDTH / 2, 0, Math.PI * 2)
-        ink.fill()
-        ink.strokeStyle = colours().ink
-        ink.lineCap = "round"
-        ink.lineJoin = "round"
-      }
+      liveInkBoxRef.current = null
+      drawLiveInk(currentStrokeRef.current)
       scheduleOverlayFrame()
       return
     }
@@ -841,22 +828,11 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
 
     for (const e of samples) {
       const p = createPoint(e, bounds)
-      if (!shouldAddPoint(p, pts[pts.length - 1], velocityRef)) continue
+      if (!shouldAddPoint(p, pts[pts.length - 1])) continue
       pts.push(p)
       lastPoint = p
 
       if (stroke.tool === "pen") {
-        // Draw ONE segment — O(1) per sample, no clears, no redraws.
-        const prev = lastInkPointRef.current
-        const ink = inkCtxRef.current
-        if (prev && ink) {
-          ink.setTransform(canvasScale, 0, 0, canvasScale, 0, 0)
-          ink.lineWidth = liveStrokeWidth(PEN_WIDTH, p.pressure, velocityRef.current)
-          ink.beginPath()
-          ink.moveTo(prev.x, prev.y)
-          ink.lineTo(p.x, p.y)
-          ink.stroke()
-        }
         lastInkPointRef.current = p
       } else if (stroke.tool === "pixel-eraser") {
         // Rub out the ink immediately; the data is split on lift.
@@ -884,11 +860,48 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
     }
 
     if (stroke.tool === "pen") {
+      // Once per event (not per sample): redraw the stroke as it will be saved.
+      if (lastPoint) drawLiveInk(stroke)
       const predicted = event.getPredictedEvents?.() || []
       predictedPointsRef.current = predicted.slice(0, 3).map((e) => createPoint(e, bounds))
     } else if (lastPoint) {
       moveEraserCursor(lastPoint)
     }
+  }
+
+  /** Draw the stroke being written exactly as it will look once saved. */
+  function drawLiveInk(stroke) {
+    const ink = inkCtxRef.current
+    if (!ink || !stroke?.points?.length) return
+    let minX = Infinity
+    let minY = Infinity
+    let maxX = -Infinity
+    let maxY = -Infinity
+    for (const p of stroke.points) {
+      if (p.x < minX) minX = p.x
+      if (p.y < minY) minY = p.y
+      if (p.x > maxX) maxX = p.x
+      if (p.y > maxY) maxY = p.y
+    }
+    const pad = stroke.width * 2 + 2
+    const box = { x0: minX - pad, y0: minY - pad, x1: maxX + pad, y1: maxY + pad }
+    const prev = liveInkBoxRef.current
+    // The stroke only grows, but the smoothed tail can move a little: clear both areas.
+    const clear = prev
+      ? {
+          x0: Math.min(prev.x0, box.x0),
+          y0: Math.min(prev.y0, box.y0),
+          x1: Math.max(prev.x1, box.x1),
+          y1: Math.max(prev.y1, box.y1),
+        }
+      : box
+    liveInkBoxRef.current = box
+    ink.setTransform(canvasScale, 0, 0, canvasScale, 0, 0)
+    ink.clearRect(clear.x0, clear.y0, clear.x1 - clear.x0, clear.y1 - clear.y0)
+    const path = buildStrokePath(smoothedPenStroke(stroke))
+    if (!path) return
+    ink.fillStyle = colours().ink
+    ink.fill(path)
   }
 
   function finishStroke(event) {
@@ -976,10 +989,8 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
     // writing and is kept even if the system cancelled the pointer.
     if (isCancelled && completedStroke.points.length < 2) return
 
-    const finalStroke = {
-      ...completedStroke,
-      points: chaikinSmooth(completedStroke.points, 2),
-    }
+    liveInkBoxRef.current = null
+    const finalStroke = smoothedPenStroke(completedStroke)
     const ctx = committedCtxRef.current
     if (ctx) {
       ctx.save()

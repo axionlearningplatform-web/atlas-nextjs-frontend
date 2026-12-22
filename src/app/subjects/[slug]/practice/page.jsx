@@ -28,6 +28,7 @@ import {
 } from "lucide-react"
 
 import { MarkdownMath } from "@/components/MarkdownMath"
+import { TopicPicker, topicTree } from "@/components/TopicPicker"
 import { CriteriaList, WorkedSolution } from "@/components/WorkedSolution"
 import HandwritingCanvas from "@/components/answering/HandwritingCanvas"
 import { useAuth } from "@/components/authProvider"
@@ -296,7 +297,7 @@ async function parseJsonResponse(response) {
   }
 }
 
-function SelectionChip({ children, onRemove, muted = false }) {
+function SelectionChip({ children, onRemove, muted = false, subtle = false }) {
   return (
     <button
       type="button"
@@ -306,11 +307,13 @@ function SelectionChip({ children, onRemove, muted = false }) {
         "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors",
         muted
           ? "cursor-default border-dashed border-ax-line text-ax-muted"
-          : "border-ax-peri/40 bg-ax-peri/10 text-ax-peri-4 hover:border-ax-peri/70"
+          : subtle
+            ? "h-7 border-ax-line text-ax-text-2 hover:border-ax-peri/50 hover:text-ax-text"
+            : "border-ax-peri/40 bg-ax-peri/10 text-ax-peri-4 hover:border-ax-peri/70"
       )}
     >
       <span>{children}</span>
-      {!muted && <X className="size-3.5 text-ax-peri" />}
+      {!muted && <X className={cn("size-3.5", subtle ? "text-ax-muted" : "text-ax-peri")} />}
     </button>
   )
 }
@@ -352,9 +355,14 @@ function FilterGroup({ label, hint, children }) {
 function PracticeHome({ buckets, config, dataLoading, matches, onChange, onGenerate, subject, userName, testing = false }) {
   const topicById = new Map(buckets.topics.map((tag) => [tag.id, tag]))
   const selectedTopicTags = config.topicIds.map((id) => topicById.get(id)).filter(Boolean)
-  const visibleTopicTags = buckets.topics.filter((tag) => (tag.layer || 1) === 1 || config.topicIds.includes(tag.parent_id))
+  // Chosen topics, each with its chosen subtopics, in the picker's order.
+  const chosenIds = new Set(config.topicIds)
+  const topicGroups = topicTree(buckets.topics)
+    .map(({ topic, subtopics }) => ({ topic, subtopics: subtopics.filter((tag) => chosenIds.has(tag.id)) }))
+    .filter((group) => chosenIds.has(group.topic.id) || group.subtopics.length)
+  const chosenTopicCount = topicGroups.filter((group) => chosenIds.has(group.topic.id)).length
+  const chosenSubtopicCount = selectedTopicTags.length - chosenTopicCount
   const chips = [
-    ...selectedTopicTags.map((tag) => ({ key: `topic-${tag.id}`, label: tag.name, type: "topic", id: tag.id })),
     config.level && { key: "level", label: config.level, type: "level" },
     config.type && { key: "type", label: config.type, type: "type" },
   ].filter(Boolean)
@@ -380,7 +388,6 @@ function PracticeHome({ buckets, config, dataLoading, matches, onChange, onGener
   function removeChip(chip) {
     if (chip.type === "level") onChange({ ...config, level: "" })
     else if (chip.type === "type") onChange({ ...config, type: "" })
-    else if (chip.type === "topic") toggleTopic(topicById.get(chip.id) || { id: chip.id })
   }
 
   return (
@@ -406,16 +413,21 @@ function PracticeHome({ buckets, config, dataLoading, matches, onChange, onGener
               </div>
             </FilterGroup>
 
-            <FilterGroup label="Topics" hint={config.topicIds.length ? `${config.topicIds.length} chosen` : "Any topic"}>
-              {visibleTopicTags.length ? (
-                <div className="flex flex-wrap gap-2">
-                  {visibleTopicTags.map((tag) => (
-                    <OptionButton key={tag.id} active={config.topicIds.includes(tag.id)} onClick={() => toggleTopic(tag)}>
-                      {tag.layer === 2 ? <span className="text-ax-muted">↳ </span> : null}
-                      {tag.name}
-                    </OptionButton>
-                  ))}
-                </div>
+            <FilterGroup
+              label="Topics"
+              hint={
+                chosenTopicCount || chosenSubtopicCount
+                  ? [
+                      chosenTopicCount && `${chosenTopicCount} ${chosenTopicCount === 1 ? "topic" : "topics"}`,
+                      chosenSubtopicCount > 0 && `${chosenSubtopicCount} ${chosenSubtopicCount === 1 ? "subtopic" : "subtopics"}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : "Any topic"
+              }
+            >
+              {buckets.topics.length ? (
+                <TopicPicker topics={buckets.topics} selectedIds={config.topicIds} onToggle={toggleTopic} />
               ) : (
                 <p className="text-[15.5px] text-ax-muted">No topic tags have been added yet.</p>
               )}
@@ -449,13 +461,33 @@ function PracticeHome({ buckets, config, dataLoading, matches, onChange, onGener
             <p className="mt-1.5 text-[34px] leading-none tracking-[-0.01em] text-ax-text font-semibold">
               {dataLoading ? <Loader2 className="my-1.5 size-7 animate-spin text-ax-muted" /> : matches.length}
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {chips.map((chip) => (
-                <SelectionChip key={chip.key} onRemove={() => removeChip(chip)}>
-                  {chip.label}
-                </SelectionChip>
+            <div className="mt-5 space-y-2.5">
+              {topicGroups.map(({ topic, subtopics }) => (
+                <div key={topic.id} className="flex flex-wrap items-center gap-1.5">
+                  {chosenIds.has(topic.id) && (
+                    <SelectionChip onRemove={() => toggleTopic(topic)}>{topic.name}</SelectionChip>
+                  )}
+                  {subtopics.map((tag) => (
+                    <SelectionChip key={tag.id} subtle onRemove={() => toggleTopic(tag)}>
+                      {tag.name}
+                    </SelectionChip>
+                  ))}
+                </div>
               ))}
-              {!chips.length && <SelectionChip muted>Every topic, level and type</SelectionChip>}
+              {chips.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {chips.map((chip) => (
+                    <SelectionChip key={chip.key} onRemove={() => removeChip(chip)}>
+                      {chip.label}
+                    </SelectionChip>
+                  ))}
+                </div>
+              )}
+              {!chips.length && !topicGroups.length && (
+                <div className="flex flex-wrap gap-2">
+                  <SelectionChip muted>Every topic, level and type</SelectionChip>
+                </div>
+              )}
             </div>
 
             {!dataLoading && !matches.length && (

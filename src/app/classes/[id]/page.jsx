@@ -1,10 +1,20 @@
 "use client"
 
 import Link from "next/link"
+import { useState } from "react"
 import { BarChart3, ChevronRight, ClipboardList, Users } from "lucide-react"
 
 import ClassFrame from "@/components/org/ClassFrame"
-import { AnnouncementComposer, AnnouncementList, Page, SectionTitle, StatRow } from "@/components/org/OrgUI"
+import {
+  AnnouncementComposer,
+  AnnouncementList,
+  Page,
+  SectionTitle,
+  StatRow,
+  StreamPicker,
+  sendJson,
+  streamLabel,
+} from "@/components/org/OrgUI"
 import StudentHome from "@/components/org/StudentHome"
 
 function Tile({ href, icon: Icon, title, detail }) {
@@ -25,6 +35,31 @@ function Tile({ href, icon: Icon, title, detail }) {
   )
 }
 
+// Standard or Accelerated: changed by whoever manages the course.
+function StreamSwitch({ cls, mutate }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+  async function change(stream) {
+    if (stream === cls.stream || busy) return
+    setBusy(true)
+    setError("")
+    try {
+      await sendJson(`/api/org/classes/${cls.id}/stream/`, "POST", { stream })
+      await mutate()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="flex items-center gap-3">
+      <StreamPicker value={cls.stream} onChange={change} disabled={busy} />
+      {error && <p className="text-[13px] text-ax-bad">{error}</p>}
+    </div>
+  )
+}
+
 function TeacherOverview({ cls, mutate }) {
   const base = `/classes/${cls.id}`
   return (
@@ -32,12 +67,17 @@ function TeacherOverview({ cls, mutate }) {
       eyebrow={`${cls.code} · ${cls.course.title}`}
       title={cls.title || cls.code}
       subtitle={cls.teachers.length ? `Taught by ${cls.teachers.join(", ")}.` : "No teacher assigned yet."}
-      actions={<AnnouncementComposer targets={[{ scope: "class", id: cls.id, label: cls.code }]} onPosted={mutate} />}
+      actions={
+        <>
+          <AnnouncementComposer targets={[{ scope: "class", id: cls.id, label: cls.code }]} onPosted={mutate} />
+          {cls.can_set_stream && <StreamSwitch cls={cls} mutate={mutate} />}
+        </>
+      }
     >
       <StatRow
         items={[
           { label: "Students", value: cls.students },
-          { label: "Teachers", value: cls.teachers.length },
+          { label: "Stream", value: streamLabel(cls.stream) },
           { label: "Announcements", value: cls.announcements.length },
           { label: "Status", value: cls.is_live ? "Live" : "Paused", accent: cls.is_live },
         ]}

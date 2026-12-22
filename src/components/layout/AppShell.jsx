@@ -7,6 +7,7 @@ import useSWR from "swr"
 import {
   BarChart3,
   CalendarDays,
+  CalendarRange,
   ChevronRight,
   ChevronsUpDown,
   ClipboardCheck,
@@ -61,6 +62,7 @@ const SUBJECT_TABS = {
   questions: "Question bank",
   moderation: "Moderation",
   tags: "Syllabus tags",
+  calendar: "Teaching calendar",
   "booklet-solutions": "Booklet solutions",
   practice: "Daily practice",
   progress: "Progress",
@@ -469,6 +471,7 @@ function SubjectAdminNav({ base, slug, pathname, collapsed, canModerate }) {
         <NavItem href={`${base}/moderation`} icon={ShieldCheck} label="Moderation" active={pathname.startsWith(`${base}/moderation`)} collapsed={collapsed} />
       )}
       <NavItem href={`${base}/tags`} icon={Tag} label="Syllabus tags" active={pathname === `${base}/tags`} collapsed={collapsed} />
+      <NavItem href={`${base}/calendar`} icon={CalendarRange} label="Teaching calendar" active={pathname === `${base}/calendar`} collapsed={collapsed} />
       {hasBookletSolutions(slug) && (
         <>
           <NavHeading collapsed={collapsed}>LaTeX workflow</NavHeading>

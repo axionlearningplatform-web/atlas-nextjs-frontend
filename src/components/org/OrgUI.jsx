@@ -369,3 +369,41 @@ export function AnnouncementComposer({ targets = [], onPosted }) {
     </Panel>
   )
 }
+
+// A class's stream. Accelerated runs one term ahead of school (its course Term 1 starts in school Term 4).
+export const STREAMS = [
+  { value: "standard", label: "Standard", hint: "Follows the school terms" },
+  { value: "accelerated", label: "Accelerated", hint: "One term ahead of school" },
+]
+
+export function streamLabel(value) {
+  return STREAMS.find((s) => s.value === value)?.label || "Standard"
+}
+
+export function StreamPicker({ value, onChange, disabled = false, size = "md" }) {
+  return (
+    <div role="radiogroup" aria-label="Stream" className="inline-flex rounded-xl border border-ax-line bg-ax-page p-1">
+      {STREAMS.map((s) => {
+        const on = value === s.value
+        return (
+          <button
+            key={s.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            title={s.hint}
+            disabled={disabled}
+            onClick={() => onChange(s.value)}
+            className={cn(
+              "rounded-lg font-medium transition-colors disabled:cursor-not-allowed",
+              size === "sm" ? "px-3 py-1.5 text-[13px]" : "px-3.5 py-[7px] text-[13.5px]",
+              on ? "bg-ax-raised text-ax-text shadow-[0_1px_2px_color-mix(in_srgb,var(--ax-shadow)_18%,transparent)]" : "text-ax-muted hover:text-ax-text"
+            )}
+          >
+            {s.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
