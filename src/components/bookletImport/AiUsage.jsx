@@ -18,17 +18,17 @@ export function AiUsage({ usage }) {
     ...(usage.questions ? [["Average answer per question", money((usage.answer_cost ?? usage.cost) / usage.questions)]] : []),
   ]
   return (
-    <section aria-labelledby="ai-usage" className="border-t border-[#2E2C26]/55 pt-6">
-      <h2 className="text-[16px] font-semibold text-[#D4D0C8]" id="ai-usage">AI use for this import</h2>
+    <section aria-labelledby="ai-usage" className="border-t border-ax-line/55 pt-6">
+      <h2 className="text-[16px] font-semibold text-ax-text-c" id="ai-usage">AI use for this import</h2>
       <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-4">
         {numbers.map(([label, value]) => (
           <div key={label}>
-            <dd className="text-[18px] font-medium tabular-nums text-[#F2EFE8]">{value}</dd>
-            <dt className="mt-1 text-[12px] text-[#8C877A]">{label}</dt>
+            <dd className="text-[18px] font-medium tabular-nums text-ax-text-hi">{value}</dd>
+            <dt className="mt-1 text-[12px] text-ax-muted">{label}</dt>
           </div>
         ))}
       </dl>
-      <p className="mt-4 max-w-[70ch] text-[13px] text-[#8C877A]">
+      <p className="mt-4 max-w-[70ch] text-[13px] text-ax-muted">
         {usage.calls
           ? `${usage.questions ? `${plural(usage.questions, "question")} answered with ${plural(answerCalls, "request")} to ${usage.model}, including repairs and retries.` : ""}${redraws ? ` ${plural(redraws, "diagram step")} with AI (reconstructing, checking and improving).` : ""}`
           : "No tokens used yet."}

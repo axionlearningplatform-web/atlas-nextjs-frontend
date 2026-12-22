@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Loader2 } from "lucide-react"
 
 import PageNavigator from "@/components/answering/PageNavigator"
-import { drawPageStrokes } from "@/services/handwriting/render_submission"
+import { useDarkTheme } from "@/lib/theme"
+import { drawPageStrokes, drawPaper, paperColours } from "@/services/handwriting/render_submission"
 import { decompressStrokeData } from "@/services/handwriting/stroke_compressor"
 
 const DEFAULT_WIDTH = 820
@@ -14,27 +15,8 @@ function hasSavedInk(pages = []) {
   return pages.some((page) => (page?.strokes || []).some((stroke) => (stroke?.points || []).length > 0))
 }
 
-function drawPaper(ctx, width, height) {
-  ctx.save()
-  ctx.fillStyle = "#1A1712"
-  ctx.fillRect(0, 0, width, height)
-  ctx.strokeStyle = "rgba(236,232,223,0.075)"
-  ctx.lineWidth = 1
-  for (let y = 86; y < height - 46; y += 34) {
-    ctx.beginPath()
-    ctx.moveTo(58, y)
-    ctx.lineTo(width - 58, y)
-    ctx.stroke()
-  }
-  ctx.strokeStyle = "rgba(141,154,196,0.13)"
-  ctx.beginPath()
-  ctx.moveTo(58, 52)
-  ctx.lineTo(58, height - 52)
-  ctx.stroke()
-  ctx.restore()
-}
-
 export default function HandwritingCanvasViewer({ strokeData }) {
+  const dark = useDarkTheme()
   const paperCanvasRef = useRef(null)
   const committedCanvasRef = useRef(null)
   const [currentPageIndex, setCurrentPageIndex] = useState(0)
@@ -101,13 +83,14 @@ export default function HandwritingCanvasViewer({ strokeData }) {
 
     const paperCtx = paperCanvas.getContext("2d")
     const committedCtx = committedCanvas.getContext("2d")
-    drawPaper(paperCtx, width, height)
-    drawPageStrokes(committedCtx, currentPage.strokes || [])
-  }, [currentPage, empty, height, width])
+    const colours = paperColours()
+    drawPaper(paperCtx, width, height, colours)
+    drawPageStrokes(committedCtx, currentPage.strokes || [], { ink: colours.ink })
+  }, [currentPage, dark, empty, height, width])
 
   if (decompressing) {
     return (
-      <div className="flex min-h-[360px] items-center justify-center overflow-hidden rounded-[6px] border border-[#2E2C26] bg-[#161511] px-6 text-[#8C877A]">
+      <div className="flex min-h-[360px] items-center justify-center overflow-hidden rounded-[6px] border border-ax-line bg-ax-sidebar px-6 text-ax-muted">
         <Loader2 className="size-6 animate-spin" />
       </div>
     )
@@ -115,14 +98,14 @@ export default function HandwritingCanvasViewer({ strokeData }) {
 
   if (empty) {
     return (
-      <div className="flex min-h-[360px] items-center justify-center overflow-hidden rounded-[6px] border border-[#2E2C26] bg-[#161511] px-6 text-center text-lg text-[#8C877A]">
+      <div className="flex min-h-[360px] items-center justify-center overflow-hidden rounded-[6px] border border-ax-line bg-ax-sidebar px-6 text-center text-lg text-ax-muted">
         No handwriting saved.
       </div>
     )
   }
 
   return (
-    <div className="overflow-hidden rounded-[6px] border border-[#2E2C26] bg-[#161511]">
+    <div className="overflow-hidden rounded-[6px] border border-ax-line bg-ax-sidebar">
       <div className="flex min-h-[640px] flex-col md:flex-row">
         {pages.length > 1 && (
           <PageNavigator
@@ -134,17 +117,17 @@ export default function HandwritingCanvasViewer({ strokeData }) {
             readOnly
           />
         )}
-        <div className="relative flex min-w-0 flex-1 justify-center overflow-auto bg-[#161511] p-4 md:p-6">
+        <div className="relative flex min-w-0 flex-1 justify-center overflow-auto bg-ax-sidebar p-4 md:p-6">
           <div
             className="relative h-auto w-full max-w-[820px]"
             style={{ aspectRatio: `${width} / ${height}` }}
           >
             <canvas
               ref={paperCanvasRef}
-              className="block h-full w-full rounded-lg border border-[#322E28]/70 shadow-[0_18px_70px_rgba(0,0,0,0.42)]"
+              className="block h-full w-full rounded-lg border border-ax-line-2/70 shadow-[0_18px_70px_color-mix(in_srgb,var(--ax-shadow)_42%,transparent)]"
             />
             <canvas ref={committedCanvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
-            <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-[#2E2C26] bg-[#161511]/75 px-3 py-1.5 text-[12px] font-medium text-[#8C877A] backdrop-blur">
+            <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-ax-line bg-ax-sidebar/75 px-3 py-1.5 text-[12px] font-medium text-ax-muted backdrop-blur">
               Page {displayedPageIndex + 1} of {pages.length}
             </div>
           </div>

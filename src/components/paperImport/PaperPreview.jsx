@@ -94,23 +94,23 @@ function SourceLine({ batch, mutate, onRevision, locked }) {
     return (
       <div className="grid gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <Input aria-label="Source" className="h-10 w-64 rounded-[6px] border-[#2E2C26]/55 bg-white/[0.035] px-3 text-[14px] text-[#ECE8DF]" maxLength={200} value={value} onChange={(event) => setValue(event.target.value)} />
-          <Button className="h-10 rounded-[6px] bg-[#ECE8DF] px-4 text-[13px] font-semibold text-[#191711] hover:bg-[#ECE8DF]" disabled={busy || !value.trim()} type="button" onClick={save}>Save</Button>
-          <Button className="h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[13px] text-[#ADA898]" type="button" variant="outline" onClick={() => { setEditing(false); setValue(batch.source) }}>Cancel</Button>
+          <Input aria-label="Source" className="h-10 w-64 rounded-[6px] border-ax-line/55 bg-ax-tint/[0.035] px-3 text-[14px] text-ax-text" maxLength={200} value={value} onChange={(event) => setValue(event.target.value)} />
+          <Button className="h-10 rounded-[6px] bg-ax-text px-4 text-[13px] font-semibold text-ax-on-strong hover:bg-ax-text" disabled={busy || !value.trim()} type="button" onClick={save}>Save</Button>
+          <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-[13px] text-ax-text-2" type="button" variant="outline" onClick={() => { setEditing(false); setValue(batch.source) }}>Cancel</Button>
         </div>
-        <p className={read.hint ? "text-[12px] text-[#E0D4B0]" : "text-[12px] text-[#8C877A]"}>{read.hint || (read.official ? `The official HSC paper, ${read.year}.` : `${read.name} trial, ${read.year}.`)}</p>
-        {problem && <p className="text-[12px] text-[#EDBDB5]" role="alert">{problem}</p>}
+        <p className={read.hint ? "text-[12px] text-ax-cream" : "text-[12px] text-ax-muted"}>{read.hint || (read.official ? `The official HSC paper, ${read.year}.` : `${read.name} trial, ${read.year}.`)}</p>
+        {problem && <p className="text-[12px] text-ax-bad-soft" role="alert">{problem}</p>}
       </div>
     )
   }
   return (
     <div className="grid gap-1">
-      <p className="flex flex-wrap items-center gap-2 text-[15px] text-[#ECE8DF]">
+      <p className="flex flex-wrap items-center gap-2 text-[15px] text-ax-text">
         {batch.source}
-        <span className="text-[12.5px] text-[#8C877A]">{read.official ? "Official HSC paper" : "School paper"}</span>
-        {!locked && <button className="inline-flex min-h-8 items-center gap-1 text-[12.5px] text-[#A7B1D4] underline-offset-4 hover:underline" type="button" onClick={() => setEditing(true)}><Pencil className="size-3" />Change</button>}
+        <span className="text-[12.5px] text-ax-muted">{read.official ? "Official HSC paper" : "School paper"}</span>
+        {!locked && <button className="inline-flex min-h-8 items-center gap-1 text-[12.5px] text-ax-peri-soft underline-offset-4 hover:underline" type="button" onClick={() => setEditing(true)}><Pencil className="size-3" />Change</button>}
       </p>
-      {read.hint && <p className="text-[12.5px] text-[#E0D4B0]">{read.hint} <button className="text-[#A7B1D4] underline-offset-4 hover:underline" type="button" onClick={() => setEditing(true)}>Change the source</button></p>}
+      {read.hint && <p className="text-[12.5px] text-ax-cream">{read.hint} <button className="text-ax-peri-soft underline-offset-4 hover:underline" type="button" onClick={() => setEditing(true)}>Change the source</button></p>}
     </div>
   )
 }
@@ -131,19 +131,19 @@ function Summary({ batch, mutate, onRevision, locked }) {
   return (
     <div className="grid gap-4">
       <div>
-        <p className="break-words text-[13px] text-[#8C877A]">{batch.filename}</p>
+        <p className="break-words text-[13px] text-ax-muted">{batch.filename}</p>
         <SourceLine batch={batch} locked={locked} mutate={mutate} onRevision={onRevision} />
       </div>
       <dl className="flex flex-wrap gap-x-8 gap-y-4">
         {numbers.map(([label, value]) => (
           <div key={label}>
-            <dd className="text-[26px] font-medium leading-none text-[#F2EFE8]">{value}</dd>
-            <dt className="mt-1.5 text-[12px] text-[#8C877A]">{label}</dt>
+            <dd className="text-[26px] font-medium leading-none text-ax-text-hi">{value}</dd>
+            <dt className="mt-1.5 text-[12px] text-ax-muted">{label}</dt>
           </div>
         ))}
       </dl>
-      <p className="max-w-[75ch] text-[13px] text-[#ADA898]">{found.join(" ")}</p>
-      {batch.warnings?.map((warning) => <p className="text-[13px] text-[#E0D4B0]" key={warning}>{warning}</p>)}
+      <p className="max-w-[75ch] text-[13px] text-ax-text-2">{found.join(" ")}</p>
+      {batch.warnings?.map((warning) => <p className="text-[13px] text-ax-cream" key={warning}>{warning}</p>)}
     </div>
   )
 }
@@ -263,9 +263,9 @@ export function PaperPreview({ batch, slug, mutate }) {
     <div className="grid gap-8 pb-28">
       {dialog}
       {finished && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-[#2E2C26] bg-[#1F1D19] px-5 py-4">
-          <p className="flex items-center gap-2 text-[15px] font-medium text-[#ECE8DF]"><Check className="size-4 text-[#9DBF98]" />Every question of this paper has been sent.</p>
-          <Button className="h-10 rounded-[6px] bg-[#ECE8DF] px-4 text-[13.5px] font-medium text-[#1B1A16] hover:bg-[#F7F4EE]" type="button" onClick={() => leave(`/subjects/${slug}/essays`)}>Open the essay bank</Button>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-ax-line bg-ax-surface px-5 py-4">
+          <p className="flex items-center gap-2 text-[15px] font-medium text-ax-text"><Check className="size-4 text-ax-good" />Every question of this paper has been sent.</p>
+          <Button className="h-10 rounded-[6px] bg-ax-text px-4 text-[13.5px] font-medium text-ax-page hover:bg-ax-text-max" type="button" onClick={() => leave(`/subjects/${slug}/essays`)}>Open the essay bank</Button>
         </div>
       )}
       <Summary batch={batch} locked={locked} mutate={mutate} onRevision={setRevision} />
@@ -278,11 +278,11 @@ export function PaperPreview({ batch, slug, mutate }) {
           <section className="grid gap-3" key={section.id}>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="text-[16.5px] font-semibold text-[#E4DFD5]">{section.name}</h2>
-                <p className="mt-1 text-[13px] text-[#8C877A]">{plural(mine.length, "question")}{mine.some((row) => isEssayRoute(row.question)) ? ". Essays go to the essay bank." : ""}</p>
+                <h2 className="text-[16.5px] font-semibold text-ax-text-a">{section.name}</h2>
+                <p className="mt-1 text-[13px] text-ax-muted">{plural(mine.length, "question")}{mine.some((row) => isEssayRoute(row.question)) ? ". Essays go to the essay bank." : ""}</p>
               </div>
               {open.length > 0 && (
-                <button className="h-9 text-[13px] text-[#A7B1D4] underline-offset-4 hover:underline disabled:opacity-40" disabled={locked} type="button"
+                <button className="h-9 text-[13px] text-ax-peri-soft underline-offset-4 hover:underline disabled:opacity-40" disabled={locked} type="button"
                   onClick={() => setPicks((current) => ({ ...current, ...Object.fromEntries(open.map((row) => [row.question.id, !all])) }))}>
                   {all ? "Deselect all" : "Select all"}
                 </button>
@@ -315,14 +315,14 @@ export function PaperPreview({ batch, slug, mutate }) {
 
       <AiUsage usage={answers?.usage} />
 
-      <div className="sticky bottom-3 z-20 rounded-[10px] border border-[#3A3731]/70 bg-[#1F1D19] px-4 py-3 shadow-2xl shadow-black/50">
+      <div className="sticky bottom-3 z-20 rounded-[10px] border border-ax-line-3/70 bg-ax-surface px-4 py-3 shadow-2xl shadow-ax-shadow/50">
         {progress && (
-          <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-white/[0.06]" role="progressbar" aria-label="Sending" aria-valuemax={progress.total} aria-valuemin={0} aria-valuenow={progress.done}>
-            <div className="h-full rounded-full bg-[#8D9AC4] transition-[width]" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
+          <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-ax-tint/[0.06]" role="progressbar" aria-label="Sending" aria-valuemax={progress.total} aria-valuemin={0} aria-valuenow={progress.done}>
+            <div className="h-full rounded-full bg-ax-peri transition-[width]" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[13px] text-[#ADA898]" role="status">
+          <p className="text-[13px] text-ax-text-2" role="status">
             {progress
               ? `Sending ${Math.min(progress.done + 1, progress.total)} of ${progress.total}`
               : [
@@ -339,22 +339,22 @@ export function PaperPreview({ batch, slug, mutate }) {
           </p>
           <div className="flex flex-wrap gap-2">
             {progress ? (
-              <Button className="h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[#ADA898]" type="button" variant="outline" onClick={() => { stopRef.current = true }}>Stop</Button>
+              <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-ax-text-2" type="button" variant="outline" onClick={() => { stopRef.current = true }}>Stop</Button>
             ) : (
               <>
-                <Button className="h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[#ADA898]" type="button" variant="outline" onClick={() => leave(`/subjects/${slug}/scrape`)}>Exit</Button>
+                <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-ax-text-2" type="button" variant="outline" onClick={() => leave(`/subjects/${slug}/scrape`)}>Exit</Button>
                 {!finished && (
-                  <Button className="h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[#ADA898]" disabled={saveState === "saving" || (listed && !dirty)} type="button" variant="outline" onClick={saveNow}>
+                  <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-ax-text-2" disabled={saveState === "saving" || (listed && !dirty)} type="button" variant="outline" onClick={saveNow}>
                     {saveState === "saving" && <Loader2 className="size-4 animate-spin" />}
                     {listed && !dirty ? "Saved" : listed ? "Save progress" : "Save scrape"}
                   </Button>
                 )}
                 {unwritten.length > 0 && !finished && (
-                  <Button className="h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[#A7B1D4]" disabled={starting} type="button" variant="outline" onClick={writeAnswers}>
+                  <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-ax-peri-soft" disabled={starting} type="button" variant="outline" onClick={writeAnswers}>
                     Write {plural(unwritten.length, "answer")} with AI
                   </Button>
                 )}
-                <Button className="h-10 rounded-[6px] bg-[#ECE8DF] px-5 font-semibold text-[#191711] hover:bg-[#ECE8DF]" disabled={!queue.length || finished} type="button" onClick={send}>
+                <Button className="h-10 rounded-[6px] bg-ax-text px-5 font-semibold text-ax-on-strong hover:bg-ax-text" disabled={!queue.length || finished} type="button" onClick={send}>
                   Send {queue.length || ""}
                 </Button>
               </>

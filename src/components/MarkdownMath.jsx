@@ -40,7 +40,7 @@ export function MarkdownMath({ children, className }) {
   const markdown = protectMathDollars(prepareMarkdown(latexFirstPrepare(formatQuestionText(children, { markdown: true }))))
 
   return (
-    <div className={cn("atlas-question-math prose prose-invert max-w-none text-[#ECE8DF]", className)}>
+    <div className={cn("atlas-question-math prose prose-invert max-w-none text-ax-text", className)}>
       <ReactMarkdown
         remarkPlugins={[remarkMath]}
         rehypePlugins={[[rehypeKatex, { macros: BOOKLET_MACROS, strict: "ignore" }]]}
@@ -59,13 +59,13 @@ export function MarkdownMath({ children, className }) {
             </ul>
           ),
           li: ({ children: nodeChildren }) => (
-            <li className="pl-1 marker:text-[#8C877A]">{nodeChildren}</li>
+            <li className="pl-1 marker:text-ax-muted">{nodeChildren}</li>
           ),
           strong: ({ children: nodeChildren }) => (
-            <strong className="font-semibold text-[#F2EEE6]">{nodeChildren}</strong>
+            <strong className="font-semibold text-ax-text-hi">{nodeChildren}</strong>
           ),
           em: ({ children: nodeChildren }) => (
-            <em className="italic text-[#EAE6DD]">{nodeChildren}</em>
+            <em className="italic text-ax-text">{nodeChildren}</em>
           ),
           code: ({ children: nodeChildren }) => (
             <code className="whitespace-pre-wrap break-words">{nodeChildren}</code>

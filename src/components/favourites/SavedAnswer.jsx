@@ -6,7 +6,7 @@ import { MarkedAnswer } from "@/components/marking/MarkedAnswer"
 import { isMarkedAnswer } from "@/lib/markedAnswer"
 import { cn } from "@/lib/utils"
 
-const LABEL = "mb-3 text-[12.5px] font-medium text-[#8C877A]"
+const LABEL = "mb-3 text-[12.5px] font-medium text-ax-muted"
 
 function Conversation({ messages = [] }) {
   if (!messages.length) return null
@@ -17,7 +17,7 @@ function Conversation({ messages = [] }) {
           key={index}
           className={cn(
             "max-w-[85%] rounded-[10px] px-4 py-2.5 text-[14px] leading-relaxed",
-            m.role === "tutor" ? "justify-self-start bg-white/[0.04] text-[#D4D0C8]" : "justify-self-end bg-[#8D9AC4]/12 text-[#EAE6DD]",
+            m.role === "tutor" ? "justify-self-start bg-ax-tint/[0.04] text-ax-text-c" : "justify-self-end bg-ax-peri/12 text-ax-text",
           )}
         >
           {m.role === "tutor" ? <MarkdownMath className="[&_p]:my-0">{m.text}</MarkdownMath> : m.text}
@@ -53,10 +53,10 @@ export default function SavedAnswer({ question, saved, MarkingDetails = null }) 
       )}
 
       {kind === "mcq" && (
-        <div className="rounded-lg border border-[#2E2C26] bg-[#1F1D19] p-5 text-[15px] text-[#ECE8DF]">
-          Chose <b className="text-[#BAC2E0]">{extra.choice}</b>
+        <div className="rounded-lg border border-ax-line bg-ax-surface p-5 text-[15px] text-ax-text">
+          Chose <b className="text-ax-peri-3">{extra.choice}</b>
           {result.correct_option ? (
-            <span className={result.correct_option === extra.choice ? "text-[#9DBF98]" : "text-[#E5A49B]"}>
+            <span className={result.correct_option === extra.choice ? "text-ax-good" : "text-ax-bad"}>
               {" "}· {result.correct_option === extra.choice ? "correct" : `answer was ${result.correct_option}`}
             </span>
           ) : null}
@@ -66,14 +66,14 @@ export default function SavedAnswer({ question, saved, MarkingDetails = null }) 
       {kind === "draw" && !marked && <HandwritingCanvasViewer strokeData={saved.stroke_data} />}
 
       {kind === "text" && !marked && (
-        <div className="rounded-lg border border-[#2E2C26] bg-[#1F1D19] p-5">
-          <MarkdownMath className="text-base leading-relaxed text-[#ECE8DF]">{saved.text_response || ""}</MarkdownMath>
+        <div className="rounded-lg border border-ax-line bg-ax-surface p-5">
+          <MarkdownMath className="text-base leading-relaxed text-ax-text">{saved.text_response || ""}</MarkdownMath>
         </div>
       )}
 
       {kind === "photo" && !marked && (extra.images || []).map((image) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={image.page} src={image.src} alt={`Page ${image.page}`} className="w-full rounded-lg border border-[#2E2C26]" />
+        <img key={image.page} src={image.src} alt={`Page ${image.page}`} className="w-full rounded-lg border border-ax-line" />
       ))}
 
       {marked ? (

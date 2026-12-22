@@ -46,18 +46,18 @@ function StudentSubjectPage({ slug }) {
 
 function ClassCard({ c, canManage }) {
   return (
-    <div className="group relative flex flex-col rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-6 transition-colors hover:border-[#433F37]">
+    <div className="group relative flex flex-col rounded-2xl border border-ax-line bg-ax-surface p-6 transition-colors hover:border-ax-line-strong">
       <Link href={`/classes/${c.id}`} className="absolute inset-0 rounded-2xl" aria-label={`Open ${c.code}`} />
       <div className="flex items-start justify-between gap-3">
-        <p className="font-mono text-[13px] text-[#A7B1D4]">{c.code}</p>
+        <p className="font-mono text-[13px] text-ax-peri-soft">{c.code}</p>
         {c.is_live ? (
-          <ArrowUpRight className="size-4 text-[#5B5850] transition-colors group-hover:text-[#A7B1D4]" strokeWidth={1.6} />
+          <ArrowUpRight className="size-4 text-ax-faint-2 transition-colors group-hover:text-ax-peri-soft" strokeWidth={1.6} />
         ) : (
           <Pill tone="quiet">Not running</Pill>
         )}
       </div>
-      <h3 className="mt-2 text-[19px] leading-tight text-[#ECE8DF] font-semibold">{c.title}</h3>
-      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1.5 border-t border-[#2E2C26] pt-4 text-[13.5px] text-[#8C877A]">
+      <h3 className="mt-2 text-[19px] leading-tight text-ax-text font-semibold">{c.title}</h3>
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1.5 border-t border-ax-line pt-4 text-[13.5px] text-ax-muted">
         <span className="inline-flex items-center gap-1.5">
           <Users className="size-3.5" strokeWidth={1.6} /> {c.students} {c.students === 1 ? "student" : "students"}
         </span>
@@ -69,7 +69,7 @@ function ClassCard({ c, canManage }) {
             {canManage && (
               <>
                 {" · "}
-                <Link href={`/classes/${c.id}/students`} className="relative z-10 text-[#A7B1D4] hover:text-[#C3CAE4]">
+                <Link href={`/classes/${c.id}/students`} className="relative z-10 text-ax-peri-soft hover:text-ax-peri-4">
                   Assign
                 </Link>
               </>
@@ -82,7 +82,7 @@ function ClassCard({ c, canManage }) {
 }
 
 const field =
-  "rounded-xl border border-[#2E2C26] bg-[#1B1A16] px-4 py-2.5 text-[14px] text-[#ECE8DF] outline-none transition-colors placeholder:text-[#68645D] focus:border-[#8D9AC4]/60"
+  "rounded-xl border border-ax-line bg-ax-page px-4 py-2.5 text-[14px] text-ax-text outline-none transition-colors placeholder:text-ax-faint focus:border-ax-peri/60"
 
 function NewClass({ course }) {
   const router = useRouter()
@@ -122,7 +122,7 @@ function NewClass({ course }) {
       <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
         Cancel
       </Button>
-      {error && <p className="w-full text-[13px] text-[#E5A49B]">{error}</p>}
+      {error && <p className="w-full text-[13px] text-ax-bad">{error}</p>}
     </form>
   )
 }
@@ -150,40 +150,40 @@ function CourseStudents({ course }) {
       <SectionTitle
         action={
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-2 text-[13.5px] text-[#ADA898]">
+            <label className="inline-flex items-center gap-2 text-[13.5px] text-ax-text-2">
               <input type="checkbox" checked={onlyWaiting} onChange={(e) => setOnlyWaiting(e.target.checked)} />
               Only without a class
             </label>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#5B5850]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ax-faint-2" />
               <input className={`${field} w-56 pl-9`} placeholder="Search students" value={query} onChange={(e) => setQuery(e.target.value)} />
             </div>
           </div>
         }
       >
         <span>
-          Students in this course <span className="ml-1 font-sans text-[14px] tabular-nums text-[#8C877A]">{students.length}</span>
+          Students in this course <span className="ml-1 font-sans text-[14px] tabular-nums text-ax-muted">{students.length}</span>
         </span>
       </SectionTitle>
-      <p className="-mt-3 mb-5 max-w-3xl text-[14px] leading-relaxed text-[#8C877A]">
+      <p className="-mt-3 mb-5 max-w-3xl text-[14px] leading-relaxed text-ax-muted">
         Joined from Canvas. They start once added to a class.
-        {!!waiting && <span className="text-[#A7B1D4]"> {waiting} {waiting === 1 ? "is" : "are"} waiting for a class.</span>}
+        {!!waiting && <span className="text-ax-peri-soft"> {waiting} {waiting === 1 ? "is" : "are"} waiting for a class.</span>}
       </p>
       {!data ? (
-        <Loader2 className="size-5 animate-spin text-[#8C877A]" />
+        <Loader2 className="size-5 animate-spin text-ax-muted" />
       ) : !students.length ? (
         <EmptyState icon={Users} title="Nobody yet">
           Students appear here when they open Atlas from the linked Canvas course.
         </EmptyState>
       ) : (
-        <div className="max-h-[560px] overflow-auto rounded-2xl border border-[#2E2C26] bg-[#1F1D19]">
+        <div className="max-h-[560px] overflow-auto rounded-2xl border border-ax-line bg-ax-surface">
           <table className="w-full text-left text-[14px]">
             <tbody>
               {shown.map((s) => (
-                <tr key={s.id} className="border-t border-[#2E2C26] first:border-t-0">
+                <tr key={s.id} className="border-t border-ax-line first:border-t-0">
                   <td className="px-5 py-3">
-                    <p className="text-[#ECE8DF]">{s.user.name}</p>
-                    <p className="text-[12.5px] text-[#8C877A]">{s.user.email || s.user.username}</p>
+                    <p className="text-ax-text">{s.user.name}</p>
+                    <p className="text-[12.5px] text-ax-muted">{s.user.email || s.user.username}</p>
                   </td>
                   <td className="px-5 py-3">
                     {s.classes.length ? (
@@ -198,10 +198,10 @@ function CourseStudents({ course }) {
                       <Pill tone="quiet">No class yet</Pill>
                     )}
                   </td>
-                  <td className="px-5 py-3 text-[13px] text-[#8C877A]">Joined {formatDate(s.joined_at)}</td>
+                  <td className="px-5 py-3 text-[13px] text-ax-muted">Joined {formatDate(s.joined_at)}</td>
                   <td className="px-5 py-3 text-right">
                     {data.can_manage && (
-                      <button type="button" onClick={() => remove(s)} className="text-[13px] text-[#8C877A] hover:text-[#E5A49B]">
+                      <button type="button" onClick={() => remove(s)} className="text-[13px] text-ax-muted hover:text-ax-bad">
                         Remove
                       </button>
                     )}
@@ -234,14 +234,14 @@ function YearSwitch({ course }) {
     .sort((a, b) => a.year_level - b.year_level)
   if (siblings.length < 2) return null
   return (
-    <div className="inline-flex rounded-xl border border-[#2E2C26] bg-[#1F1D19] p-1">
+    <div className="inline-flex rounded-xl border border-ax-line bg-ax-surface p-1">
       {siblings.map((c) => (
         <Link
           key={c.id}
           href={`/subjects/${c.slug}`}
           className={cn(
             "rounded-lg px-3.5 py-1.5 text-[13.5px] transition-colors",
-            c.slug === course.slug ? "bg-[#2A2823] text-[#ECE8DF]" : "text-[#8C877A] hover:text-[#ECE8DF]"
+            c.slug === course.slug ? "bg-ax-raised-2 text-ax-text" : "text-ax-muted hover:text-ax-text"
           )}
         >
           Year {c.year_level}
@@ -266,7 +266,7 @@ function CourseHub({ hub, mutate }) {
     >
       {stats && (
         <section className="mb-16">
-          <SectionTitle action={noActivity ? <span className="text-[13.5px] text-[#8C877A]">Numbers fill in as students answer questions</span> : null}>
+          <SectionTitle action={noActivity ? <span className="text-[13.5px] text-ax-muted">Numbers fill in as students answer questions</span> : null}>
             Last 30 days
           </SectionTitle>
           <StatRow
@@ -278,7 +278,7 @@ function CourseHub({ hub, mutate }) {
             ]}
           />
           {noActivity && (
-            <p className="mt-4 inline-flex items-center gap-2 text-[13px] text-[#8C877A] sm:hidden">
+            <p className="mt-4 inline-flex items-center gap-2 text-[13px] text-ax-muted sm:hidden">
               <BarChart3 className="size-3.5" /> Numbers appear once students in these classes start answering questions.
             </p>
           )}

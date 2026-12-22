@@ -48,7 +48,7 @@ export function ImportForm({ subject, onDone }) {
   return (
     <form className="grid gap-6" onSubmit={submit}>
       <div>
-        <p className="mb-2 text-[13px] text-[#ADA898]">Booklet ZIP</p>
+        <p className="mb-2 text-[13px] text-ax-text-2">Booklet ZIP</p>
         <input
           accept=".zip,application/zip"
           className="sr-only"
@@ -61,12 +61,12 @@ export function ImportForm({ subject, onDone }) {
           }}
         />
         {file ? (
-          <div className="flex items-center gap-3 rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] px-4 py-3">
-            <FileArchive className="size-5 shrink-0 text-[#A7B1D4]" />
-            <span className="min-w-0 flex-1 truncate text-[14px] text-[#ECE8DF]">{file.name}</span>
+          <div className="flex items-center gap-3 rounded-2xl border border-ax-line/55 bg-ax-surface px-4 py-3">
+            <FileArchive className="size-5 shrink-0 text-ax-peri-soft" />
+            <span className="min-w-0 flex-1 truncate text-[14px] text-ax-text">{file.name}</span>
             <button
               aria-label="Remove file"
-              className="flex size-9 items-center justify-center rounded-[6px] text-[#8C877A] hover:text-[#ECE8DF]"
+              className="flex size-9 items-center justify-center rounded-[6px] text-ax-muted hover:text-ax-text"
               disabled={busy}
               type="button"
               onClick={() => setFile(null)}
@@ -78,7 +78,7 @@ export function ImportForm({ subject, onDone }) {
           <button
             className={cn(
               "flex w-full flex-col items-center gap-2 rounded-[8px] border border-dashed px-4 py-12 text-[14px] transition-colors",
-              dragging ? "border-[#A7B1D4] bg-[#8D9AC4]/10 text-[#ECE8DF]" : "border-[#3A3731]/70 text-[#908C84] hover:border-[#A7B1D4]/60 hover:text-[#D4D0C8]"
+              dragging ? "border-ax-peri-soft bg-ax-peri/10 text-ax-text" : "border-ax-line-3/70 text-ax-muted hover:border-ax-peri-soft/60 hover:text-ax-text-c"
             )}
             type="button"
             onClick={() => inputRef.current?.click()}
@@ -100,22 +100,22 @@ export function ImportForm({ subject, onDone }) {
       </div>
 
       <label className="block">
-        <span className="mb-2 block text-[13px] text-[#ADA898]">Source</span>
+        <span className="mb-2 block text-[13px] text-ax-text-2">Source</span>
         <Input
-          className="h-11 rounded-[6px] border-[#2E2C26]/55 bg-white/[0.035] px-4 text-[14px] text-[#ECE8DF]"
+          className="h-11 rounded-[6px] border-ax-line/55 bg-ax-tint/[0.035] px-4 text-[14px] text-ax-text"
           disabled={busy}
           maxLength={1000}
           placeholder="e.g. ACE Maths Year 10 Term 1 Week 6"
           value={source}
           onChange={(event) => setSource(event.target.value)}
         />
-        <span className="mt-2 block text-[12px] text-[#8C877A]">Saved on every question from this booklet.</span>
+        <span className="mt-2 block text-[12px] text-ax-muted">Saved on every question from this booklet.</span>
       </label>
 
-      {error && <p className="rounded-[6px] border border-[#E5A49B]/25 bg-[#E5A49B]/10 px-4 py-3 text-[13px] text-[#F2D3CE]" role="alert">{error}</p>}
+      {error && <p className="rounded-[6px] border border-ax-bad/25 bg-ax-bad/10 px-4 py-3 text-[13px] text-ax-bad-pale" role="alert">{error}</p>}
 
       <Button
-        className="h-11 w-fit rounded-[6px] bg-[#ECE8DF] px-6 text-[14px] font-semibold text-[#191711] hover:bg-[#ECE8DF]"
+        className="h-11 w-fit rounded-[6px] bg-ax-text px-6 text-[14px] font-semibold text-ax-on-strong hover:bg-ax-text"
         disabled={!file || !source.trim() || busy}
         type="submit"
       >

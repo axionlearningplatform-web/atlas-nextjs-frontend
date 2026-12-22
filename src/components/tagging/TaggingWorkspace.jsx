@@ -86,7 +86,7 @@ export function selectionFromSuggestions(aiTagging, tags, partLabels = []) {
 function Origin({ suggestion }) {
   if (!suggestion) {
     return (
-      <span className="rounded-full border border-[#2E2C26]/70 px-2 py-0.5 text-[12px] font-medium text-[#8C877A]">
+      <span className="rounded-full border border-ax-line/70 px-2 py-0.5 text-[12px] font-medium text-ax-muted">
         Manual
       </span>
     )
@@ -96,7 +96,7 @@ function Origin({ suggestion }) {
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-medium",
-        percent < 55 ? "border-[#433F37] text-[#E0D4B0]" : "border-[#8D9AC4]/35 text-[#A7B1D4]"
+        percent < 55 ? "border-ax-line-strong text-ax-cream" : "border-ax-peri/35 text-ax-peri-soft"
       )}
       title={suggestion.reason || "Suggested by AI"}
     >
@@ -110,7 +110,7 @@ function TargetPicker({ targets, value, onChange }) {
   if (targets.length <= 1) return null
   return (
     <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Assign objectives to">
-      <span className="mr-1 text-[12px] text-[#8C877A]">Tick objectives for:</span>
+      <span className="mr-1 text-[12px] text-ax-muted">Tick objectives for:</span>
       {targets.map((target) => (
         <button
           key={target.value}
@@ -121,8 +121,8 @@ function TargetPicker({ targets, value, onChange }) {
           className={cn(
             "rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors",
             value === target.value
-              ? "border-[#B4BDDD]/60 bg-[#2A2823] text-[#B4BDDD]"
-              : "border-[#2E2C26]/55 bg-white/[0.035] text-[#908C84] hover:text-[#A7B1D4]"
+              ? "border-ax-peri-2/60 bg-ax-raised-2 text-ax-peri-2"
+              : "border-ax-line/55 bg-ax-tint/[0.035] text-ax-muted hover:text-ax-peri-soft"
           )}
         >
           {target.label}
@@ -263,8 +263,8 @@ export function TaggingWorkspace({
       <li key={tag.id}>
         <div
           className={cn(
-            "group flex items-center gap-2 rounded-[6px] py-1 pr-2 transition-colors hover:bg-white/[0.03]",
-            checked && "bg-[#2A2823]/40"
+            "group flex items-center gap-2 rounded-[6px] py-1 pr-2 transition-colors hover:bg-ax-tint/[0.03]",
+            checked && "bg-ax-raised-2/40"
           )}
           style={{ paddingLeft: `${depth * 18 + 4}px` }}
         >
@@ -272,7 +272,7 @@ export function TaggingWorkspace({
             <button
               type="button"
               onClick={() => toggleExpanded(tag.id)}
-              className="rounded p-0.5 text-[#8C877A] hover:text-[#A7B1D4]"
+              className="rounded p-0.5 text-ax-muted hover:text-ax-peri-soft"
               aria-label={isOpen ? `Collapse ${tag.name}` : `Expand ${tag.name}`}
               aria-expanded={isOpen}
             >
@@ -284,26 +284,26 @@ export function TaggingWorkspace({
           <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
             <input
               type="checkbox"
-              className="size-4 shrink-0 accent-[#8D9AC4]"
+              className="size-4 shrink-0 accent-ax-peri"
               checked={checked}
               ref={(element) => {
                 if (element) element.indeterminate = partial
               }}
               onChange={() => toggle(tag)}
             />
-            <span className="shrink-0 text-[11.5px] font-semibold text-[#8C877A]">L{tag.layer}</span>
-            <span className={cn("min-w-0 truncate text-[13px]", checked ? "text-[#DDE1EE]" : "text-[#ADA898]")} title={tag.description || tag.name}>
+            <span className="shrink-0 text-[11.5px] font-semibold text-ax-muted">L{tag.layer}</span>
+            <span className={cn("min-w-0 truncate text-[13px]", checked ? "text-ax-peri-5" : "text-ax-text-2")} title={tag.description || tag.name}>
               {tag.name}
             </span>
           </label>
           {elsewhere.length > 0 && (
-            <span className="shrink-0 text-[11.5px] text-[#9C9789]" title="Also assigned to">
+            <span className="shrink-0 text-[11.5px] text-ax-muted-3" title="Also assigned to">
               also {elsewhere.join(", ")}
             </span>
           )}
           {suggestion && !checked && (
-            <span className="inline-flex shrink-0 items-center gap-1 text-[11.5px] text-[#A7B1D4]/80" title={suggestion.reason}>
-              <span className="size-1.5 rounded-full bg-[#8D9AC4]" aria-hidden /> suggested
+            <span className="inline-flex shrink-0 items-center gap-1 text-[11.5px] text-ax-peri-soft/80" title={suggestion.reason}>
+              <span className="size-1.5 rounded-full bg-ax-peri" aria-hidden /> suggested
             </span>
           )}
         </div>
@@ -324,38 +324,38 @@ export function TaggingWorkspace({
   return (
     <div className="grid gap-4">
       {/* ---------------------------------------------------- selected paths */}
-      <section className="rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] p-3" aria-label="Selected curriculum paths">
+      <section className="rounded-2xl border border-ax-line/55 bg-ax-surface p-3" aria-label="Selected curriculum paths">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <p className="text-[12px] font-medium text-[#8C877A]">
+          <p className="text-[12px] font-medium text-ax-muted">
             Selected curriculum paths · {pathRows.length}
           </p>
         </div>
-        {pathRows.length === 0 && <p className="text-sm text-[#9C9789]">No curriculum tags yet. Tick objectives below.</p>}
+        {pathRows.length === 0 && <p className="text-sm text-ax-muted-3">No curriculum tags yet. Tick objectives below.</p>}
         <ul className="grid gap-1.5">
           {pathRows.map((row) => (
             <li
               key={`${row.tagId}:${row.target}`}
-              className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#2E2C26]/55 bg-white/[0.025] px-3 py-2"
+              className="flex flex-wrap items-center gap-2 rounded-2xl border border-ax-line/55 bg-ax-tint/[0.025] px-3 py-2"
             >
-              <span className="min-w-0 flex-1 text-[13px] leading-snug text-[#ECE8DF]">
+              <span className="min-w-0 flex-1 text-[13px] leading-snug text-ax-text">
                 {row.chain.map((tag, index) => (
                   <span key={tag.id}>
-                    {index > 0 && <span className="px-1 text-[#8C877A]">›</span>}
-                    <span className={index === row.chain.length - 1 ? "font-semibold text-[#DDE1EE]" : "text-[#9C9789]"}>{tag.name}</span>
+                    {index > 0 && <span className="px-1 text-ax-muted">›</span>}
+                    <span className={index === row.chain.length - 1 ? "font-semibold text-ax-peri-5" : "text-ax-muted-3"}>{tag.name}</span>
                   </span>
                 ))}
                 {row.chain.at(-1)?.layer < 3 && (
-                  <span className="ml-2 text-[12px] text-[#E0D4B0]/80">(no Layer 3 objective)</span>
+                  <span className="ml-2 text-[12px] text-ax-cream/80">(no Layer 3 objective)</span>
                 )}
               </span>
-              <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[12px] text-[#ADA898]">
+              <span className="rounded-full bg-ax-tint/[0.05] px-2 py-0.5 text-[12px] text-ax-text-2">
                 {row.target === Q ? "Whole question" : `Part (${row.target})`}
               </span>
               <Origin suggestion={row.suggestion} />
               <button
                 type="button"
                 onClick={() => removeAssignment(row.tagId, row.target)}
-                className="rounded-full p-1 text-[#8C877A] hover:bg-[#E5A49B]/10 hover:text-[#EDBDB5]"
+                className="rounded-full p-1 text-ax-muted hover:bg-ax-bad/10 hover:text-ax-bad-soft"
                 aria-label={`Remove ${row.chain.at(-1)?.name}`}
               >
                 <X className="size-3.5" />
@@ -364,21 +364,21 @@ export function TaggingWorkspace({
           ))}
         </ul>
         {unappliedSuggestions.length > 0 && (
-          <div className="mt-3 border-t border-[#2E2C26]/55 pt-3">
-            <p className="mb-2 text-[12px] text-[#8C877A]">AI suggestions not currently selected</p>
+          <div className="mt-3 border-t border-ax-line/55 pt-3">
+            <p className="mb-2 text-[12px] text-ax-muted">AI suggestions not currently selected</p>
             <div className="flex flex-wrap gap-2">
               {unappliedSuggestions.map((path) => (
                 <button
                   key={keyOf(path.tag_id, path.part)}
                   type="button"
                   onClick={() => addAssignment(path.tag_id, path.part && partLabels.includes(path.part) ? path.part : Q)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#8D9AC4]/35 px-2.5 py-1 text-[12px] text-[#DDE1EE]/90 hover:bg-[#8D9AC4]/10"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-ax-peri/35 px-2.5 py-1 text-[12px] text-ax-peri-5/90 hover:bg-ax-peri/10"
                   title={path.reason}
                 >
                   <Plus className="size-3" />
                   {byId.get(path.tag_id)?.name}
                   {path.part ? ` · (${path.part})` : ""}
-                  <span className="text-[#A7B1D4]/60">{Math.round((path.confidence || 0) * 100)}%</span>
+                  <span className="text-ax-peri-soft/60">{Math.round((path.confidence || 0) * 100)}%</span>
                 </button>
               ))}
             </div>
@@ -387,16 +387,16 @@ export function TaggingWorkspace({
       </section>
 
       {/* ---------------------------------------------------- browse / search */}
-      <section className="rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] p-3" aria-label="Curriculum tags">
+      <section className="rounded-2xl border border-ax-line/55 bg-ax-surface p-3" aria-label="Curriculum tags">
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <div className="relative min-w-[200px] flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#8C877A]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ax-muted" />
             <input
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search all topics, domains and objectives"
-              className="h-9 w-full rounded-xl border border-[#2E2C26]/55 bg-white/[0.035] pl-9 pr-3 text-[13px] text-[#ECE8DF] outline-none focus:border-[#B4BDDD]/40"
+              className="h-9 w-full rounded-xl border border-ax-line/55 bg-ax-tint/[0.035] pl-9 pr-3 text-[13px] text-ax-text outline-none focus:border-ax-peri-2/40"
               aria-label="Search curriculum tags"
             />
           </div>
@@ -405,20 +405,20 @@ export function TaggingWorkspace({
 
         {query ? (
           <ul className="grid max-h-[360px] gap-1 overflow-y-auto pr-1">
-            {searchResults.length === 0 && <li className="px-2 text-sm text-[#9C9789]">No tags match “{search}”.</li>}
+            {searchResults.length === 0 && <li className="px-2 text-sm text-ax-muted-3">No tags match “{search}”.</li>}
             {searchResults.map((tag) => {
               const t = tag.layer === 3 ? activeTarget : Q
               const checked = isAssigned(tag.id, t)
               return (
                 <li key={tag.id}>
-                  <label className="flex cursor-pointer items-center gap-2 rounded-[6px] px-2 py-1.5 hover:bg-white/[0.03]">
-                    <input type="checkbox" className="size-4 accent-[#8D9AC4]" checked={checked} onChange={() => toggle(tag)} />
-                    <span className="text-[11.5px] font-semibold text-[#8C877A]">L{tag.layer}</span>
-                    <span className="min-w-0 text-[13px] text-[#ADA898]">
-                      <span className="text-[#8C877A]">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-[6px] px-2 py-1.5 hover:bg-ax-tint/[0.03]">
+                    <input type="checkbox" className="size-4 accent-ax-peri" checked={checked} onChange={() => toggle(tag)} />
+                    <span className="text-[11.5px] font-semibold text-ax-muted">L{tag.layer}</span>
+                    <span className="min-w-0 text-[13px] text-ax-text-2">
+                      <span className="text-ax-muted">
                         {ancestorsOf(tag.id, byId).map((id) => `${byId.get(id).name} › `).join("")}
                       </span>
-                      <span className={checked ? "text-[#DDE1EE]" : ""}>{tag.name}</span>
+                      <span className={checked ? "text-ax-peri-5" : ""}>{tag.name}</span>
                     </span>
                   </label>
                 </li>
@@ -427,7 +427,7 @@ export function TaggingWorkspace({
           </ul>
         ) : (
           <ul className="max-h-[420px] overflow-y-auto pr-1">
-            {roots.length === 0 && <li className="px-2 text-sm text-[#9C9789]">Create Layer 1 tags in the Tags admin section.</li>}
+            {roots.length === 0 && <li className="px-2 text-sm text-ax-muted-3">Create Layer 1 tags in the Tags admin section.</li>}
             {roots.map((tag) => renderRow(tag, 0))}
           </ul>
         )}
@@ -437,9 +437,9 @@ export function TaggingWorkspace({
       {/* Only drawn when a caller passes onMicroSkillIdsChange. Questions no longer do: micro-skills
           belong to marking, not question tagging (they are still managed on the Syllabus tags page). */}
       {onMicroSkillIdsChange && (
-      <section className="rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] p-3" aria-label="Micro-skill attributes">
+      <section className="rounded-2xl border border-ax-line/55 bg-ax-surface p-3" aria-label="Micro-skill attributes">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[12px] font-medium text-[#8C877A]">
+          <p className="text-[12px] font-medium text-ax-muted">
             Micro-skills · independent of the hierarchy · {skillSet.size} selected
           </p>
           {microSkills.length > 12 && (
@@ -448,13 +448,13 @@ export function TaggingWorkspace({
               value={skillSearch}
               onChange={(event) => setSkillSearch(event.target.value)}
               placeholder="Filter micro-skills"
-              className="h-8 w-48 rounded-xl border border-[#2E2C26]/55 bg-white/[0.035] px-3 text-[12px] text-[#ECE8DF] outline-none"
+              className="h-8 w-48 rounded-xl border border-ax-line/55 bg-ax-tint/[0.035] px-3 text-[12px] text-ax-text outline-none"
               aria-label="Filter micro-skills"
             />
           )}
         </div>
         {microSkills.length === 0 && (
-          <p className="text-sm text-[#9C9789]">No micro-skills yet. Add them in the Tags admin section.</p>
+          <p className="text-sm text-ax-muted-3">No micro-skills yet. Add them in the Tags admin section.</p>
         )}
         <div className="flex flex-wrap gap-2">
           {visibleSkills.map((skill) => {
@@ -472,15 +472,15 @@ export function TaggingWorkspace({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors",
                   selected
-                    ? "border-[#B4BDDD]/60 bg-[#2A2823] text-[#B4BDDD]"
+                    ? "border-ax-peri-2/60 bg-ax-raised-2 text-ax-peri-2"
                     : suggestion
-                      ? "border-dashed border-[#8D9AC4]/40 text-[#DDE1EE]/90 hover:bg-[#8D9AC4]/10"
-                      : "border-[#2E2C26]/55 bg-white/[0.035] text-[#908C84] hover:text-[#A7B1D4]"
+                      ? "border-dashed border-ax-peri/40 text-ax-peri-5/90 hover:bg-ax-peri/10"
+                      : "border-ax-line/55 bg-ax-tint/[0.035] text-ax-muted hover:text-ax-peri-soft"
                 )}
               >
-                {selected ? <Check className="size-3" /> : suggestion ? <span className="size-1.5 rounded-full bg-[#8D9AC4]" aria-hidden /> : null}
+                {selected ? <Check className="size-3" /> : suggestion ? <span className="size-1.5 rounded-full bg-ax-peri" aria-hidden /> : null}
                 <MathText>{skill.name}</MathText>
-                {skill.subject_id == null && <span className="text-[11.5px] text-[#8C877A]">shared</span>}
+                {skill.subject_id == null && <span className="text-[11.5px] text-ax-muted">shared</span>}
                 {suggestion && <span className="text-[11.5px] opacity-70">AI {Math.round((suggestion.confidence || 0) * 100)}%</span>}
               </button>
             )

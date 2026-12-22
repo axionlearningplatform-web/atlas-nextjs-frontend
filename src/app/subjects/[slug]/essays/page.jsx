@@ -33,11 +33,11 @@ function Preview({ essay }) {
     return <img alt={preview.alt || "Stimulus"} className="mx-auto max-h-[150px] max-w-full rounded-[4px] bg-white object-contain" loading="lazy" src={imageUrl(essay.id, preview.key)} />
   }
   if (preview?.text) {
-    return <p className="line-clamp-6 border-l border-[#3A3731] pl-3 text-left text-[11.5px] italic leading-[1.55] text-[#8C877A]">{preview.text.replace(/\\\$/g, "$").replace(/\\[a-z]+\{[^}]*\}|\\hline|&|\\\\/g, " ")}</p>
+    return <p className="line-clamp-6 border-l border-ax-line-3 pl-3 text-left text-[11.5px] italic leading-[1.55] text-ax-muted">{preview.text.replace(/\\\$/g, "$").replace(/\\[a-z]+\{[^}]*\}|\\hline|&|\\\\/g, " ")}</p>
   }
   return (
-    <span className="flex flex-col items-center gap-2 text-[11px] text-[#68645D]">
-      <ScrollText className="size-6 text-[#3A3731]" strokeWidth={1.4} />
+    <span className="flex flex-col items-center gap-2 text-[11px] text-ax-faint">
+      <ScrollText className="size-6 text-ax-line-3" strokeWidth={1.4} />
       No stimulus
     </span>
   )
@@ -47,19 +47,19 @@ function Preview({ essay }) {
 function EssayCard({ essay, showSource, onOpen }) {
   return (
     <button
-      className="group flex aspect-[3/4] min-w-0 flex-col rounded-[10px] border border-[#2E2C26] bg-[#1F1D19] p-4 text-left transition-colors hover:border-[#8D9AC4]/50 hover:bg-[#23211C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8D9AC4]"
+      className="group flex aspect-[3/4] min-w-0 flex-col rounded-[10px] border border-ax-line bg-ax-surface p-4 text-left transition-colors hover:border-ax-peri/50 hover:bg-ax-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ax-peri"
       type="button"
       onClick={() => onOpen(essay.id)}
     >
-      <span className="flex items-baseline justify-between gap-2 font-mono text-[11.5px] text-[#8C877A]">
+      <span className="flex items-baseline justify-between gap-2 font-mono text-[11.5px] text-ax-muted">
         <span className="truncate">{showSource ? essay.source : `Question ${essay.number ?? ""}`}</span>
         <span className="shrink-0">{essay.marks} marks</span>
       </span>
-      {showSource && essay.number && <span className="mt-0.5 font-mono text-[11.5px] text-[#68645D]">Question {essay.number}</span>}
-      <span className="mt-3 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-[6px] bg-[#171612] p-2">
+      {showSource && essay.number && <span className="mt-0.5 font-mono text-[11.5px] text-ax-faint">Question {essay.number}</span>}
+      <span className="mt-3 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-[6px] bg-ax-sidebar p-2">
         <Preview essay={essay} />
       </span>
-      <span className="mt-3 line-clamp-4 text-[13.5px] leading-[1.5] text-[#E4E0D8] group-hover:text-[#F2EFE8]">
+      <span className="mt-3 line-clamp-4 text-[13.5px] leading-[1.5] text-ax-text-a group-hover:text-ax-text-hi">
         {questionLine(essay.prompt).replace(/\\\$/g, "$")}
       </span>
     </button>
@@ -69,7 +69,7 @@ function EssayCard({ essay, showSource, onOpen }) {
 function YearGroup({ year, essays, showSource, onOpen }) {
   return (
     <section className="grid gap-4">
-      <h3 className="font-mono text-[13px] text-[#ADA898]">{year}</h3>
+      <h3 className="font-mono text-[13px] text-ax-text-2">{year}</h3>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
         {essays.map((essay) => <EssayCard essay={essay} key={essay.id} showSource={showSource} onOpen={onOpen} />)}
       </div>
@@ -84,19 +84,19 @@ function Stimulus({ essay }) {
         if (block.type === "visual") {
           const visual = block.visual || {}
           return visual.kind === "svg"
-            ? <div className="my-4 rounded-[10px] border border-[#2E2C26] bg-[#161511] p-4" key={index}><DrawnSvg label={visual.alt} svg={visual.svg} /></div>
+            ? <div className="my-4 rounded-[10px] border border-ax-line bg-ax-sidebar p-4" key={index}><DrawnSvg label={visual.alt} svg={visual.svg} /></div>
             : (
-              <figure className="my-4 rounded-[10px] border border-[#2E2C26] bg-[#161511] p-4" key={index}>
+              <figure className="my-4 rounded-[10px] border border-ax-line bg-ax-sidebar p-4" key={index}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- served by our API */}
                 <img alt={visual.alt || "Stimulus"} className="mx-auto max-h-[560px] max-w-full rounded-[4px] bg-white object-contain" src={imageUrl(essay.id, visual.key)} />
               </figure>
             )
         }
         if (block.type === "quote") {
-          return <blockquote className="my-3 border-l-2 border-[#433F37] pl-5" key={index}><MarkdownMath className="text-[16px] leading-[1.75] text-[#CAC6BE]">{block.text}</MarkdownMath></blockquote>
+          return <blockquote className="my-3 border-l-2 border-ax-line-strong pl-5" key={index}><MarkdownMath className="text-[16px] leading-[1.75] text-ax-text-d">{block.text}</MarkdownMath></blockquote>
         }
-        if (block.type === "source") return <p className="text-[12.5px] italic text-[#8C877A]" key={index}>{block.text.replace(/\\\$/g, "$")}</p>
-        return <MarkdownMath className="text-[17px] leading-[1.75] text-[#ECE8DF]" key={index}>{block.text}</MarkdownMath>
+        if (block.type === "source") return <p className="text-[12.5px] italic text-ax-muted" key={index}>{block.text.replace(/\\\$/g, "$")}</p>
+        return <MarkdownMath className="text-[17px] leading-[1.75] text-ax-text" key={index}>{block.text}</MarkdownMath>
       })}
     </div>
   )
@@ -150,42 +150,42 @@ function EssayViewer({ essayId, onClose, onChanged }) {
 
   // On the body: the page's entrance animation would otherwise keep it inside the page, beside the sidebar.
   return createPortal(
-    <div aria-label="Essay" aria-modal="true" className="fixed inset-0 z-[60] overflow-y-auto bg-[#1B1A16] text-[#ECE8DF]" role="dialog">
-      <header className="sticky top-0 z-10 flex items-center gap-4 border-b border-[#2E2C26] bg-[#1B1A16]/95 px-6 py-3 backdrop-blur md:px-10">
-        <p className="min-w-0 flex-1 truncate font-mono text-[13px] text-[#ADA898]">
+    <div aria-label="Essay" aria-modal="true" className="fixed inset-0 z-[60] overflow-y-auto bg-ax-page text-ax-text" role="dialog">
+      <header className="sticky top-0 z-10 flex items-center gap-4 border-b border-ax-line bg-ax-page/95 px-6 py-3 backdrop-blur md:px-10">
+        <p className="min-w-0 flex-1 truncate font-mono text-[13px] text-ax-text-2">
           {essay ? [essay.source, essay.number && `Question ${essay.number}`, `${essay.marks} marks`].filter(Boolean).join(" · ") : "Essay"}
         </p>
         {essay?.can_edit && !editing && (
           <>
-            <button className="inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-[13px] text-[#ADA898] hover:text-[#ECE8DF]" type="button" onClick={() => { setSource(essay.source); setEditing(true) }}><Pencil className="size-3.5" />Source</button>
-            <button className="inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-[13px] text-[#ADA898] hover:text-[#EDBDB5]" disabled={busy} type="button" onClick={remove}><Trash2 className="size-3.5" />Delete</button>
+            <button className="inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-[13px] text-ax-text-2 hover:text-ax-text" type="button" onClick={() => { setSource(essay.source); setEditing(true) }}><Pencil className="size-3.5" />Source</button>
+            <button className="inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-[13px] text-ax-text-2 hover:text-ax-bad-soft" disabled={busy} type="button" onClick={remove}><Trash2 className="size-3.5" />Delete</button>
           </>
         )}
-        <button aria-label="Close" className="flex size-9 items-center justify-center rounded-[6px] text-[#ADA898] hover:bg-[#24221E] hover:text-[#ECE8DF]" type="button" onClick={onClose}><X className="size-5" /></button>
+        <button aria-label="Close" className="flex size-9 items-center justify-center rounded-[6px] text-ax-text-2 hover:bg-ax-raised hover:text-ax-text" type="button" onClick={onClose}><X className="size-5" /></button>
       </header>
 
       <article className="mx-auto w-full max-w-3xl px-6 pb-24 pt-10 md:px-0">
         {editing && (
-          <div className="mb-8 grid gap-2 rounded-[10px] border border-[#2E2C26] p-4">
+          <div className="mb-8 grid gap-2 rounded-[10px] border border-ax-line p-4">
             <div className="flex flex-wrap gap-2">
-              <Input aria-label="Source" className="h-10 w-64 rounded-[6px] border-[#2E2C26]/55 bg-white/[0.035] px-3 text-[14px]" maxLength={200} value={source} onChange={(event) => setSource(event.target.value)} />
-              <button className="h-10 rounded-[6px] bg-[#ECE8DF] px-4 text-[13px] font-semibold text-[#191711] disabled:opacity-50" disabled={busy || !source.trim()} type="button" onClick={saveSource}>Save</button>
-              <button className="h-10 rounded-[6px] border border-[#3A3731]/70 px-4 text-[13px] text-[#ADA898]" type="button" onClick={() => setEditing(false)}>Cancel</button>
+              <Input aria-label="Source" className="h-10 w-64 rounded-[6px] border-ax-line/55 bg-ax-tint/[0.035] px-3 text-[14px]" maxLength={200} value={source} onChange={(event) => setSource(event.target.value)} />
+              <button className="h-10 rounded-[6px] bg-ax-text px-4 text-[13px] font-semibold text-ax-on-strong disabled:opacity-50" disabled={busy || !source.trim()} type="button" onClick={saveSource}>Save</button>
+              <button className="h-10 rounded-[6px] border border-ax-line-3/70 px-4 text-[13px] text-ax-text-2" type="button" onClick={() => setEditing(false)}>Cancel</button>
             </div>
-            <p className={cn("text-[12px]", read.hint ? "text-[#E0D4B0]" : "text-[#8C877A]")}>{read.hint || (read.official ? `The official HSC paper, ${read.year}.` : `${read.name} trial, ${read.year}.`)}</p>
+            <p className={cn("text-[12px]", read.hint ? "text-ax-cream" : "text-ax-muted")}>{read.hint || (read.official ? `The official HSC paper, ${read.year}.` : `${read.name} trial, ${read.year}.`)}</p>
           </div>
         )}
-        {problem && <p className="mb-6 text-[13px] text-[#EDBDB5]" role="alert">{problem}</p>}
-        {error && <p className="text-[14px] text-[#ADA898]">This essay could not be opened.</p>}
-        {!essay && !error && <Loader2 className="mx-auto size-6 animate-spin text-[#8C877A]" />}
+        {problem && <p className="mb-6 text-[13px] text-ax-bad-soft" role="alert">{problem}</p>}
+        {error && <p className="text-[14px] text-ax-text-2">This essay could not be opened.</p>}
+        {!essay && !error && <Loader2 className="mx-auto size-6 animate-spin text-ax-muted" />}
         {essay && (
           <>
             <Stimulus essay={essay} />
             {hasGuide(essay.guidelines) && (
-              <details className="group/guide mt-12 rounded-[10px] border border-[#2E2C26] bg-[#1F1D19] px-5 py-4">
-                <summary className="flex cursor-pointer list-none items-center gap-2 text-[14px] font-medium text-[#D4D0C8] [&::-webkit-details-marker]:hidden">
+              <details className="group/guide mt-12 rounded-[10px] border border-ax-line bg-ax-surface px-5 py-4">
+                <summary className="flex cursor-pointer list-none items-center gap-2 text-[14px] font-medium text-ax-text-c [&::-webkit-details-marker]:hidden">
                   Marking guidelines
-                  <ChevronDown className="ml-auto size-4 text-[#8C877A] transition-transform group-open/guide:rotate-180" />
+                  <ChevronDown className="ml-auto size-4 text-ax-muted transition-transform group-open/guide:rotate-180" />
                 </summary>
                 <div className="pt-5"><Guidelines guide={essay.guidelines} /></div>
               </details>
@@ -230,13 +230,13 @@ export default function EssaysPage() {
         <div className="grid gap-14">
           {groups.hsc.length > 0 && (
             <section className="grid gap-8">
-              <h2 className="text-[19px] font-semibold text-[#ECE8DF]">HSC</h2>
+              <h2 className="text-[19px] font-semibold text-ax-text">HSC</h2>
               {groups.hsc.map((group) => <YearGroup essays={group.essays} key={group.year} year={group.year} onOpen={show} />)}
             </section>
           )}
           {groups.other.length > 0 && (
             <section className="grid gap-8">
-              <h2 className="text-[19px] font-semibold text-[#ECE8DF]">Trials and other papers</h2>
+              <h2 className="text-[19px] font-semibold text-ax-text">Trials and other papers</h2>
               {groups.other.map((group) => <YearGroup essays={group.essays} key={group.year} showSource year={group.year} onOpen={show} />)}
             </section>
           )}

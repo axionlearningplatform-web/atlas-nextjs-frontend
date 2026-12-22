@@ -35,12 +35,12 @@ export default function RootLayout({ children }) {
     <html
       suppressHydrationWarning
       lang="en"
-      className={`${sans.variable} ${brand.variable} ${mono.variable} dark h-full antialiased`}
+      className={`${sans.variable} ${brand.variable} ${mono.variable} h-full antialiased`}
     >
       <head>
       </head>
-      <body className="min-h-screen bg-[#1B1A16] font-sans text-[#ECE8DF] antialiased">
-        <Suspense fallback={<div className="min-h-screen bg-[#1B1A16]" />}>
+      <body className="min-h-screen bg-ax-page font-sans text-ax-text antialiased">
+        <Suspense fallback={<div className="min-h-screen bg-ax-page" />}>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

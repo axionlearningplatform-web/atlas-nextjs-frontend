@@ -11,8 +11,8 @@ import { Input } from "@/components/ui/input"
 import { criteriaStatus, emptyCriterion, marksLabel, placedDiagrams, placeDiagram, removeDiagram } from "@/lib/solutions"
 import { cn } from "@/lib/utils"
 
-const SMALL_BUTTON = "h-9 rounded-[6px] border border-[#2E2C26]/55 bg-transparent px-3 text-[13px] text-[#908C84] hover:border-[#3A3731]/70 hover:bg-transparent hover:text-[#A7B1D4]"
-const ICON_BUTTON = "flex size-9 items-center justify-center rounded-[6px] text-[#8C877A] transition-colors hover:bg-white/[0.05] hover:text-[#A7B1D4] disabled:opacity-30"
+const SMALL_BUTTON = "h-9 rounded-[6px] border border-ax-line/55 bg-transparent px-3 text-[13px] text-ax-muted hover:border-ax-line-3/70 hover:bg-transparent hover:text-ax-peri-soft"
+const ICON_BUTTON = "flex size-9 items-center justify-center rounded-[6px] text-ax-muted transition-colors hover:bg-ax-tint/[0.05] hover:text-ax-peri-soft disabled:opacity-30"
 
 /**
  * Diagrams of a worked solution or explanation. They are copies of their own: the question's diagrams
@@ -34,13 +34,13 @@ export function SolutionDiagrams({ text, visuals = [], onTextChange, onChange, s
 
   return (
     <div className="grid grid-cols-1 gap-3">
-      <p className="text-[13px] leading-relaxed text-[#8C877A]">
-        Each diagram has a line like <code className="text-[#ADA898]">[[diagram:…]]</code> in the text above. Move that line to where the diagram should appear.
+      <p className="text-[13px] leading-relaxed text-ax-muted">
+        Each diagram has a line like <code className="text-ax-text-2">[[diagram:…]]</code> in the text above. Move that line to where the diagram should appear.
       </p>
       {visuals.filter((visual) => !placed.has(String(visual.id))).map((visual) => (
-        <p className="flex flex-wrap items-center gap-3 text-[13px] text-[#E0D4B0]" key={visual.id}>
+        <p className="flex flex-wrap items-center gap-3 text-[13px] text-ax-cream" key={visual.id}>
           {visual.name || "A diagram"} is not placed in the text, so it is shown at the end.
-          <button className="min-h-9 text-[#A7B1D4] underline-offset-4 hover:underline" type="button" onClick={() => onTextChange((current) => placeDiagram(current, visual.id))}>Place it</button>
+          <button className="min-h-9 text-ax-peri-soft underline-offset-4 hover:underline" type="button" onClick={() => onTextChange((current) => placeDiagram(current, visual.id))}>Place it</button>
         </p>
       ))}
       <TikzVisualsEditor questionId={questionId} subjectId={subjectId} visuals={visuals} onChange={change} />
@@ -65,29 +65,29 @@ export function MarkingCriteriaEditor({ marks, rows, onChange, subjectId = null,
   return (
     <div className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className={cn("text-[13px]", status.problem ? "text-[#E0D4B0]" : "text-[#B5D0B0]/80")} role="status">
+        <p className={cn("text-[13px]", status.problem ? "text-ax-cream" : "text-ax-good-soft/80")} role="status">
           {status.problem || `Complete: ${marksLabel(Number(marks) || 0)}, each with its own criterion.`}
         </p>
         <button className={SMALL_BUTTON} type="button" onClick={() => setPreview(!preview)}>{preview ? "Edit" : "Preview as student"}</button>
       </div>
 
       {preview ? (
-        <div className="rounded-[6px] border border-[#2E2C26]/55 bg-[#161511] p-4">
-          {status.written ? <CriteriaList editing rows={rows} /> : <p className="text-[13px] italic text-[#8C877A]">No criteria written yet.</p>}
+        <div className="rounded-[6px] border border-ax-line/55 bg-ax-sidebar p-4">
+          {status.written ? <CriteriaList editing rows={rows} /> : <p className="text-[13px] italic text-ax-muted">No criteria written yet.</p>}
         </div>
       ) : rows.map((row, index) => {
         const missing = !String(row.text || "").trim()
         return (
           <section
             aria-label={`Criterion ${index + 1}`}
-            className={cn("grid grid-cols-1 gap-3 rounded-[8px] border p-3", missing ? "border-[#433F37]" : "border-[#2E2C26]/55")}
+            className={cn("grid grid-cols-1 gap-3 rounded-[8px] border p-3", missing ? "border-ax-line-strong" : "border-ax-line/55")}
             key={index}
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-auto text-[13px] font-semibold text-[#ADA898]">Criterion {index + 1}</span>
-              <label className="flex items-center gap-2 text-[13px] text-[#9C9789]">
+              <span className="mr-auto text-[13px] font-semibold text-ax-text-2">Criterion {index + 1}</span>
+              <label className="flex items-center gap-2 text-[13px] text-ax-muted-3">
                 <Input
-                  className="h-9 w-16 rounded-lg border-[#2E2C26]/55 bg-white/[0.035] px-1 text-center text-[14px] text-[#ECE8DF]"
+                  className="h-9 w-16 rounded-lg border-ax-line/55 bg-ax-tint/[0.035] px-1 text-center text-[14px] text-ax-text"
                   max="1"
                   min="0.25"
                   step="0.25"
@@ -103,7 +103,7 @@ export function MarkingCriteriaEditor({ marks, rows, onChange, subjectId = null,
             </div>
             <RichTextArea
               aria-label={`What earns criterion ${index + 1}`}
-              className="min-h-[72px] p-3 text-[14px] text-[#DDD9D1]"
+              className="min-h-[72px] p-3 text-[14px] text-ax-text-b"
               placeholder="The exact evidence that earns this mark, e.g. Obtains $x=3$."
               toolbarHint="Required"
               value={row.text || ""}
@@ -111,7 +111,7 @@ export function MarkingCriteriaEditor({ marks, rows, onChange, subjectId = null,
             />
             <Input
               aria-label={`Also accept for criterion ${index + 1}`}
-              className="h-10 rounded-[6px] border-[#2E2C26]/55 bg-white/[0.035] text-[14px] text-[#ECE8DF]"
+              className="h-10 rounded-[6px] border-ax-line/55 bg-ax-tint/[0.035] text-[14px] text-ax-text"
               placeholder="Also accept (optional), e.g. or an equivalent form"
               value={row.accept || ""}
               onChange={(event) => update(index, { accept: event.target.value })}
@@ -119,7 +119,7 @@ export function MarkingCriteriaEditor({ marks, rows, onChange, subjectId = null,
             {row.visual ? (
               <TikzVisualsEditor max={1} questionId={questionId} subjectId={subjectId} visuals={[row.visual]} onChange={(next) => update(index, { visual: next[0] || null })} />
             ) : (
-              <button className="flex min-h-9 w-fit items-center gap-1.5 text-[13px] text-[#8C877A] hover:text-[#A7B1D4]" type="button" onClick={() => update(index, { visual: { ...emptyTikzVisual(), name: `Criterion ${index + 1} diagram` } })}>
+              <button className="flex min-h-9 w-fit items-center gap-1.5 text-[13px] text-ax-muted hover:text-ax-peri-soft" type="button" onClick={() => update(index, { visual: { ...emptyTikzVisual(), name: `Criterion ${index + 1} diagram` } })}>
                 <Plus className="size-3.5" /> Attach a diagram
               </button>
             )}

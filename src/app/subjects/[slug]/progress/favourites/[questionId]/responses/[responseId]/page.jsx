@@ -134,23 +134,23 @@ function normaliseKnowledgeGap(item) {
 function MarkingResultDetails({ result }) {
   if (!result || result.marks_awarded === undefined || result.marks_awarded === null) return null
   return (
-    <section className="mt-6 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-5">
+    <section className="mt-6 rounded-2xl border border-ax-line bg-ax-surface p-5">
       <div className="grid gap-4">
-        <div className="flex flex-wrap items-center gap-3 text-[13px] text-[#B2AEA6]">
-          <span className="text-[18px] text-[#ECE8DF] font-semibold">
+        <div className="flex flex-wrap items-center gap-3 text-[13px] text-ax-text-2">
+          <span className="text-[18px] text-ax-text font-semibold">
             {result.marks_awarded}/{result.marks_possible}
           </span>
-          <span className="text-[#8C877A]">marks</span>
+          <span className="text-ax-muted">marks</span>
         </div>
         {(result.feedback || result.next_step_advice) && (
-          <div className="rounded-lg border border-[#2E2C26] bg-[#161511] px-4 py-3">
+          <div className="rounded-lg border border-ax-line bg-ax-sidebar px-4 py-3">
             {result.feedback && (
-              <MarkdownMath className="text-[13px] leading-relaxed text-[#B2AEA6] [&_.katex]:text-[#ECE8DF] [&_p]:my-0">
+              <MarkdownMath className="text-[13px] leading-relaxed text-ax-text-2 [&_.katex]:text-ax-text [&_p]:my-0">
                 {result.feedback}
               </MarkdownMath>
             )}
             {result.next_step_advice && (
-              <MarkdownMath className="mt-2 text-[13px] leading-relaxed text-[#A7B1D4] [&_.katex]:text-[#E0DCD3] [&_p]:my-0">
+              <MarkdownMath className="mt-2 text-[13px] leading-relaxed text-ax-peri-soft [&_.katex]:text-ax-text-b [&_p]:my-0">
                 {result.next_step_advice}
               </MarkdownMath>
             )}
@@ -168,86 +168,86 @@ function MarkingResultDetails({ result }) {
           return (
             <div
               key={part.label}
-              className={showPartHeader ? "grid gap-3 rounded-lg border border-[#2E2C26] bg-[#171511] p-3" : "grid gap-3"}
+              className={showPartHeader ? "grid gap-3 rounded-lg border border-ax-line bg-ax-sidebar p-3" : "grid gap-3"}
             >
               {showPartHeader && (
-                <div className="flex items-center justify-between gap-3 border-b border-[#2E2C26] pb-2">
-                  <p className="text-[12px] font-medium text-[#8C877A]">
+                <div className="flex items-center justify-between gap-3 border-b border-ax-line pb-2">
+                  <p className="text-[12px] font-medium text-ax-muted">
                     Part {partLabel(part.label)}
                   </p>
-                  <p className="text-[12px] text-[#A7B1D4]">
+                  <p className="text-[12px] text-ax-peri-soft">
                     {part.marks_awarded}/{part.marks_possible}
                   </p>
                 </div>
               )}
               {part.matched_solution && (
-                <p className="text-[12.5px] font-medium text-[#8D9AC4]">
+                <p className="text-[12.5px] font-medium text-ax-peri">
                   Marked via: {part.matched_solution}
                 </p>
               )}
               {part.matched_concept && (
-                <p className="text-[12.5px] font-medium text-[#8D9AC4]">
+                <p className="text-[12.5px] font-medium text-ax-peri">
                   Concept: {part.matched_concept}
                 </p>
               )}
               {successFeedback && (
-                <p className="rounded-lg border border-[#2E2C26] bg-[#161511] px-3 py-2 text-[13px] leading-relaxed text-[#B2AEA6]">
+                <p className="rounded-lg border border-ax-line bg-ax-sidebar px-3 py-2 text-[13px] leading-relaxed text-ax-text-2">
                   {successFeedback}
                 </p>
               )}
 
               {criteriaFeedback ? (
-                <p className="text-[13px] leading-relaxed text-[#959189]">{criteriaFeedback}</p>
+                <p className="text-[13px] leading-relaxed text-ax-muted-2">{criteriaFeedback}</p>
               ) : hasSilly && (
-                <div className="rounded-lg border border-[#8D9AC4]/20 bg-[#8D9AC4]/[0.06]">
-                  <p className="border-b border-[#8D9AC4]/15 px-3 py-2 text-[12px] font-medium text-[#8D9AC4]">
+                <div className="rounded-lg border border-ax-peri/20 bg-ax-peri/[0.06]">
+                  <p className="border-b border-ax-peri/15 px-3 py-2 text-[12px] font-medium text-ax-peri">
                     Silly mistakes
                   </p>
-                  <ul className="grid divide-y divide-[#2E2C26]">
+                  <ul className="grid divide-y divide-ax-line">
                     {sillyMistakes.map((item) => (
                       <li key={`${item.label}-${item.number}`} className="flex items-start gap-3 px-3 py-2.5">
                         <span
                           className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-lg text-[11.5px] font-bold"
-                          style={{ backgroundColor: "rgba(141,154,196,0.85)", color: "#12100A" }}
+                          style={{ backgroundColor: "color-mix(in srgb, var(--ax-peri) 85%, transparent)", color: "var(--ax-well)" }}
                         >
                           {item.number}
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 text-[12px]">
                             {item.score !== null ? (
-                              <TagWithLatex name={item.label} className="font-semibold text-[#A7B1D4]" />
+                              <TagWithLatex name={item.label} className="font-semibold text-ax-peri-soft" />
                             ) : (
-                              <span className="font-semibold text-[#A7B1D4]">{item.label}</span>
+                              <span className="font-semibold text-ax-peri-soft">{item.label}</span>
                             )}
                             {item.score !== null && (
-                              <span className="text-[#55524B]">{item.score}/{item.maxScore}</span>
+                              <span className="text-ax-dim-2">{item.score}/{item.maxScore}</span>
                             )}
                           </div>
-                          <p className="mt-0.5 text-[12px] leading-relaxed text-[#959189]">
+                          <p className="mt-0.5 text-[12px] leading-relaxed text-ax-muted-2">
                             {item.description}
                           </p>
                           {item.latex && (
                             item.latexIsMath ? (
-                              <MarkdownMath className="mt-2 rounded-lg border border-[#8D9AC4]/15 bg-[#161511]/70 px-2.5 py-2 text-[13px] leading-relaxed text-[#CBC7BF] [&_.katex]:text-[#DAD6CD] [&_p]:my-0">
+                              <MarkdownMath className="mt-2 rounded-lg border border-ax-peri/15 bg-ax-sidebar/70 px-2.5 py-2 text-[13px] leading-relaxed text-ax-text-d [&_.katex]:text-ax-text-b [&_p]:my-0">
                                 {item.latex}
                               </MarkdownMath>
                             ) : (
-                              <p className="mt-2 rounded-lg border border-[#8D9AC4]/15 bg-[#161511]/70 px-2.5 py-2 text-[13px] italic leading-relaxed text-[#CBC7BF]">
+                              <p className="mt-2 rounded-lg border border-ax-peri/15 bg-ax-sidebar/70 px-2.5 py-2 text-[13px] italic leading-relaxed text-ax-text-d">
                                 {item.latex}
                               </p>
                             )
                           )}
                           {item.correctLatex && (
-                            <div className="mt-1.5 rounded-lg border border-[#9DBF98]/15 bg-[#9DBF98]/5 px-2.5 py-1.5">
-                              <p className="mb-1 text-[12px] font-medium text-[#9DBF98]/70">
+                            <div className="mt-1.5 rounded-lg border border-ax-good/15 bg-ax-good/5 px-2.5 py-1.5">
+                              <p className="mb-1 text-[12px] font-medium text-ax-good/70">
                                 Should be
                               </p>
                               {item.correctLatexIsMath ? (
-                                <MarkdownMath className="text-[13px] leading-relaxed text-[#B5D0B0] [&_.katex]:text-[#B5D0B0] [&_p]:my-0">
+                                <MarkdownMath className="text-[13px] leading-relaxed text-ax-good-soft [&_.katex]:text-ax-good-soft [&_p]:my-0">
                                   {item.correctLatex}
                                 </MarkdownMath>
                               ) : (
-                                <p className="text-[13px] leading-relaxed text-[#B5D0B0]">
+                                <p className="text-[13px] leading-relaxed text-ax-good-soft">
                                   {item.correctLatex}
                                 </p>
                               )}
@@ -261,51 +261,51 @@ function MarkingResultDetails({ result }) {
               )}
 
               {!criteriaFeedback && hasGaps && (
-                <div className="rounded-lg border border-[#b24a4a]/20 bg-[#b24a4a]/[0.06]">
-                  <p className="border-b border-[#b24a4a]/15 px-3 py-2 text-[12px] font-medium text-[#c66a6a]">
+                <div className="rounded-lg border border-ax-bad-deep/20 bg-ax-bad-deep/[0.06]">
+                  <p className="border-b border-ax-bad-deep/15 px-3 py-2 text-[12px] font-medium text-ax-bad-2">
                     Knowledge gaps
                   </p>
-                  <ul className="grid divide-y divide-[#2E2C26]">
+                  <ul className="grid divide-y divide-ax-line">
                     {knowledgeGaps.map((item) => (
                       <li key={item.label} className="px-3 py-2.5">
                         <div className="flex items-center gap-2 text-[12px]">
-                          <span className="size-1.5 shrink-0 rounded-full bg-[#b24a4a]/70" />
+                          <span className="size-1.5 shrink-0 rounded-full bg-ax-bad-deep/70" />
                           {item.score !== null ? (
-                            <TagWithLatex name={item.label} className="font-semibold text-[#c98282]" />
+                            <TagWithLatex name={item.label} className="font-semibold text-ax-bad-2" />
                           ) : (
-                            <span className="font-semibold text-[#c98282]">{item.label}</span>
+                            <span className="font-semibold text-ax-bad-2">{item.label}</span>
                           )}
                           {item.score !== null && (
-                            <span className="text-[#7f5555]">{item.score}/{item.maxScore}</span>
+                            <span className="text-ax-bad-dim">{item.score}/{item.maxScore}</span>
                           )}
                         </div>
                         {item.description && (
-                          <p className="mt-1 pl-4 text-[12px] leading-relaxed text-[#9b6f6f]">
+                          <p className="mt-1 pl-4 text-[12px] leading-relaxed text-ax-bad-dim">
                             {item.description}
                           </p>
                         )}
                         {item.latex && (
                           item.latexIsMath ? (
-                            <MarkdownMath className="mt-2 rounded-lg border border-[#b24a4a]/15 bg-[#161511]/70 px-2.5 py-2 text-[13px] leading-relaxed text-[#d8b0b0] [&_.katex]:text-[#efb8b8] [&_p]:my-0">
+                            <MarkdownMath className="mt-2 rounded-lg border border-ax-bad-deep/15 bg-ax-sidebar/70 px-2.5 py-2 text-[13px] leading-relaxed text-ax-bad-soft [&_.katex]:text-ax-bad-soft [&_p]:my-0">
                               {item.latex}
                             </MarkdownMath>
                           ) : (
-                            <p className="mt-2 rounded-lg border border-[#b24a4a]/15 bg-[#161511]/70 px-2.5 py-2 text-[13px] italic leading-relaxed text-[#d8b0b0]">
+                            <p className="mt-2 rounded-lg border border-ax-bad-deep/15 bg-ax-sidebar/70 px-2.5 py-2 text-[13px] italic leading-relaxed text-ax-bad-soft">
                               {item.latex}
                             </p>
                           )
                         )}
                         {item.correctLatex && (
-                          <div className="mt-1.5 rounded-lg border border-[#9DBF98]/15 bg-[#9DBF98]/5 px-2.5 py-1.5">
-                            <p className="mb-1 text-[12px] font-medium text-[#9DBF98]/70">
+                          <div className="mt-1.5 rounded-lg border border-ax-good/15 bg-ax-good/5 px-2.5 py-1.5">
+                            <p className="mb-1 text-[12px] font-medium text-ax-good/70">
                               Should be
                             </p>
                             {item.correctLatexIsMath ? (
-                              <MarkdownMath className="text-[13px] leading-relaxed text-[#B5D0B0] [&_.katex]:text-[#B5D0B0] [&_p]:my-0">
+                              <MarkdownMath className="text-[13px] leading-relaxed text-ax-good-soft [&_.katex]:text-ax-good-soft [&_p]:my-0">
                                 {item.correctLatex}
                               </MarkdownMath>
                             ) : (
-                              <p className="text-[13px] leading-relaxed text-[#B5D0B0]">
+                              <p className="text-[13px] leading-relaxed text-ax-good-soft">
                                 {item.correctLatex}
                               </p>
                             )}
@@ -356,18 +356,18 @@ function QuestionDisplay({ question, response }) {
                 return (
                   <div
                     className={cn(
-                      "flex min-w-0 items-center gap-4 rounded-[6px] border bg-[#23201B] px-5 py-5 text-left",
-                      isCorrect ? "border-[#6f8f5f]/45 bg-[#1b2a18]" : "border-[#2E2C26]",
-                      isSelected && !isCorrect && "border-[#9d4d45]/45 bg-[#23201A]"
+                      "flex min-w-0 items-center gap-4 rounded-[6px] border bg-ax-surface-2 px-5 py-5 text-left",
+                      isCorrect ? "border-ax-good-deep/45 bg-ax-good-well" : "border-ax-line",
+                      isSelected && !isCorrect && "border-ax-bad-deep/45 bg-ax-surface-2"
                     )}
                     key={`${option.id || letter}-${index}`}
                   >
-                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-[#433F37] text-sm font-semibold text-[#6C6962]">
+                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-ax-line-strong text-sm font-semibold text-ax-faint">
                       {letter}
                     </span>
                     <div className="min-w-0 flex-1">
                       {option.text && (
-                        <MarkdownMath className="text-[15px] leading-relaxed text-[#D5D1C9] md:text-[16px]">
+                        <MarkdownMath className="text-[15px] leading-relaxed text-ax-text-c md:text-[16px]">
                           {option.text}
                         </MarkdownMath>
                       )}
@@ -382,7 +382,7 @@ function QuestionDisplay({ question, response }) {
             <div className="mt-10 grid gap-7">
               {(question.parts || []).map((part, index) => (
                 <section key={part.label || index} className="grid gap-4 md:grid-cols-[minmax(34px,auto)_1fr]">
-                  <span className="text-[15.5px] text-[#8C877A]">
+                  <span className="text-[15.5px] text-ax-muted">
                     {partLabel(part.label, index)}
                   </span>
                   <div>
@@ -390,7 +390,7 @@ function QuestionDisplay({ question, response }) {
                     <MarkdownMath className="text-[16px] leading-[1.7] md:text-[16px]">
                       {part.text}
                     </MarkdownMath>
-                    <p className="mt-2 text-[12px] text-[#8C877A]">{part.marks || 1} marks</p>
+                    <p className="mt-2 text-[12px] text-ax-muted">{part.marks || 1} marks</p>
                     {(part.attachments || []).map((attachment) => (
                       <Attachment key={attachment.id || attachment.name} attachment={attachment} />
                     ))}
@@ -404,7 +404,7 @@ function QuestionDisplay({ question, response }) {
           )}
         </div>
         {question.import_source && (
-          <p className="pt-1 text-right text-[15px] text-[#8C877A]">
+          <p className="pt-1 text-right text-[15px] text-ax-muted">
             {question.import_source}
           </p>
         )}
@@ -430,7 +430,7 @@ export default function FavouriteResponsePage() {
 
   if (questionLoading || responseLoading) {
     return (
-      <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[#1B1A16] text-[#8C877A]">
+      <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-ax-page text-ax-muted">
         <Loader2 className="size-8 animate-spin" />
       </main>
     )
@@ -438,8 +438,8 @@ export default function FavouriteResponsePage() {
 
   if (!question || !response) {
     return (
-      <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[#1B1A16] px-6">
-        <p className="text-center text-2xl text-[#8C877A]">
+      <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-ax-page px-6">
+        <p className="text-center text-2xl text-ax-muted">
           This saved response could not be loaded.
         </p>
       </main>
@@ -453,12 +453,12 @@ export default function FavouriteResponsePage() {
   ].filter(Boolean)
 
   return (
-    <main className="min-h-[calc(100vh-64px)] bg-[#1B1A16] text-[#ECE8DF]">
-      <div className="border-b border-[#2E2C26] px-6 py-5 md:px-12">
+    <main className="min-h-[calc(100vh-64px)] bg-ax-page text-ax-text">
+      <div className="border-b border-ax-line px-6 py-5 md:px-12">
         <button
           type="button"
           onClick={() => router.push(backHref)}
-          className="mb-6 inline-flex items-center gap-2 text-[14px] text-[#8C877A] transition-colors hover:text-[#ECE8DF]"
+          className="mb-6 inline-flex items-center gap-2 text-[14px] text-ax-muted transition-colors hover:text-ax-text"
         >
           <ArrowLeft className="size-[17px]" />
           Back
@@ -468,20 +468,20 @@ export default function FavouriteResponsePage() {
             {metadata.map((item) => (
               <span
                 key={item}
-                className="rounded-full border border-[#2E2C26] px-3 py-1 text-[13px] text-[#ADA898]"
+                className="rounded-full border border-ax-line px-3 py-1 text-[13px] text-ax-text-2"
               >
                 {item}
               </span>
             ))}
           </div>
-          <div className="mr-8 flex flex-col items-end gap-2 text-[13px] text-[#959189] lg:mr-20">
+          <div className="mr-8 flex flex-col items-end gap-2 text-[13px] text-ax-muted-2 lg:mr-20">
             <span>{question.marks || 0} marks</span>
             <span
               className={cn(
                 "rounded-full border px-2.5 py-1 text-[12px] font-medium",
                 responseIsMarked(response)
-                  ? "border-[#6f8f5f]/35 bg-[#6f8f5f]/10 text-[#9fbe8d]"
-                  : "border-[#9d4d45]/35 bg-[#9d4d45]/10 text-[#d48a82]"
+                  ? "border-ax-good-deep/35 bg-ax-good-deep/10 text-ax-good"
+                  : "border-ax-bad-deep/35 bg-ax-bad-deep/10 text-ax-bad-2"
               )}
             >
               {responseIsMarked(response) ? "Marked" : "Unmarked"}
@@ -493,16 +493,16 @@ export default function FavouriteResponsePage() {
 
       <QuestionDisplay question={question} response={response} />
 
-      <section className="border-t border-[#2E2C26] px-6 py-6 md:px-12">
-        <p className="mb-3 text-[12.5px] font-medium text-[#8C877A]">Your Response</p>
+      <section className="border-t border-ax-line px-6 py-6 md:px-12">
+        <p className="mb-3 text-[12.5px] font-medium text-ax-muted">Your Response</p>
         <SavedAnswer question={question} saved={response} MarkingDetails={MarkingResultDetails} />
 
         {response.note && (
-          <section className="mt-6 rounded-lg border border-[#433F37]/35 bg-[#1F1D19] px-5 py-4">
-            <p className="mb-2 text-[12.5px] font-medium text-[#A7B1D4]">
+          <section className="mt-6 rounded-lg border border-ax-line-strong/35 bg-ax-surface px-5 py-4">
+            <p className="mb-2 text-[12.5px] font-medium text-ax-peri-soft">
               Your note
             </p>
-            <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-[#ADA898]">{response.note}</p>
+            <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-ax-text-2">{response.note}</p>
           </section>
         )}
 

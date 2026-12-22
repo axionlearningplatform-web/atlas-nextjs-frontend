@@ -53,11 +53,11 @@ export function MicroSkillManager({ subject }) {
   }
 
   return (
-    <article className="rounded-3xl border border-[#2E2C26]/55 bg-[#1F1D19] p-4 shadow-2xl shadow-black/15">
-      <div className="rounded-2xl border border-white/[0.055] bg-white/[0.025] p-4">
-        <p className="text-[12px] font-medium text-[#8D9AC4]/60">Independent attributes</p>
-        <h2 className="mt-2 text-[19px] font-semibold text-[#ECE8DF]">Micro-Skills</h2>
-        <p className="mt-2 max-w-3xl text-xs leading-5 text-[#8C877A]">
+    <article className="rounded-3xl border border-ax-line/55 bg-ax-surface p-4 shadow-2xl shadow-ax-shadow/15">
+      <div className="rounded-2xl border border-ax-tint/[0.055] bg-ax-tint/[0.025] p-4">
+        <p className="text-[12px] font-medium text-ax-peri/60">Independent attributes</p>
+        <h2 className="mt-2 text-[19px] font-semibold text-ax-text">Micro-Skills</h2>
+        <p className="mt-2 max-w-3xl text-xs leading-5 text-ax-muted">
           Transferable techniques (equation rearrangement, graph interpretation, evaluating unfamiliar data…). They sit
           outside the Layer 1–3 hierarchy, so one micro-skill can apply to questions from any topic.
         </p>
@@ -69,48 +69,48 @@ export function MicroSkillManager({ subject }) {
           onChange={(event) => setName(event.target.value)}
           placeholder="New micro-skill"
           aria-label="Micro-skill name"
-          className="h-10 rounded-xl border border-[#2E2C26]/55 bg-white/[0.035] px-4 text-sm text-[#ECE8DF] outline-none focus:border-[#B4BDDD]/40"
+          className="h-10 rounded-xl border border-ax-line/55 bg-ax-tint/[0.035] px-4 text-sm text-ax-text outline-none focus:border-ax-peri-2/40"
         />
         <input
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           placeholder="Short definition (helps the AI suggest it accurately)"
           aria-label="Micro-skill description"
-          className="h-10 rounded-xl border border-[#2E2C26]/55 bg-white/[0.035] px-4 text-sm text-[#ECE8DF] outline-none focus:border-[#B4BDDD]/40"
+          className="h-10 rounded-xl border border-ax-line/55 bg-ax-tint/[0.035] px-4 text-sm text-ax-text outline-none focus:border-ax-peri-2/40"
         />
         <button
           type="submit"
           disabled={busy || !name.trim()}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[#433F37]/55 px-4 text-sm text-[#A7B1D4] hover:bg-[#221F19] disabled:opacity-50"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-ax-line-strong/55 px-4 text-sm text-ax-peri-soft hover:bg-ax-surface-2 disabled:opacity-50"
         >
           <Plus className="size-4" /> Add
         </button>
       </form>
       <MathPreview name={name} description={description} />
-      {message && <p className="mt-2 text-xs text-[#EDBDB5]">{message}</p>}
+      {message && <p className="mt-2 text-xs text-ax-bad-soft">{message}</p>}
 
       <ul className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
         {isLoading && (
-          <li className="flex items-center gap-2 text-sm text-[#8C877A]">
+          <li className="flex items-center gap-2 text-sm text-ax-muted">
             <Loader2 className="size-4 animate-spin" /> Loading micro-skills
           </li>
         )}
-        {!isLoading && skills.length === 0 && <li className="text-sm text-[#8C877A]">No micro-skills yet.</li>}
+        {!isLoading && skills.length === 0 && <li className="text-sm text-ax-muted">No micro-skills yet.</li>}
         {skills.map((skill) =>
           editing?.id === skill.id ? (
-            <li key={skill.id} className="grid gap-2 rounded-2xl border border-[#433F37]/45 bg-[#1F1D19] p-3">
+            <li key={skill.id} className="grid gap-2 rounded-2xl border border-ax-line-strong/45 bg-ax-surface p-3">
               <input
                 value={editing.name}
                 onChange={(event) => setEditing({ ...editing, name: event.target.value })}
                 aria-label="Name"
-                className="h-9 rounded-xl border border-[#2E2C26]/55 bg-white/[0.035] px-3 text-sm text-[#ECE8DF] outline-none"
+                className="h-9 rounded-xl border border-ax-line/55 bg-ax-tint/[0.035] px-3 text-sm text-ax-text outline-none"
               />
               <textarea
                 value={editing.description}
                 onChange={(event) => setEditing({ ...editing, description: event.target.value })}
                 aria-label="Description"
                 rows={2}
-                className="rounded-xl border border-[#2E2C26]/55 bg-white/[0.035] px-3 py-2 text-sm text-[#ECE8DF] outline-none"
+                className="rounded-xl border border-ax-line/55 bg-ax-tint/[0.035] px-3 py-2 text-sm text-ax-text outline-none"
               />
               <MathPreview name={editing.name} description={editing.description} />
               <div className="flex gap-2">
@@ -120,24 +120,24 @@ export function MicroSkillManager({ subject }) {
                   onClick={async () => {
                     if (await send(`${API}${skill.id}/`, "PATCH", { name: editing.name, description: editing.description })) setEditing(null)
                   }}
-                  className="rounded-full border border-[#433F37]/55 px-3 py-1 text-xs text-[#A7B1D4]"
+                  className="rounded-full border border-ax-line-strong/55 px-3 py-1 text-xs text-ax-peri-soft"
                 >
                   Save
                 </button>
-                <button type="button" onClick={() => setEditing(null)} className="rounded-full px-3 py-1 text-xs text-[#8C877A]">
+                <button type="button" onClick={() => setEditing(null)} className="rounded-full px-3 py-1 text-xs text-ax-muted">
                   Cancel
                 </button>
               </div>
             </li>
           ) : (
-            <li key={skill.id} className="flex items-start gap-2 rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] p-3">
+            <li key={skill.id} className="flex items-start gap-2 rounded-2xl border border-ax-line/55 bg-ax-surface p-3">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-[#ECE8DF]">
+                <p className="text-sm font-semibold text-ax-text">
                   <MathText>{skill.name}</MathText>
-                  {skill.subject_id == null && <span className="ml-2 text-[11.5px] font-normal text-[#8C877A]">shared</span>}
+                  {skill.subject_id == null && <span className="ml-2 text-[11.5px] font-normal text-ax-muted">shared</span>}
                 </p>
-                {skill.description && <p className="mt-1 text-xs leading-5 text-[#8C877A]"><MathText>{skill.description}</MathText></p>}
-                <p className="mt-1 text-[12px] text-[#8C877A]">
+                {skill.description && <p className="mt-1 text-xs leading-5 text-ax-muted"><MathText>{skill.description}</MathText></p>}
+                <p className="mt-1 text-[12px] text-ax-muted">
                   {skill.question_count} question{skill.question_count === 1 ? "" : "s"}
                 </p>
               </div>
@@ -146,7 +146,7 @@ export function MicroSkillManager({ subject }) {
                   <button
                     type="button"
                     onClick={() => setEditing({ id: skill.id, name: skill.name, description: skill.description || "" })}
-                    className="rounded-full p-1.5 text-[#8C877A] hover:text-[#A7B1D4]"
+                    className="rounded-full p-1.5 text-ax-muted hover:text-ax-peri-soft"
                     aria-label={`Edit ${skill.name}`}
                   >
                     <Pencil className="size-3.5" />
@@ -159,7 +159,7 @@ export function MicroSkillManager({ subject }) {
                         send(`${API}${skill.id}/`, "DELETE")
                       }
                     }}
-                    className="rounded-full p-1.5 text-[#8C877A] hover:text-[#EDBDB5]"
+                    className="rounded-full p-1.5 text-ax-muted hover:text-ax-bad-soft"
                     aria-label={`Delete ${skill.name}`}
                   >
                     <Trash2 className="size-3.5" />
@@ -178,9 +178,9 @@ export function MicroSkillManager({ subject }) {
 function MathPreview({ name, description }) {
   if (!hasInlineMath(name) && !hasInlineMath(description)) return null
   return (
-    <div className="mt-2 rounded-xl border border-[#2E2C26]/55 bg-white/[0.02] px-3 py-2 text-xs text-[#8C877A]">
+    <div className="mt-2 rounded-xl border border-ax-line/55 bg-ax-tint/[0.02] px-3 py-2 text-xs text-ax-muted">
       <span className="mr-2 text-[11.5px] uppercase tracking-wide">Preview</span>
-      {name && <MathText className="text-sm font-semibold text-[#ECE8DF]">{name}</MathText>}
+      {name && <MathText className="text-sm font-semibold text-ax-text">{name}</MathText>}
       {description && (
         <p className="mt-1 leading-5">
           <MathText>{description}</MathText>

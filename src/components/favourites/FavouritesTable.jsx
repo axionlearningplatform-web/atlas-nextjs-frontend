@@ -119,8 +119,8 @@ function FilterDropdown({ active = false, label, onChange, options, value }) {
         type="button"
         aria-expanded={open}
         className={cn(
-          "flex h-10 w-full items-center justify-between gap-2 rounded-full border border-[#2E2C26]/55 bg-[#1F1D19] px-4 text-[13px] text-[#C3BFB7] transition-colors hover:border-[#433F37]/70 hover:text-[#E4DFD5]",
-          active && "border-[#433F37]/70 text-[#A7B1D4]"
+          "flex h-10 w-full items-center justify-between gap-2 rounded-full border border-ax-line/55 bg-ax-surface px-4 text-[13px] text-ax-text-e transition-colors hover:border-ax-line-strong/70 hover:text-ax-text-a",
+          active && "border-ax-line-strong/70 text-ax-peri-soft"
         )}
         onClick={() => setOpen((value) => !value)}
       >
@@ -130,7 +130,7 @@ function FilterDropdown({ active = false, label, onChange, options, value }) {
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 top-[calc(100%+8px)] z-30 min-w-full overflow-hidden rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] py-1 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+          className="absolute left-0 top-[calc(100%+8px)] z-30 min-w-full overflow-hidden rounded-2xl border border-ax-line/55 bg-ax-surface py-1 shadow-[0_12px_40px_color-mix(in_srgb,var(--ax-shadow)_55%,transparent)]"
         >
           {options.map((option) => {
             const selected = String(value) === String(option.value)
@@ -140,13 +140,13 @@ function FilterDropdown({ active = false, label, onChange, options, value }) {
                 type="button"
                 role="option"
                 aria-selected={selected}
-                className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-[#C3BFB7] transition-colors hover:bg-[#24221E] hover:text-[#E4DFD5]"
+                className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-ax-text-e transition-colors hover:bg-ax-raised hover:text-ax-text-a"
                 onClick={() => {
                   onChange(option.value)
                   setOpen(false)
                 }}
               >
-                <span className="flex size-3 items-center justify-center text-[#A7B1D4]">
+                <span className="flex size-3 items-center justify-center text-ax-peri-soft">
                   {selected && <Check className="size-3" />}
                 </span>
                 <span className="whitespace-nowrap">{option.label}</span>
@@ -199,8 +199,8 @@ function TagFilterDropdown({
         type="button"
         aria-expanded={open}
         className={cn(
-          "flex h-10 w-full items-center justify-between gap-2 rounded-full border border-[#2E2C26]/55 bg-[#1F1D19] px-4 text-[13px] text-[#C3BFB7] transition-colors hover:border-[#433F37]/70 hover:text-[#E4DFD5]",
-          active && "border-[#433F37]/70 text-[#A7B1D4]"
+          "flex h-10 w-full items-center justify-between gap-2 rounded-full border border-ax-line/55 bg-ax-surface px-4 text-[13px] text-ax-text-e transition-colors hover:border-ax-line-strong/70 hover:text-ax-text-a",
+          active && "border-ax-line-strong/70 text-ax-peri-soft"
         )}
         onClick={() => {
           setFocusedLayer1Id(layer1Id || layer1Options[0]?.id || "")
@@ -213,20 +213,20 @@ function TagFilterDropdown({
       {open && (
         <div
           role="listbox"
-          className="absolute right-0 top-[calc(100%+8px)] z-30 grid w-[min(560px,calc(100vw-48px))] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] overflow-hidden rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+          className="absolute right-0 top-[calc(100%+8px)] z-30 grid w-[min(560px,calc(100vw-48px))] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] overflow-hidden rounded-2xl border border-ax-line/55 bg-ax-surface shadow-[0_12px_40px_color-mix(in_srgb,var(--ax-shadow)_55%,transparent)]"
         >
-          <div className="border-r border-[#2E2C26]/55 py-1">
+          <div className="border-r border-ax-line/55 py-1">
             <button
               type="button"
               role="option"
               aria-selected={!layer1Id && !layer2Id}
-              className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-[#C3BFB7] transition-colors hover:bg-[#24221E] hover:text-[#E4DFD5]"
+              className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-ax-text-e transition-colors hover:bg-ax-raised hover:text-ax-text-a"
               onClick={() => {
                 onClear()
                 setOpen(false)
               }}
             >
-              <span className="flex size-3 items-center justify-center text-[#A7B1D4]">
+              <span className="flex size-3 items-center justify-center text-ax-peri-soft">
                 {!layer1Id && !layer2Id && <Check className="size-3" />}
               </span>
               Any tag
@@ -242,8 +242,8 @@ function TagFilterDropdown({
                   role="option"
                   aria-selected={selected}
                   className={cn(
-                    "flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-[#C3BFB7] transition-colors hover:bg-[#24221E] hover:text-[#E4DFD5]",
-                    focused && "bg-[#24221E] text-[#E4DFD5]"
+                    "flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-ax-text-e transition-colors hover:bg-ax-raised hover:text-ax-text-a",
+                    focused && "bg-ax-raised text-ax-text-a"
                   )}
                   onMouseEnter={() => setFocusedLayer1Id(tag.id)}
                   onFocus={() => setFocusedLayer1Id(tag.id)}
@@ -257,11 +257,11 @@ function TagFilterDropdown({
                     }
                   }}
                 >
-                  <span className="flex size-3 items-center justify-center text-[#A7B1D4]">
+                  <span className="flex size-3 items-center justify-center text-ax-peri-soft">
                     {selected && <Check className="size-3" />}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{tag.name}</span>
-                  {hasChildren && <span className="text-[#8C877A]">›</span>}
+                  {hasChildren && <span className="text-ax-muted">›</span>}
                 </button>
               )
             })}
@@ -277,13 +277,13 @@ function TagFilterDropdown({
                       type="button"
                       role="option"
                       aria-selected={selected}
-                      className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-[#C3BFB7] transition-colors hover:bg-[#24221E] hover:text-[#E4DFD5]"
+                      className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-ax-text-e transition-colors hover:bg-ax-raised hover:text-ax-text-a"
                       onClick={() => {
                         onSelectLayer2(focusedLayer1.id, tag.id)
                         setOpen(false)
                       }}
                     >
-                      <span className="flex size-3 items-center justify-center text-[#A7B1D4]">
+                      <span className="flex size-3 items-center justify-center text-ax-peri-soft">
                         {selected && <Check className="size-3" />}
                       </span>
                       <span className="min-w-0 truncate">{tag.name}</span>
@@ -291,10 +291,10 @@ function TagFilterDropdown({
                   )
                 })
               ) : (
-                <p className="px-4 py-3 text-[13px] text-[#8C877A]">No subtopics</p>
+                <p className="px-4 py-3 text-[13px] text-ax-muted">No subtopics</p>
               )
             ) : (
-              <p className="px-4 py-3 text-[13px] text-[#8C877A]">Choose a tag</p>
+              <p className="px-4 py-3 text-[13px] text-ax-muted">Choose a tag</p>
             )}
           </div>
         </div>
@@ -468,25 +468,25 @@ export default function FavouritesTable({ subject }) {
     await mutate()
   }
 
-  if (error) return <div className="p-10 text-[#E5A49B]">Failed to load favourites</div>
-  if (isLoading && !favourites.length) return <div className="p-10 text-[#C2BDAF]">Loading favourites...</div>
+  if (error) return <div className="p-10 text-ax-bad">Failed to load favourites</div>
+  if (isLoading && !favourites.length) return <div className="p-10 text-ax-text-e">Loading favourites...</div>
 
   return (
     <>
       <div className="mb-6 flex flex-wrap items-end gap-3">
         <div className="min-w-[220px] flex-1">
-          <label className="mb-1 block text-[12px] font-medium text-[#9C9789]">
+          <label className="mb-1 block text-[12px] font-medium text-ax-muted-3">
             Search
           </label>
           <input
-            className="h-10 w-full rounded-xl border border-[#2E2C26]/55 bg-white/[0.035] px-4 text-sm text-[#ECE8DF] outline-none focus:border-[#B4BDDD]/40"
+            className="h-10 w-full rounded-xl border border-ax-line/55 bg-ax-tint/[0.035] px-4 text-sm text-ax-text outline-none focus:border-ax-peri-2/40"
             placeholder="Search question text..."
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
           />
         </div>
         <div className="min-w-[160px]">
-          <label className="mb-1 block text-[12px] font-medium text-[#9C9789]">
+          <label className="mb-1 block text-[12px] font-medium text-ax-muted-3">
             Question Type
           </label>
           <FilterDropdown
@@ -498,7 +498,7 @@ export default function FavouritesTable({ subject }) {
           />
         </div>
         <div className="min-w-[160px]">
-          <label className="mb-1 block text-[12px] font-medium text-[#9C9789]">
+          <label className="mb-1 block text-[12px] font-medium text-ax-muted-3">
             Level
           </label>
           <FilterDropdown
@@ -511,7 +511,7 @@ export default function FavouritesTable({ subject }) {
         </div>
         {subject && (
           <div className="min-w-[160px]">
-            <label className="mb-1 block text-[12px] font-medium text-[#9C9789]">
+            <label className="mb-1 block text-[12px] font-medium text-ax-muted-3">
               Tags
             </label>
             <TagFilterDropdown
@@ -537,30 +537,30 @@ export default function FavouritesTable({ subject }) {
         )}
       </div>
 
-      <div className="rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19]/90 p-4">
+      <div className="rounded-2xl border border-ax-line/55 bg-ax-surface/90 p-4">
         {favourites.length === 0 && !isValidating ? (
-          <div className="flex min-h-[320px] items-center justify-center px-6 text-center text-lg text-[#8C877A]">
+          <div className="flex min-h-[320px] items-center justify-center px-6 text-center text-lg text-ax-muted">
             No saved questions yet. Start practising and save questions as you go.
           </div>
         ) : (
           <div className="max-h-[min(70vh,720px)] overflow-auto">
             <Table className="w-full table-auto border-separate border-spacing-y-2">
-              <TableHeader className="sticky top-0 z-10 bg-[#1F1D19]/95 backdrop-blur-sm [&_tr]:border-0">
+              <TableHeader className="sticky top-0 z-10 bg-ax-surface/95 backdrop-blur-sm [&_tr]:border-0">
                 <TableRow className="border-0 hover:bg-transparent">
                   <TableHead className="w-10 px-2" />
-                  <TableHead className="w-20 px-4 text-xs font-medium text-[#9C9789]">
+                  <TableHead className="w-20 px-4 text-xs font-medium text-ax-muted-3">
                     Type
                   </TableHead>
-                  <TableHead className="max-w-[520px] px-4 text-xs font-medium text-[#9C9789]">
+                  <TableHead className="max-w-[520px] px-4 text-xs font-medium text-ax-muted-3">
                     Question Preview
                   </TableHead>
-                  <TableHead className="w-36 px-4 text-xs font-medium text-[#9C9789]">
+                  <TableHead className="w-36 px-4 text-xs font-medium text-ax-muted-3">
                     Level
                   </TableHead>
-                  <TableHead className="w-64 px-4 text-xs font-medium text-[#9C9789]">
+                  <TableHead className="w-64 px-4 text-xs font-medium text-ax-muted-3">
                     Topics/Tags
                   </TableHead>
-                  <TableHead className="w-28 px-4 text-right text-xs font-medium text-[#9C9789]">
+                  <TableHead className="w-28 px-4 text-right text-xs font-medium text-ax-muted-3">
                     Actions
                   </TableHead>
                 </TableRow>
@@ -575,7 +575,7 @@ export default function FavouritesTable({ subject }) {
                   return (
                     <Fragment key={favourite.id}>
                       <TableRow
-                        className="cursor-pointer border-0 bg-[#1F1D19] text-[#ECE8DF] shadow-sm transition-colors hover:bg-[#24221E] [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
+                        className="cursor-pointer border-0 bg-ax-surface text-ax-text shadow-sm transition-colors hover:bg-ax-raised [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
                         onClick={() => router.push(`/subjects/${subjectSlug}/progress/favourites/${item.id}`)}
                       >
                         <TableCell className="px-2">
@@ -583,7 +583,7 @@ export default function FavouritesTable({ subject }) {
                             <button
                               type="button"
                               aria-label={isExpanded ? "Hide saved responses" : "Show saved responses"}
-                              className="inline-flex size-8 items-center justify-center rounded-lg border border-[#2E2C26]/55 text-[#8C877A] transition-colors hover:border-[#8D9AC4]/55 hover:text-[#A7B1D4]"
+                              className="inline-flex size-8 items-center justify-center rounded-lg border border-ax-line/55 text-ax-muted transition-colors hover:border-ax-peri/55 hover:text-ax-peri-soft"
                               onClick={(event) => {
                                 event.stopPropagation()
                                 toggleExpanded(favourite.id)
@@ -594,7 +594,7 @@ export default function FavouritesTable({ subject }) {
                           )}
                         </TableCell>
                         <TableCell className="px-4">
-                          <span className="rounded-full border border-[#433F37]/45 bg-[#8D9AC4]/10 px-2 py-1 text-[11.5px] font-semibold text-[#A7B1D4]">
+                          <span className="rounded-full border border-ax-line-strong/45 bg-ax-peri/10 px-2 py-1 text-[11.5px] font-semibold text-ax-peri-soft">
                             {questionTypeLabel(item.question_type)}
                           </span>
                         </TableCell>
@@ -604,14 +604,14 @@ export default function FavouritesTable({ subject }) {
                               <InlineMathPreview>{preview}</InlineMathPreview>
                             </div>
                             {responses.length > 0 && (
-                              <span className="shrink-0 rounded-full border border-[#29261F] px-2 py-0.5 text-[11.5px] text-[#58554E]">
+                              <span className="shrink-0 rounded-full border border-ax-line px-2 py-0.5 text-[11.5px] text-ax-dim-2">
                                 {responses.length} response{responses.length > 1 ? "s" : ""}
                               </span>
                             )}
                           </div>
                         </TableCell>
                         <TableCell className="px-4">
-                          <span className="rounded-lg border border-[#433F37]/70 bg-[#8D9AC4]/10 px-3 py-2 text-[12px] font-medium text-[#8D9AC4]">
+                          <span className="rounded-lg border border-ax-line-strong/70 bg-ax-peri/10 px-3 py-2 text-[12px] font-medium text-ax-peri">
                             {titleCase(item.level || "exam_practice")}
                           </span>
                         </TableCell>
@@ -619,7 +619,7 @@ export default function FavouritesTable({ subject }) {
                           <div className="flex min-w-0 flex-wrap content-start gap-1.5">
                             {tags.slice(0, 4).map((tag) => (
                               <span
-                                className="max-w-full truncate rounded-full border border-[#2E2C26]/60 bg-[#24221E] px-2 py-1 text-[12px] text-[#C2BDAF]"
+                                className="max-w-full truncate rounded-full border border-ax-line/60 bg-ax-raised px-2 py-1 text-[12px] text-ax-text-e"
                                 key={tag.id}
                                 title={tag.name}
                               >
@@ -627,11 +627,11 @@ export default function FavouritesTable({ subject }) {
                               </span>
                             ))}
                             {tags.length > 4 && (
-                              <span className="shrink-0 rounded-full border border-[#2E2C26]/55 bg-white/[0.035] px-2 py-1 text-[12px] text-[#9C9789]">
+                              <span className="shrink-0 rounded-full border border-ax-line/55 bg-ax-tint/[0.035] px-2 py-1 text-[12px] text-ax-muted-3">
                                 +{tags.length - 4}
                               </span>
                             )}
-                            {tags.length === 0 && <span className="text-xs text-[#8C877A]">Untagged</span>}
+                            {tags.length === 0 && <span className="text-xs text-ax-muted">Untagged</span>}
                           </div>
                         </TableCell>
                         <TableCell className="px-4">
@@ -639,7 +639,7 @@ export default function FavouritesTable({ subject }) {
                             <button
                               type="button"
                               aria-label="Edit favourite note"
-                              className="inline-flex size-9 items-center justify-center rounded-lg border border-[#433F37]/45 text-[#A7B1D4] transition-colors hover:border-[#8D9AC4]/70 hover:bg-[#8D9AC4]/10"
+                              className="inline-flex size-9 items-center justify-center rounded-lg border border-ax-line-strong/45 text-ax-peri-soft transition-colors hover:border-ax-peri/70 hover:bg-ax-peri/10"
                               onClick={(event) => {
                                 event.stopPropagation()
                                 setEditingFavourite(favourite)
@@ -651,7 +651,7 @@ export default function FavouritesTable({ subject }) {
                               type="button"
                               aria-label="Remove from favourites"
                               disabled={deletingQuestionId === item.id}
-                              className="inline-flex size-9 items-center justify-center rounded-lg border border-[#433F37]/35 text-[#959189] transition-colors hover:border-[#8D9AC4]/55 hover:bg-[#8D9AC4]/8 hover:text-[#A7B1D4] disabled:cursor-not-allowed disabled:opacity-55"
+                              className="inline-flex size-9 items-center justify-center rounded-lg border border-ax-line-strong/35 text-ax-muted-2 transition-colors hover:border-ax-peri/55 hover:bg-ax-peri/8 hover:text-ax-peri-soft disabled:cursor-not-allowed disabled:opacity-55"
                               onClick={(event) => {
                                 event.stopPropagation()
                                 deleteFavourite(item.id)
@@ -669,36 +669,36 @@ export default function FavouritesTable({ subject }) {
                       {isExpanded && responses.length > 0 && (
                         <TableRow className="border-0 bg-transparent hover:bg-transparent">
                           <TableCell colSpan={6} className="px-4 pb-4 pt-0">
-                            <div className="ml-10 overflow-hidden rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19]/95">
+                            <div className="ml-10 overflow-hidden rounded-2xl border border-ax-line/55 bg-ax-surface/95">
                               {responses.map((savedResponse, index) => (
                                 <div
                                   key={savedResponse.id}
-                                  className="cursor-pointer border-b border-[#2C2923] px-4 py-3 transition-colors last:border-b-0 hover:bg-[#24221E]"
+                                  className="cursor-pointer border-b border-ax-line px-4 py-3 transition-colors last:border-b-0 hover:bg-ax-raised"
                                   onClick={() => router.push(`/subjects/${subjectSlug}/progress/favourites/${item.id}/responses/${savedResponse.id}`)}
                                 >
                                   <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                                    <p className="text-[12px] font-semibold text-[#9D9991]">Response {index + 1}</p>
+                                    <p className="text-[12px] font-semibold text-ax-muted-3">Response {index + 1}</p>
                                     <span
                                       className={cn(
                                         "rounded-full border px-2 py-0.5 text-[12px] font-medium",
                                         responseIsMarked(savedResponse)
-                                          ? "border-[#6f8f5f]/35 bg-[#6f8f5f]/10 text-[#9fbe8d]"
-                                          : "border-[#9d4d45]/35 bg-[#9d4d45]/10 text-[#d48a82]"
+                                          ? "border-ax-good-deep/35 bg-ax-good-deep/10 text-ax-good"
+                                          : "border-ax-bad-deep/35 bg-ax-bad-deep/10 text-ax-bad-2"
                                       )}
                                     >
                                       {responseIsMarked(savedResponse) ? "Marked" : "Unmarked"}
                                     </span>
-                                    <p className="text-[12px] text-[#A7B1D4]">
+                                    <p className="text-[12px] text-ax-peri-soft">
                                       {responseIsMarked(savedResponse)
                                         ? `${savedResponse.marks_awarded}/${savedResponse.marks_possible ?? "?"} marks`
-                                        : <span className="text-[#58554E]">-</span>}
+                                        : <span className="text-ax-dim-2">-</span>}
                                     </p>
-                                    <p className="text-[12px] text-[#58554E]">{formatAttemptDate(savedResponse.created_at)}</p>
+                                    <p className="text-[12px] text-ax-dim-2">{formatAttemptDate(savedResponse.created_at)}</p>
                                     <div className="ml-auto flex items-center gap-2">
                                       <button
                                         type="button"
                                         aria-label="Edit response note"
-                                        className="inline-flex size-8 items-center justify-center rounded-lg border border-[#433F37]/35 text-[#8C877A] transition-colors hover:border-[#8D9AC4]/60 hover:text-[#A7B1D4]"
+                                        className="inline-flex size-8 items-center justify-center rounded-lg border border-ax-line-strong/35 text-ax-muted transition-colors hover:border-ax-peri/60 hover:text-ax-peri-soft"
                                         onClick={(event) => {
                                           event.stopPropagation()
                                           startEditingResponse(savedResponse)
@@ -712,8 +712,8 @@ export default function FavouritesTable({ subject }) {
                                         className={cn(
                                           "inline-flex size-8 items-center justify-center rounded-lg border transition-colors",
                                           deletingResponseId === savedResponse.id
-                                            ? "border-[#8D9AC4]/60 bg-[#8D9AC4]/8 text-[#8D9AC4]"
-                                            : "border-[#433F37]/25 text-[#6C6962] hover:border-[#8D9AC4]/55 hover:text-[#A7B1D4]"
+                                            ? "border-ax-peri/60 bg-ax-peri/8 text-ax-peri"
+                                            : "border-ax-line-strong/25 text-ax-faint hover:border-ax-peri/55 hover:text-ax-peri-soft"
                                         )}
                                         onClick={(event) => {
                                           event.stopPropagation()
@@ -732,19 +732,19 @@ export default function FavouritesTable({ subject }) {
                                       <input
                                         value={editNoteValue}
                                         onChange={(event) => setEditNoteValue(event.target.value)}
-                                        className="h-9 min-w-0 flex-1 rounded-lg border border-[#2E2C26] bg-[#1F1D19] px-3 text-[12px] text-[#ADA898] outline-none focus:border-[#433F37]/55"
+                                        className="h-9 min-w-0 flex-1 rounded-lg border border-ax-line bg-ax-surface px-3 text-[12px] text-ax-text-2 outline-none focus:border-ax-line-strong/55"
                                         placeholder="Response note"
                                       />
                                       <button
                                         type="button"
-                                        className="h-9 rounded-lg border border-[#8D9AC4]/50 px-3 text-[12px] font-semibold text-[#A7B1D4] hover:bg-[#8D9AC4]/10"
+                                        className="h-9 rounded-lg border border-ax-peri/50 px-3 text-[12px] font-semibold text-ax-peri-soft hover:bg-ax-peri/10"
                                         onClick={() => saveResponseNote(savedResponse.id)}
                                       >
                                         Save
                                       </button>
                                       <button
                                         type="button"
-                                        className="h-9 rounded-lg border border-[#2E2C26] px-3 text-[12px] font-semibold text-[#6C6962] hover:text-[#959189]"
+                                        className="h-9 rounded-lg border border-ax-line px-3 text-[12px] font-semibold text-ax-faint hover:text-ax-muted-2"
                                         onClick={() => {
                                           setEditingResponseId(null)
                                           setEditNoteValue("")
@@ -754,7 +754,7 @@ export default function FavouritesTable({ subject }) {
                                       </button>
                                     </div>
                                   ) : savedResponse.note ? (
-                                    <p className="mt-0.5 max-w-[420px] truncate text-[12px] text-[#8C877A]">
+                                    <p className="mt-0.5 max-w-[420px] truncate text-[12px] text-ax-muted">
                                       {savedResponse.note}
                                     </p>
                                   ) : null}

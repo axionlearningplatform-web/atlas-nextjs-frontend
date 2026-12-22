@@ -14,7 +14,7 @@ import { criteriaPayload, syncCriteria } from "@/lib/solutions"
 // The subject of the scrape, for the diagram tools in the answer editor (they are paid per subject).
 export const ScrapeSubject = createContext(null)
 
-const BUTTON = "h-10 rounded-[6px] border-[#3A3731]/70 bg-transparent px-4 text-[13px] text-[#ADA898]"
+const BUTTON = "h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-[13px] text-ax-text-2"
 
 export async function post(batchId, action, body) {
   try {
@@ -74,11 +74,11 @@ function Editor({ question, draft, setDraft }) {
     <div className="grid gap-8">
       {mcq && (
         <fieldset>
-          <legend className="mb-2 text-[13px] font-semibold text-[#D4D0C8]">Correct answer</legend>
+          <legend className="mb-2 text-[13px] font-semibold text-ax-text-c">Correct answer</legend>
           <div className="flex flex-wrap gap-2">
             {question.options.map((option) => (
-              <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-[6px] border border-[#3A3731]/70 px-4 text-[14px] text-[#CAC6BE] has-checked:border-[#9DBF98]/45 has-checked:bg-[#9DBF98]/10 has-checked:text-[#B5D0B0]" key={option.letter}>
-                <input checked={draft.correct_option === option.letter} className="accent-[#9DBF98]" name={`correct-${question.id}`} type="radio" onChange={() => setDraft((current) => ({ ...current, correct_option: option.letter }))} />
+              <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-[6px] border border-ax-line-3/70 px-4 text-[14px] text-ax-text-d has-checked:border-ax-good/45 has-checked:bg-ax-good/10 has-checked:text-ax-good-soft" key={option.letter}>
+                <input checked={draft.correct_option === option.letter} className="accent-ax-good" name={`correct-${question.id}`} type="radio" onChange={() => setDraft((current) => ({ ...current, correct_option: option.letter }))} />
                 {option.letter}
               </label>
             ))}
@@ -87,12 +87,12 @@ function Editor({ question, draft, setDraft }) {
       )}
       {draft.sections.map((section, index) => (
         <section className="grid gap-4" key={section.label}>
-          {section.label && <h4 className="text-[15px] font-semibold text-[#DDD9D1]">Part {section.label}, {plural(section.marks, "mark")}</h4>}
+          {section.label && <h4 className="text-[15px] font-semibold text-ax-text-b">Part {section.label}, {plural(section.marks, "mark")}</h4>}
           <div className="grid gap-2">
-            <p className="text-[13px] font-semibold text-[#ADA898]">{mcq ? "Explanation" : "Sample solution"}</p>
+            <p className="text-[13px] font-semibold text-ax-text-2">{mcq ? "Explanation" : "Sample solution"}</p>
             <RichTextArea
               aria-label={mcq ? "Explanation" : `Sample solution ${section.label}`}
-              className="min-h-[180px] p-4 text-[14px] leading-relaxed text-[#DDD9D1]"
+              className="min-h-[180px] p-4 text-[14px] leading-relaxed text-ax-text-b"
               toolbarHint="LaTeX"
               value={section.sample_solution || ""}
               onValueChange={(value) => update(index, () => ({ sample_solution: value }))}
@@ -107,7 +107,7 @@ function Editor({ question, draft, setDraft }) {
           </div>
           {!mcq && (
             <div className="grid gap-2">
-              <p className="text-[13px] font-semibold text-[#ADA898]">Marking criteria</p>
+              <p className="text-[13px] font-semibold text-ax-text-2">Marking criteria</p>
               <MarkingCriteriaEditor subjectId={subjectId} marks={section.marks} rows={section.marking_criteria} onChange={(rows) => update(index, () => ({ marking_criteria: rows }))} />
             </div>
           )}
@@ -176,40 +176,40 @@ export function SolutionPanel({ batchId, question, decisions = EMPTY_DECISIONS, 
   }
 
   return (
-    <section aria-label={mcq ? "Explanation" : "Solution and marking criteria"} className="grid min-w-0 gap-4 border-t border-[#2E2C26]/55 bg-[#161511] px-4 py-5 sm:px-6">
+    <section aria-label={mcq ? "Explanation" : "Solution and marking criteria"} className="grid min-w-0 gap-4 border-t border-ax-line/55 bg-ax-sidebar px-4 py-5 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[15px] font-semibold text-[#DDD9D1]">{mcq ? "Explanation" : "Solution and marking criteria"}</h3>
-        <p className="flex items-center gap-2 text-[12px] text-[#ADA898]" role="status">
+        <h3 className="text-[15px] font-semibold text-ax-text-b">{mcq ? "Explanation" : "Solution and marking criteria"}</h3>
+        <p className="flex items-center gap-2 text-[12px] text-ax-text-2" role="status">
           {state === "running" && <Loader2 className="size-3.5 animate-spin" />}
           {answerLabel(question, state)}{job?.manual && state === "ready" ? ", checked by a teacher" : ""}
         </p>
       </div>
 
       {waiting ? (
-        <p className="text-[13px] text-[#ECE8DF]">Settle the open points above first. The answer depends on them.</p>
+        <p className="text-[13px] text-ax-text">Settle the open points above first. The answer depends on them.</p>
       ) : (
         <>
-          {job?.error && <p className="text-[13px] text-[#ECE8DF]">{job.error}</p>}
+          {job?.error && <p className="text-[13px] text-ax-text">{job.error}</p>}
           {job?.issues?.length > 0 && (
-            <ul className="grid gap-1 rounded-[6px] border border-[#433F37] bg-[#24221E] px-4 py-3 text-[13px] text-[#ECE8DF]">
+            <ul className="grid gap-1 rounded-[6px] border border-ax-line-strong bg-ax-raised px-4 py-3 text-[13px] text-ax-text">
               {job.issues.map((issue, index) => (
                 <li key={index}>{issue.part_id && issue.part_id !== "question" ? `Part ${issue.part_id}: ` : ""}{issue.message}</li>
               ))}
             </ul>
           )}
           {state === "mismatch" && (
-            <p className="flex flex-wrap items-center gap-3 text-[13px] text-[#ECE8DF]">
+            <p className="flex flex-wrap items-center gap-3 text-[13px] text-ax-text">
               You chose option {correct_option}, but the explanation is for option {job.correct_option}.
-              <button className="min-h-9 text-[#A7B1D4] underline-offset-4 hover:underline" type="button" onClick={() => onDecide({ correct_option: "" })}>Use option {job.correct_option}</button>
+              <button className="min-h-9 text-ax-peri-soft underline-offset-4 hover:underline" type="button" onClick={() => onDecide({ correct_option: "" })}>Use option {job.correct_option}</button>
             </p>
           )}
-          {detail?.stale && state !== "running" && !job?.outdated && <p className="text-[13px] text-[#ECE8DF]">The question changed after this was written. Write it again, or check it and save it as complete.</p>}
+          {detail?.stale && state !== "running" && !job?.outdated && <p className="text-[13px] text-ax-text">The question changed after this was written. Write it again, or check it and save it as complete.</p>}
 
           {draft ? (
             <Editor draft={draft} question={question} setDraft={setDraft} />
           ) : detail && job?.has_content ? (
             <div className="grid gap-8">
-              {mcq && <p className="text-[14px] font-semibold text-[#B5D0B0]">Correct answer: {detail.content.correct_option || "not chosen"}</p>}
+              {mcq && <p className="text-[14px] font-semibold text-ax-good-soft">Correct answer: {detail.content.correct_option || "not chosen"}</p>}
               {detail.content.sections.map((section) => (
                 <AnswerSection
                   criteria={section.marking_criteria}
@@ -221,15 +221,15 @@ export function SolutionPanel({ batchId, question, decisions = EMPTY_DECISIONS, 
               ))}
             </div>
           ) : state === "running" && (
-            <p className="text-[13px] text-[#8C877A]">This is being written. You can keep working on the other questions.</p>
+            <p className="text-[13px] text-ax-muted">This is being written. You can keep working on the other questions.</p>
           )}
 
-          {(problem || error) && <p className="rounded-[6px] border border-[#E5A49B]/20 bg-[#E5A49B]/10 px-4 py-2 text-[13px] text-[#F2D3CE]" role="alert">{problem || error.message}</p>}
+          {(problem || error) && <p className="rounded-[6px] border border-ax-bad/20 bg-ax-bad/10 px-4 py-2 text-[13px] text-ax-bad-pale" role="alert">{problem || error.message}</p>}
 
           <div className="flex flex-wrap items-center gap-2">
             {draft ? (
               <>
-                <Button className="h-10 rounded-[6px] bg-[#ECE8DF] px-4 text-[13px] font-semibold text-[#191711] hover:bg-[#ECE8DF]" disabled={Boolean(busy) || locked} type="button" onClick={() => save(saved(draft))}>
+                <Button className="h-10 rounded-[6px] bg-ax-text px-4 text-[13px] font-semibold text-ax-on-strong hover:bg-ax-text" disabled={Boolean(busy) || locked} type="button" onClick={() => save(saved(draft))}>
                   {busy === "save" ? "Saving" : "Save as complete"}
                 </Button>
                 <Button className={BUTTON} disabled={Boolean(busy)} type="button" variant="outline" onClick={() => { setDraft(null); setProblem("") }}>Cancel</Button>
@@ -251,7 +251,7 @@ export function SolutionPanel({ batchId, question, decisions = EMPTY_DECISIONS, 
                 )}
               </>
             )}
-            {job?.tokens > 0 && <span className="text-[12px] text-[#8C877A]">{job.tokens.toLocaleString("en-AU")} tokens, US${job.cost.toFixed(4)}</span>}
+            {job?.tokens > 0 && <span className="text-[12px] text-ax-muted">{job.tokens.toLocaleString("en-AU")} tokens, US${job.cost.toFixed(4)}</span>}
           </div>
         </>
       )}

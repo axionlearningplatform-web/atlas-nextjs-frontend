@@ -5,7 +5,7 @@
 
 /* Soften KaTeX error styling inside Atlas previews (default is harsh red). */
 .atlas-question-math .katex-error {
-  color: #8C877A !important;
+  color: var(--ax-muted) !important;
 }
 
 @custom-variant dark (&:is(.dark, .dark *));
@@ -18,24 +18,67 @@
   --font-heading: var(--font-sans);
   --font-brand: var(--font-outfit), var(--font-inter), ui-sans-serif, sans-serif;
 
-  /* Atlas palette. Warm charcoal surfaces from the logo's darks, ivory text, periwinkle for
-     links/active/focus, the deep brand blue only for the logo mark, yellow for one mark per screen. */
-  --color-ax-sidebar: #161511;
-  --color-ax-page: #1B1A16;
-  --color-ax-surface: #1F1D19;
-  --color-ax-raised: #24221E;
-  --color-ax-line: #2E2C26;
-  --color-ax-line-strong: #433F37;
-  --color-ax-text: #ECE8DF;
-  --color-ax-text-2: #ADA898;
-  --color-ax-muted: #8C877A;
-  --color-ax-faint: #68645D;
-  --color-ax-peri: #8D9AC4;
-  --color-ax-peri-soft: #A7B1D4;
-  --color-ax-brand: #304B9C;
-  --color-ax-mark: #FECA36;
-  --color-ax-good: #9DBF98;
-  --color-ax-bad: #E5A49B;
+  /* Atlas palette: every colour is a variable, set per theme below (:root = light, .dark = dark). */
+  --color-ax-well: var(--ax-well);
+  --color-ax-sidebar: var(--ax-sidebar);
+  --color-ax-on-strong: var(--ax-on-strong);
+  --color-ax-page: var(--ax-page);
+  --color-ax-surface: var(--ax-surface);
+  --color-ax-surface-2: var(--ax-surface-2);
+  --color-ax-raised: var(--ax-raised);
+  --color-ax-raised-2: var(--ax-raised-2);
+  --color-ax-line: var(--ax-line);
+  --color-ax-line-2: var(--ax-line-2);
+  --color-ax-line-3: var(--ax-line-3);
+  --color-ax-line-strong: var(--ax-line-strong);
+  --color-ax-line-4: var(--ax-line-4);
+  --color-ax-line-5: var(--ax-line-5);
+  --color-ax-dim: var(--ax-dim);
+  --color-ax-dim-2: var(--ax-dim-2);
+  --color-ax-faint-2: var(--ax-faint-2);
+  --color-ax-faint: var(--ax-faint);
+  --color-ax-muted: var(--ax-muted);
+  --color-ax-muted-2: var(--ax-muted-2);
+  --color-ax-muted-3: var(--ax-muted-3);
+  --color-ax-text-2: var(--ax-text-2);
+  --color-ax-text-e: var(--ax-text-e);
+  --color-ax-text-d: var(--ax-text-d);
+  --color-ax-text-c: var(--ax-text-c);
+  --color-ax-text-b: var(--ax-text-b);
+  --color-ax-text-a: var(--ax-text-a);
+  --color-ax-text: var(--ax-text);
+  --color-ax-text-hi: var(--ax-text-hi);
+  --color-ax-text-max: var(--ax-text-max);
+  --color-ax-brand: var(--ax-brand);
+  --color-ax-peri-deep: var(--ax-peri-deep);
+  --color-ax-peri: var(--ax-peri);
+  --color-ax-peri-soft: var(--ax-peri-soft);
+  --color-ax-peri-2: var(--ax-peri-2);
+  --color-ax-peri-3: var(--ax-peri-3);
+  --color-ax-peri-4: var(--ax-peri-4);
+  --color-ax-peri-5: var(--ax-peri-5);
+  --color-ax-bad-deep: var(--ax-bad-deep);
+  --color-ax-bad-dim: var(--ax-bad-dim);
+  --color-ax-bad-2: var(--ax-bad-2);
+  --color-ax-bad: var(--ax-bad);
+  --color-ax-bad-soft: var(--ax-bad-soft);
+  --color-ax-bad-pale: var(--ax-bad-pale);
+  --color-ax-warm: var(--ax-warm);
+  --color-ax-sand-2: var(--ax-sand-2);
+  --color-ax-sand: var(--ax-sand);
+  --color-ax-mark: var(--ax-mark);
+  --color-ax-gold: var(--ax-gold);
+  --color-ax-cream: var(--ax-cream);
+  --color-ax-good-well: var(--ax-good-well);
+  --color-ax-good-deep: var(--ax-good-deep);
+  --color-ax-good-2: var(--ax-good-2);
+  --color-ax-good: var(--ax-good);
+  --color-ax-good-soft: var(--ax-good-soft);
+  --color-ax-good-pale: var(--ax-good-pale);
+  --color-ax-tint: var(--ax-tint);
+  --color-ax-sink: var(--ax-sink);
+  --color-ax-scrim: var(--ax-scrim);
+  --color-ax-shadow: var(--ax-shadow);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -75,88 +118,208 @@
 }
 
 :root {
-  /* Image → SVG diagrams: the renderer only uses these tokens, so one SVG suits both themes. */
-  --diagram-line: #E4E0D6;
-  --diagram-text: #ECE8DF;
-  --diagram-fill: #2A2823;
-  --diagram-accent: #A7B1D4;
-  --diagram-muted: #8C877A;
-  --diagram-bg: #161511;
+  /* Light: warm paper, charcoal ink, ACE blue (#304B9C) for links, focus and graphs. Most values keep
+     the dark theme's contrast against the page, so the hierarchy reads the same in both. */
+  color-scheme: light;
+  --ax-well: #EFEDE7;
+  --ax-sidebar: #F3F1EC;
+  --ax-on-strong: #FAF9F6;
+  --ax-page: #F9F8F5;
+  --ax-surface: #FFFFFF;
+  --ax-surface-2: #FCFBF9;
+  --ax-raised: #F4F2ED;
+  --ax-raised-2: #EDEAE3;
+  --ax-line: #E2DFD8;
+  --ax-line-2: #DDD9D0;
+  --ax-line-3: #D2CEC7;
+  --ax-line-strong: #C7C2B9;
+  --ax-line-4: #BDB8AE;
+  --ax-line-5: #A9A398;
+  --ax-dim: #B5B1AB;
+  --ax-dim-2: #A7A49C;
+  --ax-faint-2: #A4A098;
+  --ax-faint: #959089;
+  --ax-muted: #716D60;
+  --ax-muted-2: #67645C;
+  --ax-muted-3: #645F53;
+  --ax-text-2: #575244;
+  --ax-text-e: #45413B;
+  --ax-text-d: #403C36;
+  --ax-text-c: #393630;
+  --ax-text-b: #33302A;
+  --ax-text-a: #2F2C24;
+  --ax-text: #28261F;
+  --ax-text-hi: #23201B;
+  --ax-text-max: #1F1C18;
+  --ax-brand: #304B9C;
+  --ax-peri-deep: #4A63BE;
+  --ax-peri: #304B9C;
+  --ax-peri-soft: #2E4794;
+  --ax-peri-2: #48558D;
+  --ax-peri-3: #485287;
+  --ax-peri-4: #47507D;
+  --ax-peri-5: #42485E;
+  --ax-bad-deep: #CC6D6B;
+  --ax-bad-dim: #AC6668;
+  --ax-bad-2: #AA5046;
+  --ax-bad: #984138;
+  --ax-bad-soft: #824138;
+  --ax-bad-pale: #69423C;
+  --ax-warm: #96471D;
+  --ax-sand-2: #774D03;
+  --ax-sand: #60482F;
+  --ax-mark: #F2B517;
+  --ax-gold: #774D03;
+  --ax-cream: #694815;
+  --ax-good-well: #EAF1E7;
+  --ax-good-deep: #537B3E;
+  --ax-good-2: #3B6B34;
+  --ax-good: #36662F;
+  --ax-good-soft: #365C2F;
+  --ax-good-pale: #3B4E37;
+  --ax-tint: #2B2419;              /* the faint overlays that lighten in dark mode darken here */
+  --ax-sink: rgb(74 62 40 / 0.16);  /* recessed wells: code, logs */
+  --ax-scrim: rgb(31 28 23 / 0.55); /* behind dialogs */
+  --ax-shadow: rgb(58 48 30 / 0.3);
 
-  --background: #1B1A16;
-  --foreground: #ECE8DF;
-  --card: #1F1D19;
-  --card-foreground: #ECE8DF;
-  --popover: #1F1D19;
-  --popover-foreground: #ECE8DF;
-  --primary: #ECE8DF;
-  --primary-foreground: #1B1A16;
-  --secondary: #24221E;
-  --secondary-foreground: #ECE8DF;
-  --muted: #24221E;
-  --muted-foreground: #8C877A;
-  --accent: #24221E;
-  --accent-foreground: #ECE8DF;
-  --destructive: #E5A49B;
-  --border: #2E2C26;
-  --input: #2E2C26;
-  --ring: #8D9AC4;
-  --chart-1: #8D9AC4;
-  --chart-2: #ECE8DF;
-  --chart-3: #ADA898;
-  --chart-4: #FECA36;
-  --chart-5: #433F37;
+  /* Image → SVG diagrams and worked-solution graphs: the renderers only use these, so one SVG suits both themes. */
+  --diagram-line: #2B2823;
+  --diagram-text: #1F1D19;
+  --diagram-fill: #F0EDE6;
+  --diagram-accent: #304B9C;
+  --diagram-muted: #7A766C;
+  --diagram-bg: #FFFFFF;
+  --diagram-ace-blue: #304B9C;
+  --diagram-ace-yellow: #D99A06;
+
+  /* The logo's gradient. */
+  --brand-1: #233C88;
+  --brand-2: #304B9C;
+  --brand-3: #5A70C4;
+
+  /* Handwriting: ruled paper and pen ink. */
+  --paper: #FCFBF7;
+  --paper-rule: rgb(48 75 156 / 0.13);
+  --paper-margin: rgb(190 80 70 / 0.28);
+  --ink: #1D2540;
+  --ink-hint: #C8643F;
+
+  --background: var(--ax-page);
+  --foreground: var(--ax-text);
+  --card: var(--ax-surface);
+  --card-foreground: var(--ax-text);
+  --popover: var(--ax-surface);
+  --popover-foreground: var(--ax-text);
+  --primary: var(--ax-text);
+  --primary-foreground: var(--ax-page);
+  --secondary: var(--ax-raised);
+  --secondary-foreground: var(--ax-text);
+  --muted: var(--ax-raised);
+  --muted-foreground: var(--ax-muted);
+  --accent: var(--ax-raised);
+  --accent-foreground: var(--ax-text);
+  --destructive: var(--ax-bad);
+  --border: var(--ax-line);
+  --input: var(--ax-line);
+  --ring: var(--ax-peri);
+  --chart-1: var(--ax-peri);
+  --chart-2: var(--ax-text);
+  --chart-3: var(--ax-text-2);
+  --chart-4: var(--ax-mark);
+  --chart-5: var(--ax-line-strong);
   --radius: 0.625rem;
-  --sidebar: #161511;
-  --sidebar-foreground: #ECE8DF;
-  --sidebar-primary: #8D9AC4;
-  --sidebar-primary-foreground: #161511;
-  --sidebar-accent: #24221E;
-  --sidebar-accent-foreground: #ECE8DF;
-  --sidebar-border: #2E2C26;
-  --sidebar-ring: #8D9AC4;
+  --sidebar: var(--ax-sidebar);
+  --sidebar-foreground: var(--ax-text);
+  --sidebar-primary: var(--ax-peri);
+  --sidebar-primary-foreground: var(--ax-sidebar);
+  --sidebar-accent: var(--ax-raised);
+  --sidebar-accent-foreground: var(--ax-text);
+  --sidebar-border: var(--ax-line);
+  --sidebar-ring: var(--ax-peri);
 }
 
 .dark {
+  /* Dark: warm charcoal from the logo's darks, ivory text, periwinkle for links/active/focus. */
+  color-scheme: dark;
+  --ax-well: #141311;
+  --ax-sidebar: #161511;
+  --ax-on-strong: #191711;
+  --ax-page: #1B1A16;
+  --ax-surface: #1F1D19;
+  --ax-surface-2: #211F1B;
+  --ax-raised: #24221E;
+  --ax-raised-2: #2A2823;
+  --ax-line: #2E2C26;
+  --ax-line-2: #333029;
+  --ax-line-3: #3A3731;
+  --ax-line-strong: #433F37;
+  --ax-line-4: #4A463D;
+  --ax-line-5: #5A554B;
+  --ax-dim: #4E4B45;
+  --ax-dim-2: #58554E;
+  --ax-faint-2: #5B5850;
+  --ax-faint: #68645D;
+  --ax-muted: #8C877A;
+  --ax-muted-2: #959189;
+  --ax-muted-3: #9C9789;
+  --ax-text-2: #ADA898;
+  --ax-text-e: #C3BFB7;
+  --ax-text-d: #CAC6BE;
+  --ax-text-c: #D4D0C8;
+  --ax-text-b: #DDD9D1;
+  --ax-text-a: #E4DFD5;
+  --ax-text: #ECE8DF;
+  --ax-text-hi: #F2EFE8;
+  --ax-text-max: #F7F4EE;
+  --ax-brand: #304B9C;
+  --ax-peri-deep: #6F80CC;
+  --ax-peri: #8D9AC4;
+  --ax-peri-soft: #A7B1D4;
+  --ax-peri-2: #B4BDDD;
+  --ax-peri-3: #BAC2E0;
+  --ax-peri-4: #C3CAE4;
+  --ax-peri-5: #DDE1EE;
+  --ax-bad-deep: #B24A4A;
+  --ax-bad-dim: #9B6F6F;
+  --ax-bad-2: #D9776A;
+  --ax-bad: #E5A49B;
+  --ax-bad-soft: #EDBDB5;
+  --ax-bad-pale: #F2D3CE;
+  --ax-warm: #E8A07F;
+  --ax-sand-2: #E3BD8D;
+  --ax-sand: #E8D6C4;
+  --ax-mark: #FECA36;
+  --ax-gold: #D9C27E;
+  --ax-cream: #E0D4B0;
+  --ax-good-well: #1B2A18;
+  --ax-good-deep: #6F8F5F;
+  --ax-good-2: #8FB489;
+  --ax-good: #9DBF98;
+  --ax-good-soft: #B5D0B0;
+  --ax-good-pale: #D5E4D2;
+  --ax-tint: #FFFFFF;
+  --ax-sink: #000000;
+  --ax-scrim: #000000;
+  --ax-shadow: #000000;
+
   --diagram-line: #E4E0D6;
   --diagram-text: #ECE8DF;
   --diagram-fill: #2A2823;
   --diagram-accent: #A7B1D4;
   --diagram-muted: #8C877A;
   --diagram-bg: #161511;
+  --diagram-ace-blue: #8D9AC4;
+  --diagram-ace-yellow: #FECA36;
 
-  --background: #1B1A16;
-  --foreground: #ECE8DF;
-  --card: #1F1D19;
-  --card-foreground: #ECE8DF;
-  --popover: #1F1D19;
-  --popover-foreground: #ECE8DF;
-  --primary: #ECE8DF;
-  --primary-foreground: #1B1A16;
-  --secondary: #24221E;
-  --secondary-foreground: #ECE8DF;
-  --muted: #24221E;
-  --muted-foreground: #8C877A;
-  --accent: #24221E;
-  --accent-foreground: #ECE8DF;
-  --destructive: #E5A49B;
-  --border: #2E2C26;
-  --input: #2E2C26;
-  --ring: #8D9AC4;
-  --chart-1: #8D9AC4;
-  --chart-2: #ECE8DF;
-  --chart-3: #ADA898;
-  --chart-4: #FECA36;
-  --chart-5: #433F37;
-  --radius: 0.625rem;
-  --sidebar: #161511;
-  --sidebar-foreground: #ECE8DF;
-  --sidebar-primary: #8D9AC4;
-  --sidebar-primary-foreground: #161511;
-  --sidebar-accent: #24221E;
-  --sidebar-accent-foreground: #ECE8DF;
-  --sidebar-border: #2E2C26;
-  --sidebar-ring: #8D9AC4;
+  --brand-1: #6F80CC;
+  --brand-2: #9AA8E0;
+  --brand-3: #C6CEF2;
+
+  --paper: #1A1712;
+  --paper-rule: rgb(236 232 223 / 0.075);
+  --paper-margin: rgb(141 154 196 / 0.13);
+  --ink: #E8D6C4;
+  --ink-hint: #F6C8AA;
 }
 
 @layer base {
@@ -169,27 +332,26 @@
   }
   html {
     @apply font-sans;
-    color-scheme: dark;
   }
   ::selection {
-    background: rgb(141 154 196 / 0.32);
-    color: #f7f4ee;
+    background: color-mix(in srgb, var(--ax-peri) 30%, transparent);
+    color: var(--ax-text-max);
   }
   :focus-visible {
-    outline-color: #8D9AC4;
+    outline-color: var(--ax-peri);
   }
   input[type="checkbox"],
   input[type="radio"],
   input[type="range"] {
-    accent-color: #8D9AC4;
+    accent-color: var(--ax-peri);
   }
   select option {
-    background: #1F1D19;
-    color: #ECE8DF;
+    background: var(--ax-surface);
+    color: var(--ax-text);
   }
-  /* Quiet scrollbars that sit inside the charcoal instead of a bright system bar. */
+  /* Quiet scrollbars that sit inside the page instead of a bright system bar. */
   * {
-    scrollbar-color: #433F37 transparent;
+    scrollbar-color: var(--ax-line-strong) transparent;
     scrollbar-width: thin;
   }
 }

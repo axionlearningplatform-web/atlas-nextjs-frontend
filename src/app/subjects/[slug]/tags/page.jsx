@@ -57,15 +57,15 @@ function TagDetailCard({ tag }) {
   if (!tag || !supportsRichTag(tag)) return null
 
   return (
-    <div className="mt-2 min-w-0 rounded-xl border border-[#2E2C26] bg-[#1B1A16] p-4">
-      <p className="text-[12.5px] text-[#8C877A]">
+    <div className="mt-2 min-w-0 rounded-xl border border-ax-line bg-ax-page p-4">
+      <p className="text-[12.5px] text-ax-muted">
         Concept preview
       </p>
-      <div className="mt-2 min-w-0 break-words text-[18px] leading-snug text-[#ECE8DF] [overflow-wrap:anywhere]">
+      <div className="mt-2 min-w-0 break-words text-[18px] leading-snug text-ax-text [overflow-wrap:anywhere]">
         <MarkdownInline value={tag.name} />
       </div>
       {tag.description && (
-        <div className="mt-3 grid gap-2 text-sm leading-6 text-[#B1ADA5]">
+        <div className="mt-3 grid gap-2 text-sm leading-6 text-ax-text-2">
           <MarkdownInline value={tag.description} />
         </div>
       )}
@@ -108,40 +108,40 @@ function TagEditPanel({ tag, onUpdated }) {
 
   return (
     <form
-      className="mt-3 rounded-2xl border border-[#2E2C26]/55 bg-[#161411] p-3"
+      className="mt-3 rounded-2xl border border-ax-line/55 bg-ax-sidebar p-3"
       onSubmit={saveTag}
     >
-      <p className="text-[12px] font-medium text-[#8C877A]">
+      <p className="text-[12px] font-medium text-ax-muted">
         Edit tag
       </p>
       <div className="mt-2 grid gap-2">
         {supportsRichTag(tag) ? (
           <textarea
-            className="min-h-[72px] w-full resize-y rounded-xl border border-[#2E2C26] bg-white/[0.035] px-3 py-2 text-sm text-[#ECE8DF] outline-none focus:border-[#8D9AC4]/50"
+            className="min-h-[72px] w-full resize-y rounded-xl border border-ax-line bg-ax-tint/[0.035] px-3 py-2 text-sm text-ax-text outline-none focus:border-ax-peri/50"
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
         ) : (
           <input
-            className="h-10 w-full rounded-xl border border-[#2E2C26] bg-white/[0.035] px-3 text-sm text-[#ECE8DF] outline-none focus:border-[#8D9AC4]/50"
+            className="h-10 w-full rounded-xl border border-ax-line bg-ax-tint/[0.035] px-3 text-sm text-ax-text outline-none focus:border-ax-peri/50"
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
         )}
         {supportsRichTag(tag) && (
           <textarea
-            className="min-h-[72px] w-full resize-y rounded-xl border border-[#2E2C26] bg-white/[0.03] px-3 py-2 text-sm text-[#ECE8DF] outline-none focus:border-[#8D9AC4]/50"
+            className="min-h-[72px] w-full resize-y rounded-xl border border-ax-line bg-ax-tint/[0.03] px-3 py-2 text-sm text-ax-text outline-none focus:border-ax-peri/50"
             placeholder="Descriptor"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
           />
         )}
       </div>
-      {message && <p className="mt-2 text-xs text-[#EDBDB5]">{message}</p>}
+      {message && <p className="mt-2 text-xs text-ax-bad-soft">{message}</p>}
       <button
         type="submit"
         disabled={saving || !name.trim()}
-        className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-[#ECE8DF] bg-[#ECE8DF] py-2 text-sm font-medium text-[#1B1A16] transition-colors hover:bg-[#F7F4EE] disabled:opacity-50"
+        className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-ax-text bg-ax-text py-2 text-sm font-medium text-ax-page transition-colors hover:bg-ax-text-max disabled:opacity-50"
       >
         {saving ? <Loader2 className="size-4 animate-spin" /> : "Save changes"}
       </button>
@@ -160,8 +160,8 @@ function TagPill({ tag, active, deleting, onClick, onDelete }) {
       className={cn(
         "group flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors",
         active
-          ? "border-[#8D9AC4]/50 bg-[#8D9AC4]/10 text-[#ECE8DF]"
-          : "border-transparent text-[#DCD8CE] hover:bg-[#24221E]",
+          ? "border-ax-peri/50 bg-ax-peri/10 text-ax-text"
+          : "border-transparent text-ax-text-b hover:bg-ax-raised",
         deleting && "cursor-wait opacity-70"
       )}
     >
@@ -169,26 +169,26 @@ function TagPill({ tag, active, deleting, onClick, onDelete }) {
         <span className="block min-w-0 whitespace-normal break-words text-[15px] font-semibold leading-snug [overflow-wrap:anywhere]">
           {supportsRichTag(tag) ? <MarkdownInline value={tag.name} /> : tag.name}
         </span>
-        <span className="mt-1 block text-[12px] text-[#8C877A]">
+        <span className="mt-1 block text-[12px] text-ax-muted">
           Layer {tag.layer}
           {!terminalTag && <> · {tag.children_count || 0} child tags</>}
         </span>
       </span>
       <span className="flex shrink-0 items-center gap-2">
         <span
-          className="inline-flex size-7 items-center justify-center rounded-full text-[#8C877A] opacity-0 transition-opacity hover:bg-[#E5A49B]/10 hover:text-[#EDBDB5] group-hover:opacity-100"
+          className="inline-flex size-7 items-center justify-center rounded-full text-ax-muted opacity-0 transition-opacity hover:bg-ax-bad/10 hover:text-ax-bad-soft group-hover:opacity-100"
           onClick={(event) => {
             event.stopPropagation()
             if (!deleting) onDelete()
           }}
         >
           {deleting ? (
-            <Loader2 className="size-3.5 animate-spin text-[#8D9AC4]" />
+            <Loader2 className="size-3.5 animate-spin text-ax-peri" />
           ) : (
             <Trash2 className="size-3.5" />
           )}
         </span>
-        <ChevronRight className="size-4 text-[#8D9AC4]/70" />
+        <ChevronRight className="size-4 text-ax-peri/70" />
       </span>
     </button>
   )
@@ -236,20 +236,20 @@ function CreateTagForm({ layer, kind = "taxonomy", parent, subjectId, onCreated 
 
   return (
     <form className="mt-4" onSubmit={createTag}>
-      <p className="text-[12px] font-medium text-[#8C877A]">
+      <p className="text-[12px] font-medium text-ax-muted">
         {parent ? `Under ${parent.name}` : "Root topic"}
       </p>
       <div className="mt-3 flex gap-2">
         {rich ? (
           <textarea
-            className="min-h-10 min-w-0 flex-1 resize-y rounded-xl border border-[#2E2C26] bg-white/[0.035] px-3 py-2 text-sm leading-6 text-[#ECE8DF] outline-none transition-colors placeholder:text-[#68645D] focus:border-[#8D9AC4]/50"
+            className="min-h-10 min-w-0 flex-1 resize-y rounded-xl border border-ax-line bg-ax-tint/[0.035] px-3 py-2 text-sm leading-6 text-ax-text outline-none transition-colors placeholder:text-ax-faint focus:border-ax-peri/50"
             placeholder="New concept with LaTeX, e.g. $\\arg(z)$"
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
         ) : (
           <input
-            className="h-10 min-w-0 flex-1 rounded-xl border border-[#2E2C26] bg-white/[0.035] px-3 text-sm text-[#ECE8DF] outline-none transition-colors placeholder:text-[#68645D] focus:border-[#8D9AC4]/50"
+            className="h-10 min-w-0 flex-1 rounded-xl border border-ax-line bg-ax-tint/[0.035] px-3 text-sm text-ax-text outline-none transition-colors placeholder:text-ax-faint focus:border-ax-peri/50"
             placeholder={`New ${LAYERS[layer - 1].title.replace(/s$/, "").toLowerCase()}`}
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -258,14 +258,14 @@ function CreateTagForm({ layer, kind = "taxonomy", parent, subjectId, onCreated 
         <button
           type="submit"
           disabled={saving || !name.trim()}
-          className="inline-flex size-10 items-center justify-center rounded-xl border border-[#433F37] text-[#ECE8DF] transition-colors hover:bg-[#24221E] disabled:opacity-50"
+          className="inline-flex size-10 items-center justify-center rounded-xl border border-ax-line-strong text-ax-text transition-colors hover:bg-ax-raised disabled:opacity-50"
         >
           {saving ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
         </button>
       </div>
       {rich && (
         <textarea
-          className="mt-2 min-h-20 w-full resize-y rounded-xl border border-[#2E2C26] bg-white/[0.03] px-3 py-2 text-sm leading-6 text-[#ECE8DF] outline-none placeholder:text-[#68645D] focus:border-[#8D9AC4]/50"
+          className="mt-2 min-h-20 w-full resize-y rounded-xl border border-ax-line bg-ax-tint/[0.03] px-3 py-2 text-sm leading-6 text-ax-text outline-none placeholder:text-ax-faint focus:border-ax-peri/50"
           placeholder="Optional"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
@@ -275,18 +275,18 @@ function CreateTagForm({ layer, kind = "taxonomy", parent, subjectId, onCreated 
         <>
           <button
             type="button"
-            className="mt-2 rounded-lg border border-[#433F37] px-3 py-1.5 text-[12.5px] text-[#ADA898] transition-colors hover:text-[#ECE8DF]"
+            className="mt-2 rounded-lg border border-ax-line-strong px-3 py-1.5 text-[12.5px] text-ax-text-2 transition-colors hover:text-ax-text"
             onClick={() => setPreviewOpen((open) => !open)}
           >
             {previewOpen ? "Hide preview" : "Preview"}
           </button>
           {previewOpen && (
-            <div className="mt-2 rounded-xl border border-[#2E2C26]/55 bg-[#141311] p-3 text-[#ECE8DF]">
+            <div className="mt-2 rounded-xl border border-ax-line/55 bg-ax-well p-3 text-ax-text">
               <div className="text-[16px]">
                 <MarkdownInline value={name} fallback="Tag name preview" />
               </div>
               {description && (
-                <div className="mt-2 grid gap-1 text-sm text-[#B1ADA5]">
+                <div className="mt-2 grid gap-1 text-sm text-ax-text-2">
                   <MarkdownInline value={description} />
                 </div>
               )}
@@ -294,7 +294,7 @@ function CreateTagForm({ layer, kind = "taxonomy", parent, subjectId, onCreated 
           )}
         </>
       )}
-      {message && <p className="mt-2 text-xs text-[#EDBDB5]">{message}</p>}
+      {message && <p className="mt-2 text-xs text-ax-bad-soft">{message}</p>}
     </form>
   )
 }
@@ -361,27 +361,27 @@ export default function SubjectTagsPage() {
 
   if (!subject) {
     return (
-      <main className="min-h-[calc(100vh-64px)] bg-[#1B1A16] p-10 text-[#C2BDAF]">
+      <main className="min-h-[calc(100vh-64px)] bg-ax-page p-10 text-ax-text-e">
         Loading subject tags...
       </main>
     )
   }
 
   return (
-    <main className="min-h-[calc(100vh-64px)] bg-[#1B1A16] px-6 pb-20 pt-12 text-[#ECE8DF] md:px-12 lg:px-16">
+    <main className="min-h-[calc(100vh-64px)] bg-ax-page px-6 pb-20 pt-12 text-ax-text md:px-12 lg:px-16">
       <section className="ax-rise mx-auto flex w-full max-w-[1500px] flex-col gap-10">
         <div>
-          <p className="font-mono text-[12.5px] text-[#8C877A]">
+          <p className="font-mono text-[12.5px] text-ax-muted">
             {subject.title || subject.name} · Syllabus
           </p>
-          <h1 className="mt-3 text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]">
+          <h1 className="mt-3 text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-ax-text">
             Syllabus tags
           </h1>
         </div>
 
         <TagListImport subject={subject} onCreated={mutate} />
 
-        <div className="grid min-w-0 overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#1F1D19] xl:grid-cols-3 xl:divide-x xl:divide-[#2E2C26] max-xl:divide-y max-xl:divide-[#2E2C26]">
+        <div className="grid min-w-0 overflow-hidden rounded-2xl border border-ax-line bg-ax-surface xl:grid-cols-3 xl:divide-x xl:divide-ax-line max-xl:divide-y max-xl:divide-ax-line">
           {LAYERS.map((layer) => {
             const parent = layer.id === 1 ? null : selected[layer.id - 1]
             const locked = layer.id > 1 && !parent
@@ -392,21 +392,21 @@ export default function SubjectTagsPage() {
                 key={layer.id}
                 className={cn(
                   "min-w-0 overflow-hidden p-5 xl:min-h-[520px]",
-                  locked && "bg-[#1B1A16]/60"
+                  locked && "bg-ax-page/60"
                 )}
               >
-                <div className={cn("border-b border-[#2E2C26] pb-4", locked && "opacity-55")}>
-                  <p className="font-mono text-[12px] text-[#8C877A]">
+                <div className={cn("border-b border-ax-line pb-4", locked && "opacity-55")}>
+                  <p className="font-mono text-[12px] text-ax-muted">
                     Layer {layer.id}
                   </p>
-                  <h2 className="mt-1.5 text-[19px] font-semibold text-[#ECE8DF]">
+                  <h2 className="mt-1.5 text-[19px] font-semibold text-ax-text">
                     {layer.title}
                   </h2>
-                  <p className="mt-1 text-[13px] leading-5 text-[#8C877A]">e.g. {layer.hint}</p>
+                  <p className="mt-1 text-[13px] leading-5 text-ax-muted">e.g. {layer.hint}</p>
                 </div>
 
                 {locked ? (
-                  <div className="mt-4 rounded-xl border border-dashed border-[#2E2C26] p-4 text-[14px] leading-6 text-[#8C877A]">
+                  <div className="mt-4 rounded-xl border border-dashed border-ax-line p-4 text-[14px] leading-6 text-ax-muted">
                     Select a layer {layer.id - 1} tag first.
                   </div>
                 ) : (
@@ -420,7 +420,7 @@ export default function SubjectTagsPage() {
                     />
                     <div className="mt-4 grid min-w-0 gap-2">
                       {isLoading && layer.id === 1 && (
-                        <div className="flex items-center gap-2 rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] px-4 py-3 text-sm text-[#8C877A]">
+                        <div className="flex items-center gap-2 rounded-2xl border border-ax-line/55 bg-ax-surface px-4 py-3 text-sm text-ax-muted">
                           <Loader2 className="size-4 animate-spin" />
                           Loading tags
                         </div>
@@ -441,7 +441,7 @@ export default function SubjectTagsPage() {
                         </div>
                       ))}
                       {!items.length && !isLoading && (
-                        <div className="rounded-xl border border-dashed border-[#2E2C26] p-4 text-[14px] leading-6 text-[#8C877A]">
+                        <div className="rounded-xl border border-dashed border-ax-line p-4 text-[14px] leading-6 text-ax-muted">
                           No tags here yet.
                         </div>
                       )}

@@ -35,38 +35,38 @@ export default function SaveQuestionModal({
   }
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 px-4 backdrop-blur-md">
-      <div className="w-full max-w-xl rounded-[10px] border border-[#2E2C26]/55 bg-[#1F1D19] p-6 shadow-[0_26px_90px_rgba(0,0,0,0.7)]">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-ax-scrim/60 px-4 backdrop-blur-md">
+      <div className="w-full max-w-xl rounded-[10px] border border-ax-line/55 bg-ax-surface p-6 shadow-[0_26px_90px_color-mix(in_srgb,var(--ax-shadow)_70%,transparent)]">
         <div className="relative mb-6 flex items-center justify-center">
           <button
             type="button"
             aria-label="Close save question modal"
             onClick={onClose}
-            className="absolute left-0 inline-flex size-9 items-center justify-center rounded-lg border border-[#2E2C26] text-[#8C877A] transition-colors hover:border-[#433F37]/50 hover:text-[#A7B1D4]"
+            className="absolute left-0 inline-flex size-9 items-center justify-center rounded-lg border border-ax-line text-ax-muted transition-colors hover:border-ax-line-strong/50 hover:text-ax-peri-soft"
           >
             <X className="size-4" />
           </button>
-          <h2 className="text-[18px] text-[#ECE8DF] font-semibold">Save Question</h2>
+          <h2 className="text-[18px] text-ax-text font-semibold">Save Question</h2>
         </div>
 
         {favourited && (
-          <div className="mb-5 rounded-lg border border-[#8D9AC4]/25 bg-[#8D9AC4]/8 px-4 py-3 text-[13px] leading-relaxed">
-            <p className="font-semibold text-[#A7B1D4]">You&apos;ve already saved this question.</p>
-            <p className="mt-1 text-[#8C877A]">
+          <div className="mb-5 rounded-lg border border-ax-peri/25 bg-ax-peri/8 px-4 py-3 text-[13px] leading-relaxed">
+            <p className="font-semibold text-ax-peri-soft">You&apos;ve already saved this question.</p>
+            <p className="mt-1 text-ax-muted">
               Current note: {existingNote ? existingNote : "No note saved."}
             </p>
           </div>
         )}
 
         <label className="block">
-          <span className="mb-2 block text-[12.5px] font-medium text-[#8C877A]">
+          <span className="mb-2 block text-[12.5px] font-medium text-ax-muted">
             Your note
           </span>
-          <div className="rounded-lg border border-[#2E2C26] bg-[#1F1D19] p-5">
+          <div className="rounded-lg border border-ax-line bg-ax-surface p-5">
             <textarea
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              className="min-h-36 w-full resize-y bg-transparent text-base leading-relaxed text-[#ECE8DF] outline-none placeholder:text-[#4E4B45]"
+              className="min-h-36 w-full resize-y bg-transparent text-base leading-relaxed text-ax-text outline-none placeholder:text-ax-dim"
               placeholder="What did you find difficult, or want to remember?"
             />
           </div>
@@ -74,42 +74,42 @@ export default function SaveQuestionModal({
 
         {canSaveResponse && (
           <>
-            <div className="my-5 border-t border-[#29261F]" />
+            <div className="my-5 border-t border-ax-line" />
             <button
               type="button"
               onClick={toggleSaveResponse}
               className={cn(
                 "inline-flex h-9 items-center gap-3 rounded-full border px-3.5 text-[13px] transition-colors",
                 saveResponse
-                  ? "border-[#8D9AC4]/55 bg-[#8D9AC4]/12 text-[#A7B1D4]"
-                  : "border-[#2D2A23] bg-transparent text-[#8C877A] hover:border-[#433F37]/45 hover:text-[#8C877A]"
+                  ? "border-ax-peri/55 bg-ax-peri/12 text-ax-peri-soft"
+                  : "border-ax-line bg-transparent text-ax-muted hover:border-ax-line-strong/45 hover:text-ax-muted"
               )}
             >
               <span
                 className={cn(
                   "inline-flex size-4 items-center justify-center rounded-full border",
-                  saveResponse ? "border-[#A7B1D4] bg-[#8D9AC4]" : "border-[#4E4B45]"
+                  saveResponse ? "border-ax-peri-soft bg-ax-peri" : "border-ax-dim"
                 )}
               >
-                {saveResponse && <span className="size-1.5 rounded-full bg-[#12100A]" />}
+                {saveResponse && <span className="size-1.5 rounded-full bg-ax-well" />}
               </span>
               Also save this response
             </button>
             {saveResponse && (
               <label className="mt-4 block">
-                <span className="mb-2 block text-[12.5px] font-medium text-[#8C877A]">
+                <span className="mb-2 block text-[12.5px] font-medium text-ax-muted">
                   Response note (optional)
                 </span>
-                <div className="rounded-lg border border-[#2E2C26] bg-[#1F1D19] p-4">
+                <div className="rounded-lg border border-ax-line bg-ax-surface p-4">
                   <textarea
                     value={responseNote}
                     onChange={(event) => setResponseNote(event.target.value)}
-                    className="min-h-24 w-full resize-y bg-transparent text-[15px] leading-relaxed text-[#ECE8DF] outline-none placeholder:text-[#4E4B45]"
+                    className="min-h-24 w-full resize-y bg-transparent text-[15px] leading-relaxed text-ax-text outline-none placeholder:text-ax-dim"
                     placeholder="Add a note about this attempt."
                   />
                 </div>
                 {(submissionType || markingResult || marksAwarded !== null || marksPossible !== null || textResponse || strokeData) && (
-                  <p className="mt-2 text-[12px] text-[#8C877A]">
+                  <p className="mt-2 text-[12px] text-ax-muted">
                     This will save the submitted {submissionType === "draw" ? "drawing" : "answer"}
                     {marksAwarded !== null && marksPossible !== null ? ` with ${marksAwarded}/${marksPossible} marks.` : "."}
                   </p>
@@ -120,7 +120,7 @@ export default function SaveQuestionModal({
         )}
 
         {notice && (
-          <div className="mt-5 rounded-lg border border-[#8D9AC4]/25 bg-[#8D9AC4]/8 px-4 py-3 text-[13px] leading-relaxed text-[#A7B1D4]">
+          <div className="mt-5 rounded-lg border border-ax-peri/25 bg-ax-peri/8 px-4 py-3 text-[13px] leading-relaxed text-ax-peri-soft">
             {notice}
           </div>
         )}
@@ -131,7 +131,7 @@ export default function SaveQuestionModal({
             disabled={loading}
             onClick={() => onSave(note, saveResponse ? { note: responseNote } : null)}
             className={cn(
-              "inline-flex h-11 items-center justify-center gap-3 rounded-xl border border-[#ECE8DF] bg-[#ECE8DF] px-7 text-[14px] font-medium text-[#1B1A16] transition-colors hover:bg-[#F7F4EE]",
+              "inline-flex h-11 items-center justify-center gap-3 rounded-xl border border-ax-text bg-ax-text px-7 text-[14px] font-medium text-ax-page transition-colors hover:bg-ax-text-max",
               loading && "cursor-not-allowed opacity-60"
             )}
           >

@@ -67,7 +67,7 @@ export default function SignupPage() {
           <span className={AUTH_LABEL}>Username</span>
           <AuthInput autoComplete="username" name="username" placeholder="shadowsethio2009" required />
           {getFieldError(errors, "username") && (
-            <span className="text-[13px] text-[#EDBDB5]">{getFieldError(errors, "username")}</span>
+            <span className="text-[13px] text-ax-bad-soft">{getFieldError(errors, "username")}</span>
           )}
         </label>
 
@@ -75,7 +75,7 @@ export default function SignupPage() {
           <span className={AUTH_LABEL}>Email</span>
           <AuthInput autoComplete="email" name="email" placeholder="m@example.com" required type="email" />
           {getFieldError(errors, "email") && (
-            <span className="text-[13px] text-[#EDBDB5]">{getFieldError(errors, "email")}</span>
+            <span className="text-[13px] text-ax-bad-soft">{getFieldError(errors, "email")}</span>
           )}
         </label>
 
@@ -83,7 +83,7 @@ export default function SignupPage() {
           <span className={AUTH_LABEL}>Password</span>
           <AuthInput autoComplete="new-password" name="password" required type="password" />
           {getFieldError(errors, "password") && (
-            <span className="text-[13px] text-[#EDBDB5]">{getFieldError(errors, "password")}</span>
+            <span className="text-[13px] text-ax-bad-soft">{getFieldError(errors, "password")}</span>
           )}
         </label>
 
@@ -98,7 +98,7 @@ export default function SignupPage() {
           </label>
         </div>
 
-        {message && <p className="text-[13px] text-[#EDBDB5]" role="alert">{message}</p>}
+        {message && <p className="text-[13px] text-ax-bad-soft" role="alert">{message}</p>}
 
         <button className={AUTH_SUBMIT} disabled={isSubmitting} type="submit">
           {isSubmitting ? "Creating account…" : "Create account"}

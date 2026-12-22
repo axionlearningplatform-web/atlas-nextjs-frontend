@@ -53,12 +53,12 @@ function Card({ href, subject, code, title, detail, footer }) {
   return (
     <Link
       href={href}
-      className="group flex min-h-[236px] flex-col rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-7 transition-[border-color,background-color] duration-200 hover:border-[#433F37] hover:bg-[#211F1B]"
+      className="group flex min-h-[236px] flex-col rounded-2xl border border-ax-line bg-ax-surface p-7 transition-[border-color,background-color] duration-200 hover:border-ax-line-strong hover:bg-ax-surface-2"
     >
       <CardHead subject={subject} code={code} />
-      <h3 className="mt-auto pt-8 text-[24px] font-semibold leading-[1.08] tracking-[-0.01em] text-[#ECE8DF]">{title}</h3>
-      {detail && <p className="mt-1.5 text-[14.5px] text-[#ADA898]">{detail}</p>}
-      {footer && <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#2E2C26] pt-4 text-[13.5px] text-[#8C877A]">{footer}</div>}
+      <h3 className="mt-auto pt-8 text-[24px] font-semibold leading-[1.08] tracking-[-0.01em] text-ax-text">{title}</h3>
+      {detail && <p className="mt-1.5 text-[14.5px] text-ax-text-2">{detail}</p>}
+      {footer && <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ax-line pt-4 text-[13.5px] text-ax-muted">{footer}</div>}
     </Link>
   )
 }
@@ -67,9 +67,9 @@ function CardHead({ subject, code }) {
   return (
     <div className="flex items-start justify-between gap-4">
       <SubjectFigure subject={subject} />
-      <span className="flex items-center gap-2 font-mono text-[12px] text-[#8C877A]">
+      <span className="flex items-center gap-2 font-mono text-[12px] text-ax-muted">
         {code}
-        <ArrowUpRight className="size-3.5 text-[#5B5850] transition-colors group-hover:text-[#A7B1D4]" strokeWidth={1.6} />
+        <ArrowUpRight className="size-3.5 text-ax-faint-2 transition-colors group-hover:text-ax-peri-soft" strokeWidth={1.6} />
       </span>
     </div>
   )
@@ -111,14 +111,14 @@ function SubjectCard({ area }) {
   const shown = "opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto"
   const hidden = "group-hover:opacity-0 group-focus-within:opacity-0 [@media(hover:none)]:opacity-0"
   return (
-    <div className="group relative flex min-h-[236px] flex-col rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-7 transition-[border-color,background-color] duration-200 hover:border-[#433F37] hover:bg-[#211F1B]">
+    <div className="group relative flex min-h-[236px] flex-col rounded-2xl border border-ax-line bg-ax-surface p-7 transition-[border-color,background-color] duration-200 hover:border-ax-line-strong hover:bg-ax-surface-2">
       <Link href={`/areas/${area.slug}`} className="absolute inset-0 rounded-2xl" aria-label={`Open ${area.name}`} />
       <CardHead subject={area} code={subjectCode(area)} />
-      <h3 className="mt-auto pt-8 text-[24px] font-semibold leading-[1.08] tracking-[-0.01em] text-[#ECE8DF]">{area.name}</h3>
+      <h3 className="mt-auto pt-8 text-[24px] font-semibold leading-[1.08] tracking-[-0.01em] text-ax-text">{area.name}</h3>
       <div className="relative mt-1.5">
         <div className={`transition-opacity duration-200 ${hidden}`}>
-          <p className="truncate text-[14.5px] text-[#ADA898]" title={summary}>{summary}</p>
-          <div className="mt-6 flex items-center gap-x-4 whitespace-nowrap border-t border-[#2E2C26] pt-4 text-[13.5px] text-[#8C877A]">
+          <p className="truncate text-[14.5px] text-ax-text-2" title={summary}>{summary}</p>
+          <div className="mt-6 flex items-center gap-x-4 whitespace-nowrap border-t border-ax-line pt-4 text-[13.5px] text-ax-muted">
             <span>{area.courses.length} {area.courses.length === 1 ? "course" : "courses"}</span>
             <span className="ml-auto">
               <StatusDot tone={running ? "on" : "off"}>{running ? `${running} running` : "Not running"}</StatusDot>
@@ -131,7 +131,7 @@ function SubjectCard({ area }) {
               key={course.id}
               href={`/subjects/${course.slug}`}
               title={course.title || course.name}
-              className="rounded-full border border-[#433F37] bg-[#211F1B] px-2.5 py-1 text-[12.5px] text-[#ADA898] transition-colors hover:border-[#8D9AC4]/60 hover:text-[#ECE8DF] focus-visible:border-[#8D9AC4]/60 focus-visible:text-[#ECE8DF] focus-visible:outline-none"
+              className="rounded-full border border-ax-line-strong bg-ax-surface-2 px-2.5 py-1 text-[12.5px] text-ax-text-2 transition-colors hover:border-ax-peri/60 hover:text-ax-text focus-visible:border-ax-peri/60 focus-visible:text-ax-text focus-visible:outline-none"
             >
               {shortCourse(course, area)}
             </Link>
@@ -177,26 +177,26 @@ export default function DashboardPage() {
   const role = me?.head_coordinator ? "Head Coordinator" : teaching.length ? "Teacher" : learning.length ? "Student" : null
 
   return (
-    <main className="min-h-[calc(100vh-64px)] bg-[#1B1A16] px-6 pb-20 pt-14 text-[#ECE8DF] md:px-12 lg:px-16">
+    <main className="min-h-[calc(100vh-64px)] bg-ax-page px-6 pb-20 pt-14 text-ax-text md:px-12 lg:px-16">
       <section className="ax-rise mx-auto w-full max-w-6xl">
-        <p className="font-mono text-[12.5px] text-[#8C877A]" suppressHydrationWarning>
+        <p className="font-mono text-[12.5px] text-ax-muted" suppressHydrationWarning>
           {today()}
           {organisation ? ` · ${organisation}` : ""}
           {role ? ` · ${role}` : ""}
         </p>
-        <h1 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]" suppressHydrationWarning>
-          {greeting()} <span className="bg-gradient-to-r from-[#6F80CC] via-[#9AA8E0] to-[#C6CEF2] bg-clip-text text-transparent">{auth.username || "there"}.</span>
+        <h1 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-ax-text" suppressHydrationWarning>
+          {greeting()} <span className="bg-gradient-to-r from-ax-peri-deep via-ax-peri-soft to-ax-peri-4 bg-clip-text text-transparent">{auth.username || "there"}.</span>
         </h1>
         {summary({ areas, teaching, learning, waiting }) && (
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#ADA898]">{summary({ areas, teaching, learning, waiting })}</p>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ax-text-2">{summary({ areas, teaching, learning, waiting })}</p>
         )}
 
         {!!waiting.length && (
-          <div className="mt-12 flex gap-4 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-6">
-            <span className="mt-2.5 size-2 shrink-0 rounded-full bg-[#FECA36]" aria-hidden />
+          <div className="mt-12 flex gap-4 rounded-2xl border border-ax-line bg-ax-surface p-6">
+            <span className="mt-2.5 size-2 shrink-0 rounded-full bg-ax-mark" aria-hidden />
             <div>
-              <p className="text-[17px] text-[#ECE8DF] font-semibold">You&apos;re signed up. Your class is on its way.</p>
-              <p className="mt-1.5 max-w-2xl text-[14.5px] leading-relaxed text-[#ADA898]">
+              <p className="text-[17px] text-ax-text font-semibold">You&apos;re signed up. Your class is on its way.</p>
+              <p className="mt-1.5 max-w-2xl text-[14.5px] leading-relaxed text-ax-text-2">
                 You joined {waiting.map((w) => w.title).join(", ")} from Canvas. Your teacher will add you to your class
                 soon, and it will appear here.
               </p>

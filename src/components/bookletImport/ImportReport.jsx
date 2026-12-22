@@ -15,7 +15,7 @@ function Group({ group, tone }) {
           <li key={`${row.path}-${row.start_line}-${index}`}>
             {row.path}, {lineRange(row)}
             {row.diagrams ? `, ${plural(row.diagrams, "diagram")}` : ""}
-            {row.excerpt && <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-black/30 p-2 text-[12px]">{row.excerpt}</pre>}
+            {row.excerpt && <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-ax-sink/30 p-2 text-[12px]">{row.excerpt}</pre>}
           </li>
         ))}
       </ul>
@@ -30,18 +30,18 @@ export function ImportReport({ batch }) {
   return (
     <div className="grid gap-4">
       {batch.warnings.map((warning) => (
-        <p className="rounded-[6px] border border-[#433F37] bg-[#24221E] px-4 py-3 text-[13px] text-[#ECE8DF]" key={warning.message}>{warning.message}</p>
+        <p className="rounded-[6px] border border-ax-line-strong bg-ax-raised px-4 py-3 text-[13px] text-ax-text" key={warning.message}>{warning.message}</p>
       ))}
       {attention.length > 0 && (
         <section className="grid gap-2">
-          <h2 className="text-[15px] font-semibold text-[#ECE8DF]">Check these: they were found but not imported</h2>
-          {attention.map((group) => <Group group={group} key={`${group.what}-${group.reason}`} tone="border-[#433F37] bg-[#24221E] text-[#ECE8DF]" />)}
+          <h2 className="text-[15px] font-semibold text-ax-text">Check these: they were found but not imported</h2>
+          {attention.map((group) => <Group group={group} key={`${group.what}-${group.reason}`} tone="border-ax-line-strong bg-ax-raised text-ax-text" />)}
         </section>
       )}
-      <details className="rounded-2xl border border-[#2E2C26]/55 px-4">
-        <summary className="cursor-pointer py-3 text-[14px] text-[#ADA898]">What was left out, and why</summary>
+      <details className="rounded-2xl border border-ax-line/55 px-4">
+        <summary className="cursor-pointer py-3 text-[14px] text-ax-text-2">What was left out, and why</summary>
         <div className="grid gap-2 pb-4">
-          {rest.map((group) => <Group group={group} key={`${group.disposition}-${group.what}-${group.reason}`} tone="border-[#2E2C26]/55 text-[#ADA898]" />)}
+          {rest.map((group) => <Group group={group} key={`${group.disposition}-${group.what}-${group.reason}`} tone="border-ax-line/55 text-ax-text-2" />)}
         </div>
       </details>
     </div>

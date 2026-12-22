@@ -35,12 +35,12 @@ function AddByEmail({ cls, onAdded }) {
   }
 
   const field =
-    "w-full rounded-xl border border-[#433F37] bg-[#1B1A16] px-4 py-3 text-[15px] text-[#ECE8DF] outline-none placeholder:text-[#5B5850] focus:border-[#8D9AC4]/50"
+    "w-full rounded-xl border border-ax-line-strong bg-ax-page px-4 py-3 text-[15px] text-ax-text outline-none placeholder:text-ax-faint-2 focus:border-ax-peri/50"
 
   return (
-    <div className="rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-6">
-      <p className="text-[16px] text-[#ECE8DF] font-semibold">Add people by email</p>
-      <p className="mt-1 text-[13px] leading-relaxed text-[#8C877A]">They need an Atlas account first.</p>
+    <div className="rounded-2xl border border-ax-line bg-ax-surface p-6">
+      <p className="text-[16px] text-ax-text font-semibold">Add people by email</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-ax-muted">They need an Atlas account first.</p>
       <textarea
         className={cn(field, "mt-4 min-h-[96px] resize-y font-mono text-[13px]")}
         placeholder={"student@school.edu.au\nanother@school.edu.au"}
@@ -63,7 +63,7 @@ function AddByEmail({ cls, onAdded }) {
       {!!results.length && (
         <ul className="mt-4 grid gap-1 text-[13px]">
           {results.map((r) => (
-            <li key={r.email} className={r.ok ? "text-[#9DBF98]" : "text-[#E5A49B]"}>
+            <li key={r.email} className={r.ok ? "text-ax-good" : "text-ax-bad"}>
               <span className="font-mono">{r.email}</span>: {r.text}
             </li>
           ))}
@@ -74,7 +74,7 @@ function AddByEmail({ cls, onAdded }) {
 }
 
 const inputCls =
-  "w-full rounded-xl border border-[#433F37] bg-[#1F1D19] px-4 py-2.5 text-[14px] text-[#ECE8DF] outline-none placeholder:text-[#5B5850] focus:border-[#8D9AC4]/50"
+  "w-full rounded-xl border border-ax-line-strong bg-ax-surface px-4 py-2.5 text-[14px] text-ax-text outline-none placeholder:text-ax-faint-2 focus:border-ax-peri/50"
 
 /** Students on the course's list (from Canvas) who are not in this class yet: tick or add one at a time. */
 function FromCourse({ cls, onAdded }) {
@@ -114,32 +114,32 @@ function FromCourse({ cls, onAdded }) {
   }
 
   return (
-    <div className="rounded-2xl border border-[#8D9AC4]/25 bg-[#8D9AC4]/[0.04] p-6">
-      <p className="text-[16px] text-[#ECE8DF] font-semibold">Add from {cls.course.title}</p>
-      <p className="mt-1 text-[13px] leading-relaxed text-[#8C877A]">
+    <div className="rounded-2xl border border-ax-peri/25 bg-ax-peri/[0.04] p-6">
+      <p className="text-[16px] text-ax-text font-semibold">Add from {cls.course.title}</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-ax-muted">
         Students who joined the course from Canvas.
       </p>
       <div className="relative mt-4">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#5B5850]" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ax-faint-2" />
         <input className={cn(inputCls, "pl-9")} placeholder="Search by name or email" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
-      <label className="mt-3 inline-flex items-center gap-2 text-[13px] text-[#8C877A]">
+      <label className="mt-3 inline-flex items-center gap-2 text-[13px] text-ax-muted">
         <input type="checkbox" checked={onlyFree} onChange={(e) => setOnlyFree(e.target.checked)} />
         Only students without a class
       </label>
-      {error && <p className="mt-2 text-[13px] text-[#E5A49B]">{error}</p>}
+      {error && <p className="mt-2 text-[13px] text-ax-bad">{error}</p>}
       {!data ? (
-        <Loader2 className="mt-4 size-5 animate-spin text-[#8C877A]" />
+        <Loader2 className="mt-4 size-5 animate-spin text-ax-muted" />
       ) : !shown.length ? (
-        <p className="mt-4 text-[13px] text-[#8C877A]">{all.length ? "Nobody matches." : "Everyone on the list is already in this class."}</p>
+        <p className="mt-4 text-[13px] text-ax-muted">{all.length ? "Nobody matches." : "Everyone on the list is already in this class."}</p>
       ) : (
-        <ul className="mt-3 max-h-[360px] divide-y divide-[#2E2C26] overflow-auto rounded-xl border border-[#2E2C26]">
+        <ul className="mt-3 max-h-[360px] divide-y divide-ax-line overflow-auto rounded-xl border border-ax-line">
           {shown.map((s) => (
             <li key={s.id} className="flex items-center gap-3 px-3 py-2.5">
               <input type="checkbox" checked={picked.has(s.user.id)} onChange={() => toggle(s.user.id)} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] text-[#ECE8DF]">{s.user.name}</p>
-                <p className="truncate text-[12px] text-[#8C877A]">
+                <p className="truncate text-[14px] text-ax-text">{s.user.name}</p>
+                <p className="truncate text-[12px] text-ax-muted">
                   {s.user.email || s.user.username}
                   {!!s.classes.length && ` · in ${s.classes.map((c) => c.code).join(", ")}`}
                 </p>
@@ -148,7 +148,7 @@ function FromCourse({ cls, onAdded }) {
                 type="button"
                 disabled={busy}
                 onClick={() => add([s.user.id])}
-                className="rounded-lg p-1.5 text-[#8D9AC4] hover:bg-[#8D9AC4]/10 disabled:opacity-40"
+                className="rounded-lg p-1.5 text-ax-peri hover:bg-ax-peri/10 disabled:opacity-40"
                 aria-label={`Add ${s.user.name}`}
               >
                 <Plus className="size-4" />
@@ -193,30 +193,30 @@ function AssignTeacher({ cls, onAdded }) {
   }
 
   return (
-    <div className="rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-6">
-      <p className="text-[16px] text-[#ECE8DF] font-semibold">Assign a teacher</p>
-      <p className="mt-1 text-[13px] text-[#8C877A]">Anyone with an Atlas account, including you.</p>
+    <div className="rounded-2xl border border-ax-line bg-ax-surface p-6">
+      <p className="text-[16px] text-ax-text font-semibold">Assign a teacher</p>
+      <p className="mt-1 text-[13px] text-ax-muted">Anyone with an Atlas account, including you.</p>
       <div className="relative mt-4">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#5B5850]" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ax-faint-2" />
         <input className={cn(inputCls, "pl-9")} placeholder="Name or email" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
       {term.length >= 2 && (
-        <ul className="mt-2 divide-y divide-[#2E2C26] rounded-xl border border-[#2E2C26]">
+        <ul className="mt-2 divide-y divide-ax-line rounded-xl border border-ax-line">
           {(data?.people || []).map((p) => (
             <li key={p.id}>
-              <button type="button" onClick={() => assign(p)} className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-white/[0.03]">
+              <button type="button" onClick={() => assign(p)} className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-ax-tint/[0.03]">
                 <span className="min-w-0">
-                  <span className="block truncate text-[14px] text-[#ECE8DF]">{p.name}</span>
-                  <span className="block truncate text-[12px] text-[#8C877A]">{p.email || p.username}</span>
+                  <span className="block truncate text-[14px] text-ax-text">{p.name}</span>
+                  <span className="block truncate text-[12px] text-ax-muted">{p.email || p.username}</span>
                 </span>
-                <UserPlus className="size-4 shrink-0 text-[#8D9AC4]" />
+                <UserPlus className="size-4 shrink-0 text-ax-peri" />
               </button>
             </li>
           ))}
-          {data && !data.people.length && <li className="px-3 py-2.5 text-[13px] text-[#8C877A]">Nobody found.</li>}
+          {data && !data.people.length && <li className="px-3 py-2.5 text-[13px] text-ax-muted">Nobody found.</li>}
         </ul>
       )}
-      {message && <p className="mt-3 text-[13px] text-[#9DBF98]">{message}</p>}
+      {message && <p className="mt-3 text-[13px] text-ax-good">{message}</p>}
     </div>
   )
 }
@@ -224,15 +224,15 @@ function AssignTeacher({ cls, onAdded }) {
 function Row({ m, cls, busy, onRemove }) {
   const removable = m.is_active && (m.role === "student" || cls.can_add_teachers)
   return (
-    <tr className={cn("border-t border-[#2E2C26]", !m.is_active && "opacity-50")}>
+    <tr className={cn("border-t border-ax-line", !m.is_active && "opacity-50")}>
       <td className="px-5 py-3">
-        <p className="text-[#ECE8DF]">{m.user.name}</p>
-        <p className="text-[12px] text-[#8C877A]">{m.user.email || m.user.username}</p>
+        <p className="text-ax-text">{m.user.name}</p>
+        <p className="text-[12px] text-ax-muted">{m.user.email || m.user.username}</p>
       </td>
       <td className="px-5 py-3">
         <Pill tone={m.source === "canvas" ? "accent" : "muted"}>{m.source === "canvas" ? "Canvas" : "Manual"}</Pill>
       </td>
-      <td className="px-5 py-3 text-[13px] text-[#89867E]">
+      <td className="px-5 py-3 text-[13px] text-ax-muted">
         {m.is_active ? `Since ${formatDate(m.added_at)}` : `Left ${formatDate(m.ended_at)}`}
       </td>
       <td className="px-5 py-3 text-right">
@@ -248,7 +248,7 @@ function Row({ m, cls, busy, onRemove }) {
 
 function Table({ rows, ...rest }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#2E2C26]">
+    <div className="overflow-hidden rounded-2xl border border-ax-line">
       <table className="w-full text-left text-[14px]">
         <tbody>
           {rows.map((m) => (
@@ -287,10 +287,10 @@ function Roster({ cls }) {
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
       <div className="min-w-0">
-        {error && <p className="mb-4 text-[13px] text-[#E5A49B]">{error}</p>}
+        {error && <p className="mb-4 text-[13px] text-ax-bad">{error}</p>}
         <SectionTitle
           action={
-            <label className="inline-flex items-center gap-2 text-[13px] text-[#8C877A]">
+            <label className="inline-flex items-center gap-2 text-[13px] text-ax-muted">
               <input type="checkbox" checked={showEnded} onChange={(event) => setShowEnded(event.target.checked)} />
               Show people who left
             </label>
@@ -299,7 +299,7 @@ function Roster({ cls }) {
           Students · {students.filter((m) => m.is_active).length}
         </SectionTitle>
         {!data ? (
-          <Loader2 className="size-6 animate-spin text-[#8C877A]" />
+          <Loader2 className="size-6 animate-spin text-ax-muted" />
         ) : students.length ? (
           <Table rows={students} cls={cls} busy={busy} onRemove={remove} />
         ) : (
@@ -309,7 +309,7 @@ function Roster({ cls }) {
         )}
         <div className="mt-10">
           <SectionTitle>Teachers · {teachers.filter((m) => m.is_active).length}</SectionTitle>
-          {teachers.length ? <Table rows={teachers} cls={cls} busy={busy} onRemove={remove} /> : <p className="text-[14px] text-[#8C877A]">No teacher assigned to this class directly.</p>}
+          {teachers.length ? <Table rows={teachers} cls={cls} busy={busy} onRemove={remove} /> : <p className="text-[14px] text-ax-muted">No teacher assigned to this class directly.</p>}
         </div>
       </div>
       <div className="grid content-start gap-5">

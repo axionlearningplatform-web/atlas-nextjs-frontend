@@ -27,15 +27,15 @@ function Showcase() {
   }, [])
 
   return (
-    <aside className="relative hidden min-h-svh flex-col justify-between border-r border-[#2E2C26] bg-[#161511] px-12 py-10 lg:flex xl:px-16">
+    <aside className="relative hidden min-h-svh flex-col justify-between border-r border-ax-line bg-ax-sidebar px-12 py-10 lg:flex xl:px-16">
       <Link href="/login" className="flex w-fit items-center" aria-label="ACE Atlas">
         <BrandLockup />
       </Link>
 
       <div className="ax-rise max-w-[36rem]">
-        <h2 className="text-[clamp(1.9rem,2.8vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]">
+        <h2 className="text-[clamp(1.9rem,2.8vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-ax-text">
           Practise with intent.
-          <span className="block text-[#A7B1D4]">See where you stand.</span>
+          <span className="block text-ax-peri-soft">See where you stand.</span>
         </h2>
 
         <div className="relative mt-14 h-[190px]" aria-live="off">
@@ -50,8 +50,8 @@ function Showcase() {
             >
               <SubjectFigure subject={{ slug: item.slug }} lit={position === index} className="h-[78px]" />
               <figcaption className="mt-6">
-                <p className="font-mono text-[12.5px] text-[#8C877A]">Fig. {position + 1} · {item.name}</p>
-                <p className="mt-2 max-w-[26rem] text-[16px] leading-relaxed text-[#ADA898]">{item.line}</p>
+                <p className="font-mono text-[12.5px] text-ax-muted">Fig. {position + 1} · {item.name}</p>
+                <p className="mt-2 max-w-[26rem] text-[16px] leading-relaxed text-ax-text-2">{item.line}</p>
               </figcaption>
             </figure>
           ))}
@@ -64,7 +64,7 @@ function Showcase() {
             <button
               type="button"
               onClick={() => setIndex(position)}
-              className={cn("transition-colors duration-500", position === index ? "text-[#ECE8DF]" : "text-[#8C877A] hover:text-[#ADA898]")}
+              className={cn("transition-colors duration-500", position === index ? "text-ax-text" : "text-ax-muted hover:text-ax-text-2")}
             >
               {item.name}
             </button>
@@ -78,7 +78,7 @@ function Showcase() {
 // The frame around login and signup: what Atlas is on the left (large screens), the form on the right.
 export default function AuthFrame({ title, subtitle, children, footer }) {
   return (
-    <main className="grid min-h-svh bg-[#1B1A16] text-[#ECE8DF] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+    <main className="grid min-h-svh bg-ax-page text-ax-text lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       <Showcase />
       <div className="flex min-h-svh flex-col px-6 py-10 sm:px-10">
         <Link href="/login" className="flex w-fit items-center lg:hidden" aria-label="ACE Atlas">
@@ -86,10 +86,10 @@ export default function AuthFrame({ title, subtitle, children, footer }) {
         </Link>
         <div className="flex flex-1 items-center justify-center py-12">
           <section className="ax-rise w-full max-w-[380px]">
-            <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.01em] text-[#ECE8DF]">{title}</h1>
-            {subtitle && <p className="mt-2 text-[15px] text-[#8C877A]">{subtitle}</p>}
+            <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.01em] text-ax-text">{title}</h1>
+            {subtitle && <p className="mt-2 text-[15px] text-ax-muted">{subtitle}</p>}
             {children}
-            {footer && <p className="mt-8 text-[14px] text-[#8C877A]">{footer}</p>}
+            {footer && <p className="mt-8 text-[14px] text-ax-muted">{footer}</p>}
           </section>
         </div>
       </div>
@@ -101,11 +101,11 @@ export function AuthInput(props) {
   return (
     <input
       {...props}
-      className="h-12 w-full rounded-xl border border-[#2E2C26] bg-[#1F1D19] px-4 text-[15px] text-[#ECE8DF] outline-none transition-colors placeholder:text-[#6B675D] focus:border-[#8D9AC4]/60"
+      className="h-12 w-full rounded-xl border border-ax-line bg-ax-surface px-4 text-[15px] text-ax-text outline-none transition-colors placeholder:text-ax-faint focus:border-ax-peri/60"
     />
   )
 }
 
-export const AUTH_LABEL = "text-[13.5px] text-[#ADA898]"
-export const AUTH_SUBMIT = "mt-2 h-12 w-full rounded-xl bg-[#ECE8DF] text-[15px] font-medium text-[#1B1A16] transition-colors hover:bg-[#F7F4EE] disabled:opacity-60"
-export const AUTH_LINK = "font-medium text-[#A7B1D4] hover:text-[#C3CAE4]"
+export const AUTH_LABEL = "text-[13.5px] text-ax-text-2"
+export const AUTH_SUBMIT = "mt-2 h-12 w-full rounded-xl bg-ax-text text-[15px] font-medium text-ax-page transition-colors hover:bg-ax-text-max disabled:opacity-60"
+export const AUTH_LINK = "font-medium text-ax-peri-soft hover:text-ax-peri-4"

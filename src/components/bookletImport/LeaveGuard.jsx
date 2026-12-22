@@ -72,21 +72,21 @@ export function useLeaveGuard({ dirty, listed, onSave }) {
 
   // On the body: the page's entrance animation leaves a transform that would trap a fixed overlay.
   const dialog = pending && createPortal(
-    <div className="ax-fade fixed inset-0 z-[80] flex items-center justify-center bg-black/55 px-6" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && !saving && setPending(null)}>
-      <div role="alertdialog" aria-modal="true" aria-labelledby="leave-title" className="w-full max-w-md rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-6 shadow-2xl shadow-black/50">
-        <p id="leave-title" className="text-[17px] font-semibold text-[#ECE8DF]">Save this scrape before leaving?</p>
-        <p className="mt-1.5 text-[13.5px] text-[#8C877A]">
+    <div className="ax-fade fixed inset-0 z-[80] flex items-center justify-center bg-ax-scrim/55 px-6" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && !saving && setPending(null)}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="leave-title" className="w-full max-w-md rounded-2xl border border-ax-line bg-ax-surface p-6 shadow-2xl shadow-ax-shadow/50">
+        <p id="leave-title" className="text-[17px] font-semibold text-ax-text">Save this scrape before leaving?</p>
+        <p className="mt-1.5 text-[13.5px] text-ax-muted">
           {listed ? "Your latest selections and decisions are not saved yet." : "Unsaved scrapes are not listed, so you could not come back to this one."}
         </p>
-        {error && <p className="mt-3 text-[13px] text-[#E5A49B]" role="alert">{error}</p>}
+        {error && <p className="mt-3 text-[13px] text-ax-bad" role="alert">{error}</p>}
         <div className="mt-6 flex flex-wrap justify-end gap-2">
-          <button type="button" disabled={saving} onClick={() => setPending(null)} className="h-10 rounded-xl px-4 text-[13.5px] text-[#ADA898] hover:text-[#ECE8DF]">
+          <button type="button" disabled={saving} onClick={() => setPending(null)} className="h-10 rounded-xl px-4 text-[13.5px] text-ax-text-2 hover:text-ax-text">
             Stay
           </button>
-          <button type="button" disabled={saving} onClick={() => go(pending)} className="h-10 rounded-xl border border-[#433F37] px-4 text-[13.5px] text-[#ADA898] hover:border-[#5A554B] hover:text-[#ECE8DF]">
+          <button type="button" disabled={saving} onClick={() => go(pending)} className="h-10 rounded-xl border border-ax-line-strong px-4 text-[13.5px] text-ax-text-2 hover:border-ax-line-5 hover:text-ax-text">
             Leave without saving
           </button>
-          <button type="button" disabled={saving} onClick={saveAndLeave} className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#ECE8DF] bg-[#ECE8DF] px-4 text-[13.5px] font-medium text-[#1B1A16] hover:bg-[#F7F4EE] disabled:opacity-60">
+          <button type="button" disabled={saving} onClick={saveAndLeave} className="inline-flex h-10 items-center gap-2 rounded-xl border border-ax-text bg-ax-text px-4 text-[13.5px] font-medium text-ax-page hover:bg-ax-text-max disabled:opacity-60">
             {saving && <Loader2 className="size-4 animate-spin" />} Save and leave
           </button>
         </div>

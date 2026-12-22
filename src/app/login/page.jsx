@@ -64,14 +64,14 @@ export default function LoginPage() {
         <button
           type="button"
           disabled
-          className="flex h-12 w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl border border-[#2E2C26] text-[14.5px] font-medium text-[#8C877A] opacity-70"
+          className="flex h-12 w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl border border-ax-line text-[14.5px] font-medium text-ax-muted opacity-70"
         >
           <GoogleIcon />
           Continue with Google
         </button>
 
-        <div className="flex items-center gap-3 text-[12.5px] text-[#6B675D]" aria-hidden>
-          <span className="h-px flex-1 bg-[#2E2C26]" />or<span className="h-px flex-1 bg-[#2E2C26]" />
+        <div className="flex items-center gap-3 text-[12.5px] text-ax-faint" aria-hidden>
+          <span className="h-px flex-1 bg-ax-line" />or<span className="h-px flex-1 bg-ax-line" />
         </div>
 
         <label className="grid gap-2">
@@ -82,14 +82,14 @@ export default function LoginPage() {
         <label className="grid gap-2">
           <span className="flex items-center justify-between gap-3">
             <span className={AUTH_LABEL}>Password</span>
-            <a className="text-[13px] text-[#8C877A] hover:text-[#ADA898]" href="#">
+            <a className="text-[13px] text-ax-muted hover:text-ax-text-2" href="#">
               Forgot password?
             </a>
           </span>
           <AuthInput autoComplete="current-password" name="password" required type="password" />
         </label>
 
-        {message && <p className="text-[13px] text-[#EDBDB5]" role="alert">{message}</p>}
+        {message && <p className="text-[13px] text-ax-bad-soft" role="alert">{message}</p>}
 
         <button className={AUTH_SUBMIT} disabled={isSubmitting} type="submit">
           {isSubmitting ? "Signing in…" : "Sign in"}

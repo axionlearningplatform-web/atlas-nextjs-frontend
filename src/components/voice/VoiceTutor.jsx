@@ -55,7 +55,7 @@ function Waveform({ levels }) {
       {bars.map((level, i) => (
         <span
           key={i}
-          className="w-[3px] rounded-full bg-[#8D9AC4]"
+          className="w-[3px] rounded-full bg-ax-peri"
           style={{ height: `${Math.max(3, Math.round(level * 20))}px`, opacity: 0.45 + level * 0.55 }}
         />
       ))}
@@ -73,13 +73,13 @@ function CountdownRing({ fraction, size = 92 }) {
   const circumference = 2 * Math.PI * radius
   return (
     <svg className="pointer-events-none absolute inset-0 -rotate-90" width={size} height={size} aria-hidden>
-      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="3" />
+      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="var(--ax-line)" strokeWidth="3" />
       <circle
         cx={size / 2}
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke={fraction < 0.2 ? "#E5A49B" : "#A7B1D4"}
+        stroke={fraction < 0.2 ? "var(--ax-bad)" : "var(--ax-peri-soft)"}
         strokeWidth="3"
         strokeLinecap="round"
         strokeDasharray={circumference}
@@ -99,7 +99,7 @@ function Orb({ state, level = 0, fraction = null, onClick, disabled, label }) {
         {fraction !== null && <CountdownRing fraction={fraction} />}
         {active && (
           <span
-            className="absolute inset-[10px] rounded-full bg-[#8D9AC4]/20"
+            className="absolute inset-[10px] rounded-full bg-ax-peri/20"
             style={{ transform: `scale(${scale + 0.12})`, transition: "transform 120ms ease-out" }}
           />
         )}
@@ -111,10 +111,10 @@ function Orb({ state, level = 0, fraction = null, onClick, disabled, label }) {
           className={cn(
             "relative flex size-[68px] items-center justify-center rounded-full border transition-colors",
             state === "listening"
-              ? "border-[#A8B2DD] bg-[#ECE8DF] text-[#191610]"
+              ? "border-ax-peri-soft bg-ax-text text-ax-on-strong"
               : state === "speaking"
-                ? "border-[#8D9AC4]/70 bg-[#27241E] text-[#BAC2E0]"
-                : "border-[#4A463D]/55 bg-[#8D9AC4]/12 text-[#A7B1D4] hover:bg-[#8D9AC4]/20",
+                ? "border-ax-peri/70 bg-ax-raised-2 text-ax-peri-3"
+                : "border-ax-line-4/55 bg-ax-peri/12 text-ax-peri-soft hover:bg-ax-peri/20",
             disabled && "cursor-default opacity-70"
           )}
           style={active ? { transform: `scale(${scale})`, transition: "transform 120ms ease-out" } : undefined}
@@ -130,7 +130,7 @@ function Orb({ state, level = 0, fraction = null, onClick, disabled, label }) {
           )}
         </button>
       </div>
-      <p className="h-4 text-[12px] text-[#8C877A]">{label}</p>
+      <p className="h-4 text-[12px] text-ax-muted">{label}</p>
     </div>
   )
 }
@@ -143,8 +143,8 @@ function Bubble({ role, children, muted = false }) {
         className={cn(
           "max-w-[85%] rounded-[10px] px-4 py-2.5 text-[14px] leading-relaxed",
           student
-            ? "rounded-br-[3px] border border-[#8D9AC4]/25 bg-[#8D9AC4]/12 text-[#EAE6DD]"
-            : "rounded-bl-[3px] border border-[#2E2C26] bg-[#161511] text-[#D4D0C8]",
+            ? "rounded-br-[3px] border border-ax-peri/25 bg-ax-peri/12 text-ax-text"
+            : "rounded-bl-[3px] border border-ax-line bg-ax-sidebar text-ax-text-c",
           muted && "opacity-70"
         )}
       >
@@ -160,7 +160,7 @@ function SpeechModelStatus({ state }) {
   const failed = parts.find((part) => part.status === "error")
   if (failed) {
     return (
-      <p className="border-b border-[#2E2C26] px-5 py-2 text-[12px] text-[#8D9AC4]">
+      <p className="border-b border-ax-line px-5 py-2 text-[12px] text-ax-peri">
         On-device speech could not load ({failed.error || "unknown error"}). You can still type your answers.
       </p>
     )
@@ -170,13 +170,13 @@ function SpeechModelStatus({ state }) {
   const total = parts.reduce((sum, part) => sum + (part.total || 0), 0)
   const percent = total ? Math.min(100, Math.round((loaded / total) * 100)) : 0
   return (
-    <div className="border-b border-[#2E2C26] px-5 py-2.5">
-      <div className="flex items-center justify-between text-[12px] text-[#8C877A]">
+    <div className="border-b border-ax-line px-5 py-2.5">
+      <div className="flex items-center justify-between text-[12px] text-ax-muted">
         <span>Getting the free speech recognition ready (first time on this device only)…</span>
         <span>{total ? `${Math.round(loaded / 1e6)} / ${Math.round(total / 1e6)} MB` : ""}</span>
       </div>
-      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/[0.06]">
-        <div className="h-full rounded-full bg-[#8D9AC4] transition-[width] duration-300" style={{ width: `${percent}%` }} />
+      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-ax-tint/[0.06]">
+        <div className="h-full rounded-full bg-ax-peri transition-[width] duration-300" style={{ width: `${percent}%` }} />
       </div>
     </div>
   )
@@ -188,7 +188,7 @@ function ThinkingDots() {
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="size-1.5 animate-bounce rounded-full bg-[#8C877A]"
+          className="size-1.5 animate-bounce rounded-full bg-ax-muted"
           style={{ animationDelay: `${i * 140}ms` }}
         />
       ))}
@@ -482,21 +482,21 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
 
   if (configError) {
     return (
-      <div className="rounded-lg border border-[#2E2C26] bg-[#1F1D19] p-5 text-[13px] text-[#8D9AC4]">
+      <div className="rounded-lg border border-ax-line bg-ax-surface p-5 text-[13px] text-ax-peri">
         Could not load the voice tutor. Refresh the page to try again.
       </div>
     )
   }
   if (!config) {
     return (
-      <div className="flex h-40 items-center justify-center rounded-lg border border-[#2E2C26] bg-[#1F1D19]">
-        <Loader2 className="size-5 animate-spin text-[#8C877A]" />
+      <div className="flex h-40 items-center justify-center rounded-lg border border-ax-line bg-ax-surface">
+        <Loader2 className="size-5 animate-spin text-ax-muted" />
       </div>
     )
   }
   if (config.enabled === false) {
     return (
-      <div className="rounded-lg border border-[#2E2C26] bg-[#1F1D19] p-5 text-[13px] text-[#959189]">
+      <div className="rounded-lg border border-ax-line bg-ax-surface p-5 text-[13px] text-ax-muted-2">
         The voice tutor is unavailable while AI marking is switched off.
       </div>
     )
@@ -565,10 +565,10 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
           : 0.05
 
   return (
-    <div className="overflow-hidden rounded-[6px] border border-[#2E2C26] bg-[#1F1D19]">
-      <div className="flex flex-wrap items-center gap-3 border-b border-[#2E2C26] px-5 py-3">
-        <p className="text-[12.5px] font-medium text-[#A7B1D4]">Teach it back</p>
-        <span className="rounded-full border border-[#433F37] px-2.5 py-0.5 text-[11.5px] text-[#8C877A]">
+    <div className="overflow-hidden rounded-[6px] border border-ax-line bg-ax-surface">
+      <div className="flex flex-wrap items-center gap-3 border-b border-ax-line px-5 py-3">
+        <p className="text-[12.5px] font-medium text-ax-peri-soft">Teach it back</p>
+        <span className="rounded-full border border-ax-line-strong px-2.5 py-0.5 text-[11.5px] text-ax-muted">
           {mode === "live"
             ? `Live voice · ${config.live_model || "GPT-Live"}`
             : `${!canDictate ? "Typed" : streaming ? "Live transcription" : "On-device transcription"} · ${
@@ -585,13 +585,13 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
             }}
             aria-label={speakReplies ? "Mute spoken replies" : "Read replies aloud"}
             title={speakReplies ? "Replies are read aloud (tap to mute)" : "Replies are muted (tap to read aloud)"}
-            className="inline-flex items-center gap-1 rounded-full border border-[#433F37] px-2 py-0.5 text-[11.5px] text-[#8C877A] transition-colors hover:text-[#A7B1D4]"
+            className="inline-flex items-center gap-1 rounded-full border border-ax-line-strong px-2 py-0.5 text-[11.5px] text-ax-muted transition-colors hover:text-ax-peri-soft"
           >
             {speakReplies ? <Volume2 className="size-3" /> : <VolumeX className="size-3" />}
             {speakReplies ? "Read aloud" : "Muted"}
           </button>
         )}
-        <span className="ml-auto text-[12px] text-[#8C877A]">
+        <span className="ml-auto text-[12px] text-ax-muted">
           {mode === "live" && liveOn
             ? `${formatClock(liveSeconds)} / ${formatClock(liveMax)}`
             : turn
@@ -601,7 +601,7 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
       </div>
 
       {streaming && ttsAvailable && (
-        <label className={cn("flex items-center gap-2.5 border-b border-[#2E2C26] px-5 py-2.5 text-[13px] text-[#CAC6BE]", started ? "opacity-60" : "cursor-pointer")}>
+        <label className={cn("flex items-center gap-2.5 border-b border-ax-line px-5 py-2.5 text-[13px] text-ax-text-d", started ? "opacity-60" : "cursor-pointer")}>
           <input
             type="checkbox"
             checked={earlyVoice}
@@ -616,10 +616,10 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
                 // private browsing: not remembered
               }
             }}
-            className="size-4 shrink-0 accent-[#8D9AC4]"
+            className="size-4 shrink-0 accent-ax-peri"
           />
           <span>
-            Start the voice early <span className="text-[#8C877A]">(quicker, but costs more)</span>
+            Start the voice early <span className="text-ax-muted">(quicker, but costs more)</span>
           </span>
         </label>
       )}
@@ -629,12 +629,12 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
       <div ref={scrollRef} className="max-h-[440px] min-h-[200px] space-y-3 overflow-y-auto px-5 py-5">
         {!started && (
           <div className="mx-auto max-w-[520px] py-4 text-center">
-            <p className="text-[16px] text-[#ECE8DF] font-semibold">Explain your answer out loud</p>
-            <p className="mt-2 text-[13px] leading-relaxed text-[#959189]">
+            <p className="text-[16px] text-ax-text font-semibold">Explain your answer out loud</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-ax-muted-2">
               Talk through how you would solve this question, as if teaching a friend. If your logic slips, you will
               get a question back instead of the answer. When your reasoning holds up, the conversation ends.
             </p>
-            <p className="mt-2 text-[12px] text-[#8C877A]">
+            <p className="mt-2 text-[12px] text-ax-muted">
               {mode === "live"
                 ? "Speak naturally; it replies as soon as you finish. Use the notepad below to plan first."
                 : `Up to ${maxSpeechSeconds} seconds per answer. ${
@@ -649,7 +649,7 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
         {messages.map((message) => (
           <Bubble key={message.id} role={message.role}>
             {message.role === "tutor" && MathText ? (
-              <MathText className="text-[14px] leading-relaxed text-[#D4D0C8] [&_.katex]:text-[#EAE6DD] [&_p]:my-0">
+              <MathText className="text-[14px] leading-relaxed text-ax-text-c [&_.katex]:text-ax-text [&_p]:my-0">
                 {message.text}
               </MathText>
             ) : (
@@ -663,12 +663,12 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
             {draft ? (
               <>
                 {draft}
-                <span className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-[#8D9AC4]" />
+                <span className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-ax-peri" />
               </>
             ) : (
               <span className="inline-flex items-center gap-3">
                 <Waveform levels={wave} />
-                <span className="text-[12px] italic text-[#8C877A]">{heard ? "Listening…" : "Speak now…"}</span>
+                <span className="text-[12px] italic text-ax-muted">{heard ? "Listening…" : "Speak now…"}</span>
               </span>
             )}
           </Bubble>
@@ -686,14 +686,14 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
           className={cn(
             "mx-5 mb-4 flex items-start gap-3 rounded-lg border px-4 py-3 text-[13px] leading-relaxed",
             outcome === "resolved"
-              ? "border-[#9DBF98]/25 bg-[#9DBF98]/[0.07] text-[#D5E4D2]"
-              : "border-[#8D9AC4]/25 bg-[#8D9AC4]/[0.07] text-[#e8d6c4]"
+              ? "border-ax-good/25 bg-ax-good/[0.07] text-ax-good-pale"
+              : "border-ax-peri/25 bg-ax-peri/[0.07] text-ax-sand"
           )}
         >
           {outcome === "resolved" ? (
-            <CircleCheck className="mt-0.5 size-4 shrink-0 text-[#9DBF98]" />
+            <CircleCheck className="mt-0.5 size-4 shrink-0 text-ax-good" />
           ) : (
-            <Lightbulb className="mt-0.5 size-4 shrink-0 text-[#A7B1D4]" />
+            <Lightbulb className="mt-0.5 size-4 shrink-0 text-ax-peri-soft" />
           )}
           <p className="flex-1">
             {outcome === "resolved"
@@ -714,7 +714,7 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
           <button
             type="button"
             onClick={reset}
-            className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-medium text-[#A7B1D4] underline-offset-2 hover:underline"
+            className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-medium text-ax-peri-soft underline-offset-2 hover:underline"
           >
             <RotateCcw className="size-3.5" />
             Start over
@@ -726,13 +726,13 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
 
       {(error || notice) && (
         <div className="mx-5 mb-4 flex items-start gap-2 text-[12px] leading-relaxed">
-          {error && <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-[#8D9AC4]" />}
-          <p className={cn("flex-1", error ? "text-[#8D9AC4]" : "text-[#8C877A]")}>{error || notice}</p>
+          {error && <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-ax-peri" />}
+          <p className={cn("flex-1", error ? "text-ax-peri" : "text-ax-muted")}>{error || notice}</p>
           {error && canRetry && mode === "chat" && (
             <button
               type="button"
               onClick={() => chatRef.current?.retry()}
-              className="shrink-0 font-medium text-[#A7B1D4] underline underline-offset-2"
+              className="shrink-0 font-medium text-ax-peri-soft underline underline-offset-2"
             >
               Try again
             </button>
@@ -741,9 +741,9 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
       )}
 
       {phase !== "done" && (
-        <div className="border-t border-[#2E2C26] px-5 py-5">
+        <div className="border-t border-ax-line px-5 py-5">
           {liveUnavailable ? (
-            <p className="text-center text-[13px] leading-relaxed text-[#8D9AC4]">
+            <p className="text-center text-[13px] leading-relaxed text-ax-peri">
               {liveSupportInfo.insecure
                 ? "Live voice needs a secure connection (https or localhost). Open the app on https, or set VOICE_MODE=chat."
                 : "This browser cannot run live voice. Try Chrome or Safari, or set VOICE_MODE=chat."}
@@ -767,7 +767,7 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
                 <button
                   type="button"
                   onClick={endLive}
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#433F37] px-4 py-2 text-[12px] text-[#959189] transition-colors hover:border-[#E5A49B]/50 hover:text-[#e8a07f]"
+                  className="inline-flex items-center gap-2 rounded-lg border border-ax-line-strong px-4 py-2 text-[12px] text-ax-muted-2 transition-colors hover:border-ax-bad/50 hover:text-ax-warm"
                 >
                   <PhoneOff className="size-3.5" />
                   End conversation
@@ -778,7 +778,7 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
                 <button
                   type="button"
                   onClick={endChat}
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#433F37] px-4 py-2 text-[12px] text-[#959189] transition-colors hover:border-[#E5A49B]/50 hover:text-[#e8a07f]"
+                  className="inline-flex items-center gap-2 rounded-lg border border-ax-line-strong px-4 py-2 text-[12px] text-ax-muted-2 transition-colors hover:border-ax-bad/50 hover:text-ax-warm"
                 >
                   <PhoneOff className="size-3.5" />
                   End conversation
@@ -799,14 +799,14 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
                     rows={2}
                     disabled={phase === "thinking"}
                     placeholder={messages.length ? "Type your answer…" : "Type your explanation…"}
-                    className="min-h-[52px] flex-1 resize-y rounded-lg border border-[#433F37] bg-[#161511] px-3 py-2.5 text-[14px] leading-relaxed text-[#ECE8DF] outline-none placeholder:text-[#4E4B45] focus:border-[#8D9AC4]/50"
+                    className="min-h-[52px] flex-1 resize-y rounded-lg border border-ax-line-strong bg-ax-sidebar px-3 py-2.5 text-[14px] leading-relaxed text-ax-text outline-none placeholder:text-ax-dim focus:border-ax-peri/50"
                   />
                   <button
                     type="button"
                     onClick={submitTyped}
                     disabled={!typed.trim() || phase === "thinking"}
                     aria-label="Send"
-                    className="flex size-[52px] shrink-0 items-center justify-center rounded-lg border border-[#4A463D]/45 bg-[#8D9AC4]/12 text-[#A7B1D4] transition-colors hover:bg-[#8D9AC4]/20 disabled:opacity-40"
+                    className="flex size-[52px] shrink-0 items-center justify-center rounded-lg border border-ax-line-4/45 bg-ax-peri/12 text-ax-peri-soft transition-colors hover:bg-ax-peri/20 disabled:opacity-40"
                   >
                     {phase === "thinking" ? <Loader2 className="size-4 animate-spin" /> : <SendHorizontal className="size-4" />}
                   </button>
@@ -817,7 +817,7 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
                 <button
                   type="button"
                   onClick={() => setTypingMode(!typing)}
-                  className="inline-flex items-center gap-1.5 text-[12px] text-[#8C877A] transition-colors hover:text-[#959189]"
+                  className="inline-flex items-center gap-1.5 text-[12px] text-ax-muted transition-colors hover:text-ax-muted-2"
                 >
                   {typing ? <Mic className="size-3.5" /> : <Keyboard className="size-3.5" />}
                   {typing ? "Speak instead" : "Type instead"}
@@ -829,7 +829,7 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
       )}
 
       {streaming && canDictate && (
-        <p className="border-t border-white/[0.04] px-5 py-2 text-[11.5px] leading-relaxed text-[#8C877A]">
+        <p className="border-t border-ax-tint/[0.04] px-5 py-2 text-[11.5px] leading-relaxed text-ax-muted">
           While you talk, your voice is sent to DeepInfra to be turned into text. The recording is not kept. The tutor&apos;s
           voice is AI-generated by Fish Audio.
         </p>
@@ -837,13 +837,13 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
 
       {mode === "chat" && !streaming && (
         // Attribution required by CC BY 4.0 (Parakeet); full list in THIRD_PARTY_NOTICES.md.
-        <p className="border-t border-white/[0.04] px-5 py-2 text-[11.5px] leading-relaxed text-[#8C877A]">
+        <p className="border-t border-ax-tint/[0.04] px-5 py-2 text-[11.5px] leading-relaxed text-ax-muted">
           On-device transcription: NVIDIA{" "}
           <a
             href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2"
             target="_blank"
             rel="noreferrer"
-            className="underline underline-offset-2 hover:text-[#959189]"
+            className="underline underline-offset-2 hover:text-ax-muted-2"
           >
             Parakeet TDT 0.6B v2
           </a>{" "}
@@ -852,7 +852,7 @@ export default function VoiceTutor({ questionId, isVisible = true, MathText, onF
             href="https://creativecommons.org/licenses/by/4.0/"
             target="_blank"
             rel="noreferrer"
-            className="underline underline-offset-2 hover:text-[#959189]"
+            className="underline underline-offset-2 hover:text-ax-muted-2"
           >
             CC BY 4.0
           </a>

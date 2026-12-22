@@ -11,6 +11,47 @@
 import { getStroke } from "perfect-freehand"
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Paper and ink follow the theme (globals.css): dark ruled paper with warm ink,
+// or light ruled paper with navy pen ink. Strokes keep their saved colour; the
+// pen is simply drawn in the theme's ink.
+// ─────────────────────────────────────────────────────────────────────────────
+const DARK_PAPER = { paper: "#1A1712", rule: "rgba(236,232,223,0.075)", margin: "rgba(141,154,196,0.13)", ink: "#e8d6c4", hint: "#f6c8aa" }
+
+export function paperColours() {
+  if (typeof window === "undefined") return DARK_PAPER
+  const css = getComputedStyle(document.documentElement)
+  const read = (name, fallback) => css.getPropertyValue(name).trim() || fallback
+  return {
+    paper: read("--paper", DARK_PAPER.paper),
+    rule: read("--paper-rule", DARK_PAPER.rule),
+    margin: read("--paper-margin", DARK_PAPER.margin),
+    ink: read("--ink", DARK_PAPER.ink),
+    hint: read("--ink-hint", DARK_PAPER.hint),
+  }
+}
+
+/** Ruled paper: a faint line every 34 units and a margin line, as in an exercise book. */
+export function drawPaper(ctx, width, height, colours = paperColours()) {
+  ctx.save()
+  ctx.fillStyle = colours.paper
+  ctx.fillRect(0, 0, width, height)
+  ctx.strokeStyle = colours.rule
+  ctx.lineWidth = 1
+  for (let y = 86; y < height - 46; y += 34) {
+    ctx.beginPath()
+    ctx.moveTo(58, y)
+    ctx.lineTo(width - 58, y)
+    ctx.stroke()
+  }
+  ctx.strokeStyle = colours.margin
+  ctx.beginPath()
+  ctx.moveTo(58, 52)
+  ctx.lineTo(58, height - 52)
+  ctx.stroke()
+  ctx.restore()
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // SVG path builder
 // ─────────────────────────────────────────────────────────────────────────────
 function getSvgPathFromStroke(points) {
@@ -79,7 +120,7 @@ export function getStrokePath(stroke) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Draw a single committed stroke
 // ─────────────────────────────────────────────────────────────────────────────
-export function drawStroke(ctx, stroke, { clean = false } = {}) {
+export function drawStroke(ctx, stroke, { clean = false, ink = null } = {}) {
   if (!stroke?.points?.length) return
   const path = getStrokePath(stroke)
   if (!path) return
@@ -87,7 +128,7 @@ export function drawStroke(ctx, stroke, { clean = false } = {}) {
   ctx.save()
   ctx.globalCompositeOperation =
     stroke.tool === "pixel-eraser" ? "destination-out" : "source-over"
-  ctx.fillStyle = clean ? "#050505" : stroke.color || "#e8d8c7"
+  ctx.fillStyle = clean ? "#050505" : ink || stroke.color || "#e8d8c7"
   ctx.fill(path)
   ctx.restore()
 }
@@ -113,21 +154,21 @@ function getHighlightPaths(stroke) {
   return paths
 }
 
-export function drawEraserHighlight(ctx, stroke) {
+export function drawEraserHighlight(ctx, stroke, hint = "#f6c8aa") {
   if (!stroke?.points?.length) return
   const { outer, inner, border } = getHighlightPaths(stroke)
   if (!outer) return
 
   ctx.save()
   ctx.globalAlpha = 0.15
-  ctx.fillStyle = "#f6c8aa"
+  ctx.fillStyle = hint
   ctx.fill(outer)
   ctx.globalCompositeOperation = "destination-out"
   ctx.globalAlpha = 1
   if (inner) ctx.fill(inner)
   ctx.globalCompositeOperation = "source-over"
   ctx.globalAlpha = 0.75
-  ctx.fillStyle = "#f6c8aa"
+  ctx.fillStyle = hint
   if (border) {
     ctx.fill(border)
     ctx.globalCompositeOperation = "destination-out"
@@ -140,8 +181,8 @@ export function drawEraserHighlight(ctx, stroke) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Draw all strokes for a page
 // ─────────────────────────────────────────────────────────────────────────────
-export function drawPageStrokes(ctx, strokes, { clean = false } = {}) {
-  ;(strokes || []).forEach((stroke) => drawStroke(ctx, stroke, { clean }))
+export function drawPageStrokes(ctx, strokes, { clean = false, ink = null } = {}) {
+  ;(strokes || []).forEach((stroke) => drawStroke(ctx, stroke, { clean, ink }))
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

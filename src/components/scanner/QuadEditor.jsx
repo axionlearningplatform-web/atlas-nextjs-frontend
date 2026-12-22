@@ -184,7 +184,7 @@ export default function QuadEditor({ imageUrl, width, height, quad, onChange }) 
       {loupe && (
         <canvas
           ref={loupeRef}
-          className="pointer-events-none absolute top-3 rounded-full border-2 border-[#A7B1D4] shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+          className="pointer-events-none absolute top-3 rounded-full border-2 border-ax-peri-soft shadow-[0_8px_24px_color-mix(in_srgb,var(--ax-shadow)_50%,transparent)]"
           style={{ width: LOUPE_SIZE, height: LOUPE_SIZE, [loupe.left ? "left" : "right"]: 12 }}
         />
       )}

@@ -44,8 +44,8 @@ export default function PageNavigator({
             className={cn(
               "group relative flex h-16 shrink-0 basis-16 min-w-20 items-center justify-center rounded-[8px] border px-2 text-[12.5px] font-medium transition-colors md:min-w-0 md:basis-16",
               currentPageIndex === index
-                ? "border-[#8D9AC4]/55 bg-[#8D9AC4]/14 text-[#BAC2E0]"
-                : "border-[#2E2C26] bg-[#1F1D19] text-[#6C6962] hover:border-[#433F37]/55 hover:text-[#CBC7BF]"
+                ? "border-ax-peri/55 bg-ax-peri/14 text-ax-peri-3"
+                : "border-ax-line bg-ax-surface text-ax-faint hover:border-ax-line-strong/55 hover:text-ax-text-d"
             )}
           >
             <span>Page {index + 1}</span>
@@ -59,7 +59,7 @@ export default function PageNavigator({
                   event.stopPropagation()
                   onDeletePage(index)
                 }}
-                className="absolute right-1 top-1 inline-flex size-5 items-center justify-center rounded-full border border-[#2E2C26] bg-[#161511]/72 text-[#6C6962] opacity-0 shadow-sm backdrop-blur transition-all duration-150 hover:border-[#E5A49B]/15 hover:bg-[#E5A49B]/12 hover:text-[#EDBDB5] group-hover:opacity-100"
+                className="absolute right-1 top-1 inline-flex size-5 items-center justify-center rounded-full border border-ax-line bg-ax-sidebar/72 text-ax-faint opacity-0 shadow-sm backdrop-blur transition-all duration-150 hover:border-ax-bad/15 hover:bg-ax-bad/12 hover:text-ax-bad-soft group-hover:opacity-100"
               >
                 <Trash2 className="size-2" />
               </span>
@@ -70,7 +70,7 @@ export default function PageNavigator({
           <button
             type="button"
             onClick={onAddPage}
-            className="inline-flex h-16 shrink-0 basis-16 min-w-20 items-center justify-center gap-1.5 rounded-[8px] border border-dashed border-[#433F37] text-[12.5px] font-medium text-[#6C6962] transition-colors hover:border-[#433F37]/55 hover:text-[#CBC7BF] md:min-w-0 md:basis-16"
+            className="inline-flex h-16 shrink-0 basis-16 min-w-20 items-center justify-center gap-1.5 rounded-[8px] border border-dashed border-ax-line-strong text-[12.5px] font-medium text-ax-faint transition-colors hover:border-ax-line-strong/55 hover:text-ax-text-d md:min-w-0 md:basis-16"
           >
             <Plus className="size-3.5" />
             Add

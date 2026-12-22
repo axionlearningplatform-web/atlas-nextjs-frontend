@@ -64,7 +64,7 @@ export function LatexSegmentPreview({ value, className, emptyMessage }) {
 
   if (!segments.length) {
     return (
-      <p className="text-sm text-[#8C877A]">
+      <p className="text-sm text-ax-muted">
         {emptyMessage || "Preview will appear here."}
       </p>
     )
@@ -73,7 +73,7 @@ export function LatexSegmentPreview({ value, className, emptyMessage }) {
   return (
     <div
       className={cn(
-        "atlas-question-math max-w-none break-words text-[15px] leading-[1.7] text-[#ECE8DF]",
+        "atlas-question-math max-w-none break-words text-[15px] leading-[1.7] text-ax-text",
         className
       )}
     >

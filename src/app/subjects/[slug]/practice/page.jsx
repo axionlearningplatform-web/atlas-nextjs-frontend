@@ -40,6 +40,7 @@ import { cn, createId as createUploadId } from "@/lib/utils"
 import { optionsGridClass, partLabel, partVisuals } from "@/lib/questionText"
 import { McqOptionDiagrams } from "@/components/McqOptionDiagrams"
 import { uniqueSvgIds } from "@/lib/svgIds"
+import { themedSvg, useDarkTheme } from "@/lib/theme"
 import { diagramsFor, isBlankSolution, relabelOptions } from "@/lib/solutions"
 import { exportStrokeDataForStorage } from "@/services/handwriting/answer_export"
 import { pagesToPdf } from "@/services/scanner/imageIO"
@@ -52,7 +53,7 @@ const VoiceTutor = dynamic(() => import("@/components/voice/VoiceTutor"), { ssr:
 const QUESTIONS_API_URL = "/api/questions/"
 const TAGS_API_URL = "/api/questions/tags/"
 const STORAGE_PREFIX = "axon-daily-practice"
-const AMBER = "#8D9AC4"
+const AMBER = "var(--ax-peri)"
 
 // Photo tab limits (the backend enforces the same): scanned pages + uploaded files.
 const MAX_ANSWER_PAGES = 15
@@ -68,7 +69,7 @@ function ScanAction({ label, icon: Icon, onClick, disabled }) {
       disabled={disabled}
       title={label}
       aria-label={label}
-      className="flex h-9 flex-1 items-center justify-center rounded-lg text-[#959189] transition-colors hover:bg-white/[0.05] hover:text-[#BAC2E0] disabled:pointer-events-none disabled:opacity-30"
+      className="flex h-9 flex-1 items-center justify-center rounded-lg text-ax-muted-2 transition-colors hover:bg-ax-tint/[0.05] hover:text-ax-peri-3 disabled:pointer-events-none disabled:opacity-30"
     >
       <Icon className="size-4" />
     </button>
@@ -80,11 +81,11 @@ function ScanPreview({ pages, index, onIndex, onClose }) {
   const page = pages[index]
   return (
     <div className="fixed inset-0 z-[90] flex flex-col bg-black/90" role="dialog" aria-modal="true" aria-label="Scanned page preview">
-      <div className="flex h-14 shrink-0 items-center justify-between px-4 text-[#ECE8DF]">
+      <div className="flex h-14 shrink-0 items-center justify-between px-4 text-ax-text">
         <p className="text-[13px] font-semibold">
           Page {index + 1} of {pages.length}
         </p>
-        <button type="button" onClick={onClose} className="flex size-10 items-center justify-center rounded-full hover:bg-white/[0.08]" aria-label="Close preview">
+        <button type="button" onClick={onClose} className="flex size-10 items-center justify-center rounded-full hover:bg-ax-tint/[0.08]" aria-label="Close preview">
           <X className="size-5" />
         </button>
       </div>
@@ -304,12 +305,12 @@ function SelectionChip({ children, onRemove, muted = false }) {
       className={cn(
         "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors",
         muted
-          ? "cursor-default border-dashed border-[#2E2C26] text-[#8C877A]"
-          : "border-[#8D9AC4]/40 bg-[#8D9AC4]/10 text-[#C3CAE4] hover:border-[#8D9AC4]/70"
+          ? "cursor-default border-dashed border-ax-line text-ax-muted"
+          : "border-ax-peri/40 bg-ax-peri/10 text-ax-peri-4 hover:border-ax-peri/70"
       )}
     >
       <span>{children}</span>
-      {!muted && <X className="size-3.5 text-[#8D9AC4]" />}
+      {!muted && <X className="size-3.5 text-ax-peri" />}
     </button>
   )
 }
@@ -324,9 +325,9 @@ function OptionButton({ children, active, disabled, onClick }) {
       className={cn(
         "min-h-9 rounded-full border px-4 text-[14px] transition-colors",
         active
-          ? "border-[#8D9AC4]/55 bg-[#8D9AC4]/12 text-[#D5DAEE]"
-          : "border-[#2E2C26] text-[#ADA898] hover:border-[#433F37] hover:text-[#ECE8DF]",
-        disabled && "cursor-not-allowed border-[#2E2C26] text-[#8C877A] hover:border-[#2E2C26] hover:text-[#8C877A]"
+          ? "border-ax-peri/55 bg-ax-peri/12 text-ax-peri-5"
+          : "border-ax-line text-ax-text-2 hover:border-ax-line-strong hover:text-ax-text",
+        disabled && "cursor-not-allowed border-ax-line text-ax-muted hover:border-ax-line hover:text-ax-muted"
       )}
     >
       {children}
@@ -336,10 +337,10 @@ function OptionButton({ children, active, disabled, onClick }) {
 
 function FilterGroup({ label, hint, children }) {
   return (
-    <div className="border-t border-[#2E2C26] px-7 py-6 first:border-t-0">
+    <div className="border-t border-ax-line px-7 py-6 first:border-t-0">
       <div className={`${children ? "mb-3.5 " : ""}flex items-baseline justify-between gap-4`}>
-        <p className="text-[14px] font-medium text-[#ECE8DF]">{label}</p>
-        {hint && <p className="text-[12.5px] text-[#8C877A]">{hint}</p>}
+        <p className="text-[14px] font-medium text-ax-text">{label}</p>
+        {hint && <p className="text-[12.5px] text-ax-muted">{hint}</p>}
       </div>
       {children}
     </div>
@@ -383,17 +384,17 @@ function PracticeHome({ buckets, config, dataLoading, matches, onChange, onGener
   }
 
   return (
-    <main className="min-h-[calc(100vh-64px)] bg-[#1B1A16] px-6 pb-20 pt-12 text-[#ECE8DF] md:px-12 lg:px-16">
+    <main className="min-h-[calc(100vh-64px)] bg-ax-page px-6 pb-20 pt-12 text-ax-text md:px-12 lg:px-16">
       <section className="ax-rise mx-auto w-full max-w-6xl">
-        <p className="font-mono text-[12.5px] text-[#8C877A]">
+        <p className="font-mono text-[12.5px] text-ax-muted">
           {testing ? "Testing · answers here are for checking questions" : `${config.year || courseYear(subject)} · ${subject?.name || config.course}`}
         </p>
         <h1 className="mt-3 text-[clamp(1.9rem,3vw,2.6rem)] font-semibold leading-[1.1] tracking-[-0.025em]" suppressHydrationWarning>
-          {testing ? "Practice" : greeting} {!testing && <span className="text-[#A7B1D4]">{displayName}.</span>}
+          {testing ? "Practice" : greeting} {!testing && <span className="text-ax-peri-soft">{displayName}.</span>}
         </h1>
 
         <div className="mt-12 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#1F1D19]">
+          <div className="overflow-hidden rounded-2xl border border-ax-line bg-ax-surface">
             <FilterGroup label="Course" hint={testing ? "This course" : "Set by your class"}>
               <div className="flex flex-wrap gap-2">
                 <OptionButton active={config.year === courseYear(subject)} onClick={() => onChange({ ...config, year: courseYear(subject) })}>
@@ -410,13 +411,13 @@ function PracticeHome({ buckets, config, dataLoading, matches, onChange, onGener
                 <div className="flex flex-wrap gap-2">
                   {visibleTopicTags.map((tag) => (
                     <OptionButton key={tag.id} active={config.topicIds.includes(tag.id)} onClick={() => toggleTopic(tag)}>
-                      {tag.layer === 2 ? <span className="text-[#8C877A]">↳ </span> : null}
+                      {tag.layer === 2 ? <span className="text-ax-muted">↳ </span> : null}
                       {tag.name}
                     </OptionButton>
                   ))}
                 </div>
               ) : (
-                <p className="text-[15.5px] text-[#8C877A]">No topic tags have been added yet.</p>
+                <p className="text-[15.5px] text-ax-muted">No topic tags have been added yet.</p>
               )}
             </FilterGroup>
 
@@ -443,10 +444,10 @@ function PracticeHome({ buckets, config, dataLoading, matches, onChange, onGener
             </FilterGroup>
           </div>
 
-          <aside className="rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-7 lg:sticky lg:top-[88px]">
-            <p className="text-[13.5px] text-[#8C877A]">Available questions</p>
-            <p className="mt-1.5 text-[34px] leading-none tracking-[-0.01em] text-[#ECE8DF] font-semibold">
-              {dataLoading ? <Loader2 className="my-1.5 size-7 animate-spin text-[#8C877A]" /> : matches.length}
+          <aside className="rounded-2xl border border-ax-line bg-ax-surface p-7 lg:sticky lg:top-[88px]">
+            <p className="text-[13.5px] text-ax-muted">Available questions</p>
+            <p className="mt-1.5 text-[34px] leading-none tracking-[-0.01em] text-ax-text font-semibold">
+              {dataLoading ? <Loader2 className="my-1.5 size-7 animate-spin text-ax-muted" /> : matches.length}
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               {chips.map((chip) => (
@@ -458,7 +459,7 @@ function PracticeHome({ buckets, config, dataLoading, matches, onChange, onGener
             </div>
 
             {!dataLoading && !matches.length && (
-              <p className="mt-6 text-[14px] leading-relaxed text-[#8C877A]">None available. Remove a filter to widen it.</p>
+              <p className="mt-6 text-[14px] leading-relaxed text-ax-muted">None available. Remove a filter to widen it.</p>
             )}
 
             <button
@@ -466,7 +467,7 @@ function PracticeHome({ buckets, config, dataLoading, matches, onChange, onGener
               onClick={() => onGenerate("home")}
               disabled={!canGenerate}
               title={canGenerate ? "Begin practice" : dataLoading ? "Loading question data" : "Choose a year and course first"}
-              className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-[#ECE8DF] text-[15px] font-medium text-[#1B1A16] transition-colors hover:bg-[#F7F4EE] disabled:cursor-not-allowed disabled:opacity-45"
+              className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-ax-text text-[15px] font-medium text-ax-page transition-colors hover:bg-ax-text-max disabled:cursor-not-allowed disabled:opacity-45"
             >
               {dataLoading ? <Loader2 className="size-4 animate-spin" /> : null}
               {dataLoading ? "Loading questions" : "Begin practice"}
@@ -483,7 +484,7 @@ export function Attachment({ attachment }) {
   if (!attachment?.data_url || !attachment?.mime_type?.startsWith("image/")) return null
 
   return (
-    <figure className="mx-auto my-8 max-w-3xl overflow-hidden rounded-[6px] border border-[#2F2D28] bg-[#181715]">
+    <figure className="mx-auto my-8 max-w-3xl overflow-hidden rounded-[6px] border border-ax-line bg-ax-page">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={attachment.data_url}
@@ -491,7 +492,7 @@ export function Attachment({ attachment }) {
         className="mx-auto max-h-[420px] w-full object-contain"
       />
       {(attachment.caption || attachment.name) && (
-        <figcaption className="border-t border-[#2F2D28] px-4 py-2 text-xs text-[#8C877A]">
+        <figcaption className="border-t border-ax-line px-4 py-2 text-xs text-ax-muted">
           {attachment.caption || attachment.name}
         </figcaption>
       )}
@@ -500,13 +501,14 @@ export function Attachment({ attachment }) {
 }
 
 export function DiagramSvg({ svg }) {
+  const dark = useDarkTheme()
   if (!svg) return null
 
   return (
     <figure className="mx-auto my-8 flex w-full max-w-3xl justify-center overflow-x-auto">
       <div
         className="flex w-full min-w-0 justify-center text-center [&_svg]:!mx-auto [&_svg]:!block [&_svg]:h-auto [&_svg]:max-h-[420px] [&_svg]:max-w-full [&_svg]:shrink-0"
-        dangerouslySetInnerHTML={{ __html: uniqueSvgIds(svg) }}
+        dangerouslySetInnerHTML={{ __html: uniqueSvgIds(themedSvg(svg, dark)) }}
       />
     </figure>
   )
@@ -576,12 +578,12 @@ export function SampleAnswers({ markingResult = null, question }) {
   if (!sampleAnswers.length) return null
 
   return (
-    <section className="mt-8 overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#1F1D19]">
-      <h2 className="border-b border-[#2E2C26] px-7 py-5 text-[18px] text-[#ECE8DF] font-semibold">Worked solution</h2>
-      <div className="divide-y divide-[#2E2C26]">
+    <section className="mt-8 overflow-hidden rounded-2xl border border-ax-line bg-ax-surface">
+      <h2 className="border-b border-ax-line px-7 py-5 text-[18px] text-ax-text font-semibold">Worked solution</h2>
+      <div className="divide-y divide-ax-line">
         {sampleAnswers.map((answer, index) => (
           <article key={`${index}-${answer.label}`} className="min-w-0 px-7 py-6">
-            {answer.label && <h3 className="mb-3 text-[15px] text-[#ADA898]">{answer.label}</h3>}
+            {answer.label && <h3 className="mb-3 text-[15px] text-ax-text-2">{answer.label}</h3>}
             <WorkedSolution text={answer.content} visuals={answer.visuals} />
           </article>
         ))}
@@ -601,12 +603,12 @@ export function MarkingCriteriaSummary({ question }) {
   if (!groups.length) return null
 
   return (
-    <section className="mt-4 overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#1F1D19]">
-      <h2 className="border-b border-[#2E2C26] px-7 py-5 text-[18px] text-[#ECE8DF] font-semibold">Marking criteria</h2>
-      <div className="divide-y divide-[#2E2C26]">
+    <section className="mt-4 overflow-hidden rounded-2xl border border-ax-line bg-ax-surface">
+      <h2 className="border-b border-ax-line px-7 py-5 text-[18px] text-ax-text font-semibold">Marking criteria</h2>
+      <div className="divide-y divide-ax-line">
         {groups.map((group, index) => (
           <article key={`${index}-${group.label}`} className="min-w-0 px-7 py-6">
-            {group.label && <h3 className="mb-3 text-[15px] text-[#ADA898]">{group.label}</h3>}
+            {group.label && <h3 className="mb-3 text-[15px] text-ax-text-2">{group.label}</h3>}
             <CriteriaList rows={group.rows} />
           </article>
         ))}
@@ -617,8 +619,8 @@ export function MarkingCriteriaSummary({ question }) {
 
 function McqAnswer({ correctOption, explanation, visuals }) {
   return (
-    <section className="mt-8 min-w-0 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] px-7 py-6">
-      <h2 className="mb-3 text-[18px] text-[#ECE8DF] font-semibold">Correct answer: <span className="text-[#9DBF98]">{correctOption}</span></h2>
+    <section className="mt-8 min-w-0 rounded-2xl border border-ax-line bg-ax-surface px-7 py-6">
+      <h2 className="mb-3 text-[18px] text-ax-text font-semibold">Correct answer: <span className="text-ax-good">{correctOption}</span></h2>
       <WorkedSolution text={explanation} visuals={visuals} />
     </section>
   )
@@ -631,16 +633,16 @@ function McqResultCard({ result, options = [] }) {
   return (
     <div
       className={cn(
-        "mt-5 rounded-2xl border bg-[#1F1D19] px-7 py-6 font-sans text-[14px] leading-relaxed text-[#ADA898]",
-        correct ? "border-[#9DBF98]/35" : "border-[#E5A49B]/30"
+        "mt-5 rounded-2xl border bg-ax-surface px-7 py-6 font-sans text-[14px] leading-relaxed text-ax-text-2",
+        correct ? "border-ax-good/35" : "border-ax-bad/30"
       )}
     >
-      <p className={cn("flex items-center gap-2.5 text-[19px] font-semibold", correct ? "text-[#9DBF98]" : "text-[#E5A49B]")}>
+      <p className={cn("flex items-center gap-2.5 text-[19px] font-semibold", correct ? "text-ax-good" : "text-ax-bad")}>
         {correct ? <Check className="size-5" /> : <X className="size-5" />}
         {correct ? "Correct" : "Not quite"}
       </p>
       {result.correct_option && (
-        <p className="mt-1.5 text-[15px] text-[#ECE8DF]">Correct answer: {right?.display_letter || result.correct_option}</p>
+        <p className="mt-1.5 text-[15px] text-ax-text">Correct answer: {right?.display_letter || result.correct_option}</p>
       )}
       <div className="mt-3"><WorkedSolution text={relabelOptions(result.explanation, options)} visuals={result.solution_visuals} /></div>
     </div>
@@ -649,7 +651,7 @@ function McqResultCard({ result, options = [] }) {
 
 /** Something to put right before the answer can be marked. */
 function AnswerProblem({ message }) {
-  return <p className="mt-5 rounded-xl border border-[#2E2C26] bg-[#1F1D19] px-5 py-4 text-[15px] leading-relaxed text-[#ECE8DF]" role="alert"><span className="mr-2.5 inline-block size-1.5 -translate-y-0.5 rounded-full bg-[#FECA36]" aria-hidden />{message}</p>
+  return <p className="mt-5 rounded-xl border border-ax-line bg-ax-surface px-5 py-4 text-[15px] leading-relaxed text-ax-text" role="alert"><span className="mr-2.5 inline-block size-1.5 -translate-y-0.5 rounded-full bg-ax-mark" aria-hidden />{message}</p>
 }
 
 function AnswerArea({
@@ -994,14 +996,14 @@ function AnswerArea({
   }
 
   return (
-    <section className="border-t border-[#2E2C26] px-6 pb-16 pt-8 md:px-12">
+    <section className="border-t border-ax-line px-6 pb-16 pt-8 md:px-12">
       {isMcq && voiceAvailable && (
         <div className="mb-5">
           <button
             type="button"
             onClick={() => setMcqVoiceOpen((open) => !open)}
             aria-expanded={mcqVoiceOpen}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#2E2C26] px-3 text-[13.5px] text-[#ADA898] transition-colors hover:border-[#433F37] hover:text-[#ECE8DF]"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-ax-line px-3 text-[13.5px] text-ax-text-2 transition-colors hover:border-ax-line-strong hover:text-ax-text"
           >
             <Mic className="size-4" />
             {mcqVoiceOpen ? "Hide voice" : "Talk it through"}
@@ -1021,8 +1023,8 @@ function AnswerArea({
               type="button"
               onClick={openSaveModal}
               className={cn(
-                "inline-flex h-11 items-center justify-center gap-3 rounded-lg border border-[#4A463D]/42 bg-transparent px-7 text-[12px] font-medium text-[#A7B1D4] transition-colors hover:border-[#8D9AC4]/62 hover:bg-[#8D9AC4]/10 hover:text-[#BAC2E0]",
-                saved && "border-[#8D9AC4]/62 bg-[#8D9AC4]/12 text-[#BAC2E0]"
+                "inline-flex h-11 items-center justify-center gap-3 rounded-lg border border-ax-line-4/42 bg-transparent px-7 text-[12px] font-medium text-ax-peri-soft transition-colors hover:border-ax-peri/62 hover:bg-ax-peri/10 hover:text-ax-peri-3",
+                saved && "border-ax-peri/62 bg-ax-peri/12 text-ax-peri-3"
               )}
             >
               <Bookmark
@@ -1038,7 +1040,7 @@ function AnswerArea({
             type="button"
             disabled={markingLoading || (submitted && !canMoveNext)}
             onClick={submitAnswer}
-            className="inline-flex h-12 items-center justify-center gap-2.5 rounded-xl bg-[#ECE8DF] px-6 text-[14.5px] font-medium text-[#1B1A16] transition-colors hover:bg-[#F7F4EE] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-12 items-center justify-center gap-2.5 rounded-xl bg-ax-text px-6 text-[14.5px] font-medium text-ax-page transition-colors hover:bg-ax-text-max disabled:cursor-not-allowed disabled:opacity-50"
           >
             {markingLoading ? "Submitting…" : canMoveNext ? "Next question" : "Submit answer"}
             {markingLoading ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
@@ -1047,15 +1049,15 @@ function AnswerArea({
       ) : (
       <>
       {markingDisabled && (
-        <div className="mb-6 rounded-xl border border-[#2E2C26] bg-[#1F1D19] px-5 py-4 text-[14px] leading-relaxed text-[#ADA898]">
-          <p className="font-medium text-[#ECE8DF]">Marking unavailable</p>
-          <p className="mt-1.5 text-[#8C877A]">
+        <div className="mb-6 rounded-xl border border-ax-line bg-ax-surface px-5 py-4 text-[14px] leading-relaxed text-ax-text-2">
+          <p className="font-medium text-ax-text">Marking unavailable</p>
+          <p className="mt-1.5 text-ax-muted">
             AI marking is currently unavailable during beta. Submit to view the sample solution only — no answer is stored and no external marking is requested.
           </p>
         </div>
       )}
 
-      <div className="mb-6 flex gap-9 border-b border-[#2E2C26]" role="tablist">
+      <div className="mb-6 flex gap-9 border-b border-ax-line" role="tablist">
         {answerTabs.map((tab) => {
           const TabIcon = ANSWER_TAB_ICONS[tab]
           return (
@@ -1069,12 +1071,12 @@ function AnswerArea({
               className={cn(
                 "-mb-px inline-flex h-12 items-center gap-2.5 border-b-2 text-[15px] capitalize transition-colors",
                 activeAnswerTab === tab
-                  ? "border-[#8D9AC4] text-[#ECE8DF]"
-                  : "border-transparent text-[#8C877A] hover:text-[#ECE8DF]",
+                  ? "border-ax-peri text-ax-text"
+                  : "border-transparent text-ax-muted hover:text-ax-text",
                 locked && "pointer-events-none opacity-65"
               )}
             >
-              <TabIcon className={cn("size-[17px]", activeAnswerTab === tab ? "text-[#A7B1D4]" : "")} strokeWidth={1.6} />
+              <TabIcon className={cn("size-[17px]", activeAnswerTab === tab ? "text-ax-peri-soft" : "")} strokeWidth={1.6} />
               {tab}
             </button>
           )
@@ -1082,31 +1084,31 @@ function AnswerArea({
       </div>
 
       <div className={activeAnswerTab === "type" ? "block" : "hidden"}>
-        <div className="overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#1F1D19] transition-colors focus-within:border-[#433F37]">
+        <div className="overflow-hidden rounded-2xl border border-ax-line bg-ax-surface transition-colors focus-within:border-ax-line-strong">
           <textarea
             value={typedAnswer}
             onChange={(event) => setTypedAnswer(event.target.value)}
             readOnly={locked}
-            className="min-h-56 w-full resize-y bg-transparent px-6 py-5 text-[16px] leading-relaxed text-[#ECE8DF] outline-none placeholder:text-[#68645D]"
+            className="min-h-56 w-full resize-y bg-transparent px-6 py-5 text-[16px] leading-relaxed text-ax-text outline-none placeholder:text-ax-faint"
             placeholder="Begin your answer here…"
           />
-          <div className="flex flex-col gap-3 border-t border-[#2E2C26] px-4 py-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 border-t border-ax-line px-4 py-3 sm:flex-row sm:items-center">
             <button
               type="button"
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#2E2C26] px-3 text-[13.5px] text-[#ADA898]"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-ax-line px-3 text-[13.5px] text-ax-text-2"
             >
-              <Sigma className="size-3.5 text-[#A7B1D4]" />
+              <Sigma className="size-3.5 text-ax-peri-soft" />
               Maths
             </button>
             <button
               type="button"
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#2E2C26] px-3 text-[13.5px] text-[#8C877A]"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-ax-line px-3 text-[13.5px] text-ax-muted"
             >
               <Keyboard className="size-3.5" />
               Keyboard
             </button>
-            <span className="ml-auto text-[13px] text-[#8C877A]">
-              Press <kbd className="mx-1 rounded-md border border-[#2E2C26] px-1.5 py-0.5 font-mono text-[11.5px] text-[#8C877A]">Tab</kbd> to insert maths
+            <span className="ml-auto text-[13px] text-ax-muted">
+              Press <kbd className="mx-1 rounded-md border border-ax-line px-1.5 py-0.5 font-mono text-[11.5px] text-ax-muted">Tab</kbd> to insert maths
             </span>
           </div>
         </div>
@@ -1153,19 +1155,19 @@ function AnswerArea({
               type="button"
               onClick={() => setScannerTask({ mode: "new" })}
               disabled={locked || pagesUsed >= MAX_ANSWER_PAGES}
-              className="flex items-start gap-4 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] px-6 py-6 text-left transition-colors hover:border-[#433F37] hover:bg-[#211F1B] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex items-start gap-4 rounded-2xl border border-ax-line bg-ax-surface px-6 py-6 text-left transition-colors hover:border-ax-line-strong hover:bg-ax-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <ScanLine className="mt-0.5 size-5 shrink-0 text-[#A7B1D4]" strokeWidth={1.6} />
+              <ScanLine className="mt-0.5 size-5 shrink-0 text-ax-peri-soft" strokeWidth={1.6} />
               <span>
-                <span className="block text-[16px] text-[#ECE8DF]">Scan with camera</span>
-                <span className="mt-1 block text-[14px] leading-relaxed text-[#8C877A]">
+                <span className="block text-[16px] text-ax-text">Scan with camera</span>
+                <span className="mt-1 block text-[14px] leading-relaxed text-ax-muted">
                   Edges are found and straightened for you. Pages become one PDF.
                 </span>
               </span>
             </button>
             <label
               className={cn(
-                "flex items-start gap-4 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] px-6 py-6 text-left transition-colors hover:border-[#433F37] hover:bg-[#211F1B]",
+                "flex items-start gap-4 rounded-2xl border border-ax-line bg-ax-surface px-6 py-6 text-left transition-colors hover:border-ax-line-strong hover:bg-ax-surface-2",
                 locked || pagesUsed >= MAX_ANSWER_PAGES ? "pointer-events-none opacity-50" : "cursor-pointer"
               )}
             >
@@ -1180,29 +1182,29 @@ function AnswerArea({
                   event.target.value = ""
                 }}
               />
-              <Upload className="mt-0.5 size-5 shrink-0 text-[#A7B1D4]" strokeWidth={1.6} />
+              <Upload className="mt-0.5 size-5 shrink-0 text-ax-peri-soft" strokeWidth={1.6} />
               <span>
-                <span className="block text-[16px] text-[#ECE8DF]">Upload files</span>
-                <span className="mt-1 block text-[14px] leading-relaxed text-[#8C877A]">JPG, PNG, WEBP or PDF, up to 15 MB each.</span>
+                <span className="block text-[16px] text-ax-text">Upload files</span>
+                <span className="mt-1 block text-[14px] leading-relaxed text-ax-muted">JPG, PNG, WEBP or PDF, up to 15 MB each.</span>
               </span>
             </label>
           </div>
 
-          <p className="mt-3 text-[13px] text-[#8C877A]">
+          <p className="mt-3 text-[13px] text-ax-muted">
             {pagesUsed} of {MAX_ANSWER_PAGES} pages used
           </p>
 
           {scans.length > 0 && (
             <section className="mt-4">
               <div className="mb-2 flex items-baseline justify-between gap-3">
-                <p className="text-[14px] font-medium text-[#ECE8DF]">
-                  Scanned pages <span className="ml-1 text-[#8C877A]">{scans.length}</span>
+                <p className="text-[14px] font-medium text-ax-text">
+                  Scanned pages <span className="ml-1 text-ax-muted">{scans.length}</span>
                 </p>
-                <p className="text-[12.5px] text-[#8C877A]">Sent in this order as one PDF</p>
+                <p className="text-[12.5px] text-ax-muted">Sent in this order as one PDF</p>
               </div>
               <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {scans.map((page, index) => (
-                  <li key={page.id} className="overflow-hidden rounded-xl border border-[#2E2C26] bg-[#1F1D19]">
+                  <li key={page.id} className="overflow-hidden rounded-xl border border-ax-line bg-ax-surface">
                     <button
                       type="button"
                       onClick={() => setPreviewIndex(index)}
@@ -1216,7 +1218,7 @@ function AnswerArea({
                         {index + 1}
                       </span>
                     </button>
-                    <div className="flex items-center justify-between gap-0.5 border-t border-[#2E2C26] p-1">
+                    <div className="flex items-center justify-between gap-0.5 border-t border-ax-line p-1">
                       <ScanAction label="Move earlier" icon={ChevronLeft} disabled={locked || index === 0} onClick={() => moveScan(index, -1)} />
                       <ScanAction label="Move later" icon={ChevronRight} disabled={locked || index === scans.length - 1} onClick={() => moveScan(index, 1)} />
                       <ScanAction label="Adjust crop" icon={Crop} disabled={locked} onClick={() => setScannerTask({ mode: "edit", page })} />
@@ -1231,29 +1233,29 @@ function AnswerArea({
 
           {uploads.length > 0 && (
             <section className="mt-4">
-              <p className="mb-2 text-[14px] font-medium text-[#ECE8DF]">Uploaded files</p>
+              <p className="mb-2 text-[14px] font-medium text-ax-text">Uploaded files</p>
               <ul className="grid gap-2">
                 {uploads.map((item) => (
                   <li
                     key={item.id}
-                    className="flex items-center gap-3 rounded-xl border border-[#2E2C26] bg-[#1F1D19] px-3 py-2 text-[13px] text-[#ADA898]"
+                    className="flex items-center gap-3 rounded-xl border border-ax-line bg-ax-surface px-3 py-2 text-[13px] text-ax-text-2"
                   >
                     {item.previewUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={item.previewUrl} alt="" className="size-10 shrink-0 rounded-lg object-cover" />
                     ) : (
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-[#433F37] text-[11.5px] font-semibold text-[#8C877A]">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-ax-line-strong text-[11.5px] font-semibold text-ax-muted">
                         PDF
                       </span>
                     )}
                     <span className="min-w-0 flex-1 truncate">{item.file.name}</span>
-                    <span className="shrink-0 text-[#8C877A]">{formatBytes(item.file.size)}</span>
+                    <span className="shrink-0 text-ax-muted">{formatBytes(item.file.size)}</span>
                     <button
                       type="button"
                       aria-label={`Remove ${item.file.name}`}
                       onClick={() => removeUpload(item.id)}
                       disabled={locked}
-                      className="shrink-0 text-[#6C6962] transition-colors hover:text-[#ECE8DF] disabled:pointer-events-none disabled:opacity-50"
+                      className="shrink-0 text-ax-faint transition-colors hover:text-ax-text disabled:pointer-events-none disabled:opacity-50"
                     >
                       <X className="size-4" />
                     </button>
@@ -1289,8 +1291,8 @@ function AnswerArea({
             type="button"
             onClick={openSaveModal}
             className={cn(
-              "inline-flex h-12 items-center justify-center gap-2.5 rounded-xl border border-[#433F37] px-5 text-[14.5px] text-[#ECE8DF] transition-colors hover:border-[#5B5850] hover:bg-[#24221E]",
-              saved && "border-[#8D9AC4]/50 text-[#C3CAE4]"
+              "inline-flex h-12 items-center justify-center gap-2.5 rounded-xl border border-ax-line-strong px-5 text-[14.5px] text-ax-text transition-colors hover:border-ax-faint-2 hover:bg-ax-raised",
+              saved && "border-ax-peri/50 text-ax-peri-4"
             )}
           >
             <Bookmark
@@ -1307,7 +1309,7 @@ function AnswerArea({
           type="button"
           disabled={markingLoading || (submitted && !canMoveNext)}
           onClick={submitAnswer}
-          className="inline-flex h-12 items-center justify-center gap-2.5 rounded-xl bg-[#ECE8DF] px-6 text-[14.5px] font-medium text-[#1B1A16] transition-colors hover:bg-[#F7F4EE] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-12 items-center justify-center gap-2.5 rounded-xl bg-ax-text px-6 text-[14.5px] font-medium text-ax-page transition-colors hover:bg-ax-text-max disabled:cursor-not-allowed disabled:opacity-50"
         >
           {markingLoading ? "Marking…" : canMoveNext ? "Next question" : "Submit answer"}
           {markingLoading ? (
@@ -1334,13 +1336,13 @@ function AnswerArea({
         </>
       )}
       {markingError && (
-        <div className="mt-5 flex items-center gap-4 rounded-xl border border-[#2E2C26] bg-[#1F1D19] px-5 py-4" role="alert">
-          <p className="flex-1 text-[14px] text-[#E5A49B]">{markingError}</p>
+        <div className="mt-5 flex items-center gap-4 rounded-xl border border-ax-line bg-ax-surface px-5 py-4" role="alert">
+          <p className="flex-1 text-[14px] text-ax-bad">{markingError}</p>
           {(!submitted || markingFailed) && (
             <button
               type="button"
               onClick={markingFailed ? retryMarking : submitAnswer}
-              className="min-h-11 shrink-0 px-2 text-[13px] font-medium text-[#A7B1D4] underline underline-offset-2"
+              className="min-h-11 shrink-0 px-2 text-[13px] font-medium text-ax-peri-soft underline underline-offset-2"
             >
               Try again
             </button>
@@ -1352,8 +1354,8 @@ function AnswerArea({
           <SampleAnswers markingResult={markingResult} question={question} />
           {!isMarkedAnswer(markingResult) && <MarkingCriteriaSummary question={question} />}
           {betaSampleRevealed && sampleAnswersForQuestion(question, markingResult).length === 0 && (
-            <div className="mt-5 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] px-7 py-6 text-[14px] leading-relaxed text-[#8C877A]">
-              <p className="text-[16.5px] text-[#ECE8DF] font-semibold">Sample solution</p>
+            <div className="mt-5 rounded-2xl border border-ax-line bg-ax-surface px-7 py-6 text-[14px] leading-relaxed text-ax-muted">
+              <p className="text-[16.5px] text-ax-text font-semibold">Sample solution</p>
               <p className="mt-2">
                 There is no sample solution on file for this question yet. Ask your coordinator to add one in the
                 question editor.
@@ -1445,7 +1447,7 @@ function QuestionView({
 
   if (loading) {
     return (
-      <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[#1B1A16] text-[#8C877A]">
+      <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-ax-page text-ax-muted">
         <Loader2 className="size-6 animate-spin" />
       </main>
     )
@@ -1453,15 +1455,15 @@ function QuestionView({
 
   if (!question) {
     return (
-      <main className="flex min-h-[calc(100vh-64px)] flex-col items-center justify-center gap-6 bg-[#1B1A16] px-6 text-center">
-        <p className="max-w-lg text-[24px] leading-tight text-[#ADA898]">
+      <main className="flex min-h-[calc(100vh-64px)] flex-col items-center justify-center gap-6 bg-ax-page px-6 text-center">
+        <p className="max-w-lg text-[24px] leading-tight text-ax-text-2">
           No question matches these choices yet.
         </p>
-        <p className="max-w-md text-[15px] text-[#8C877A]">Looks like this course hasn&apos;t been set up for them. Take a filter off and try again.</p>
+        <p className="max-w-md text-[15px] text-ax-muted">Looks like this course hasn&apos;t been set up for them. Take a filter off and try again.</p>
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 rounded-xl border border-[#433F37] px-4 py-2.5 text-[14px] text-[#ECE8DF] transition-colors hover:bg-[#24221E]"
+          className="inline-flex items-center gap-2 rounded-xl border border-ax-line-strong px-4 py-2.5 text-[14px] text-ax-text transition-colors hover:bg-ax-raised"
         >
           <ArrowLeft className="size-4" />
           Back to setup
@@ -1486,26 +1488,26 @@ function QuestionView({
     : ""
 
   return (
-    <main className="min-h-[calc(100vh-64px)] bg-[#1B1A16] text-[#ECE8DF]">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-[#2E2C26] px-6 py-4 md:px-12">
+    <main className="min-h-[calc(100vh-64px)] bg-ax-page text-ax-text">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-ax-line px-6 py-4 md:px-12">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-[14px] text-[#8C877A] transition-colors hover:text-[#ECE8DF]"
+          className="inline-flex items-center gap-2 text-[14px] text-ax-muted transition-colors hover:text-ax-text"
         >
           <ArrowLeft className="size-4" />
           Setup
         </button>
-        <span className="hidden h-4 w-px bg-[#2E2C26] sm:block" />
-        <p className="min-w-0 flex-1 truncate text-[14px] text-[#8C877A]">
+        <span className="hidden h-4 w-px bg-ax-line sm:block" />
+        <p className="min-w-0 flex-1 truncate text-[14px] text-ax-muted">
           {metadata.map((item, index) => (
             <span key={item}>
-              {index > 0 && <span className="px-2 text-[#433F37]">·</span>}
-              <span className={cn((config.topicNames.includes(item) || item === levelBadge) && "text-[#ADA898]")}>{item}</span>
+              {index > 0 && <span className="px-2 text-ax-line-strong">·</span>}
+              <span className={cn((config.topicNames.includes(item) || item === levelBadge) && "text-ax-text-2")}>{item}</span>
             </span>
           ))}
         </p>
-        <span className="flex shrink-0 items-center gap-4 text-[14px] text-[#ADA898]">
+        <span className="flex shrink-0 items-center gap-4 text-[14px] text-ax-text-2">
           <span>{question.marks || 0} {Number(question.marks) === 1 ? "mark" : "marks"}</span>
           <span className="inline-flex items-center gap-2 font-mono text-[13px]">
             <span className="size-1.5 animate-pulse rounded-full" style={{ backgroundColor: AMBER }} />
@@ -1520,18 +1522,18 @@ function QuestionView({
           "px-6 py-14 md:px-12",
           questionLocked && [
             "sticky top-[64px] z-30 max-h-[45vh] overflow-y-auto",
-            "border-y border-[#8D9AC4]/20 bg-[#1B1A16] shadow-[0_8px_32px_rgba(0,0,0,0.4)] backdrop-blur-sm",
+            "border-y border-ax-peri/20 bg-ax-page shadow-[0_8px_32px_color-mix(in_srgb,var(--ax-shadow)_40%,transparent)] backdrop-blur-sm",
           ]
         )}
       >
         <article className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_220px]">
           <div className="min-w-0">
             <div className="flex items-start gap-4">
-              <MarkdownMath className="text-[17px] leading-[1.7] text-[#ECE8DF] md:text-[18px]">
+              <MarkdownMath className="text-[17px] leading-[1.7] text-ax-text md:text-[18px]">
                 {displayQuestionText}
               </MarkdownMath>
               {hasHint && (
-                <span className="mt-2 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#2E2C26] px-2.5 py-1 font-sans text-[12px] text-[#8C877A]">
+                <span className="mt-2 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ax-line px-2.5 py-1 font-sans text-[12px] text-ax-muted">
                   <Lightbulb className="size-3.5" />
                   Hint
                 </span>
@@ -1559,11 +1561,11 @@ function QuestionView({
                     <button
                       className={cn(
                         "flex min-w-0 items-center gap-4 rounded-xl border px-5 py-5 text-left font-sans transition-colors",
-                        selected && !submitted && "border-[#8D9AC4]/60 bg-[#8D9AC4]/[0.08]",
-                        !selected && !submitted && "border-[#2E2C26] bg-[#1F1D19] hover:border-[#433F37]",
-                        correct && "border-[#9DBF98]/45 bg-[#9DBF98]/[0.08]",
-                        incorrectSelection && "border-[#E5A49B]/40 bg-[#E5A49B]/[0.07]",
-                        submitted && !correct && !incorrectSelection && "border-[#2E2C26] bg-[#1F1D19] opacity-70"
+                        selected && !submitted && "border-ax-peri/60 bg-ax-peri/[0.08]",
+                        !selected && !submitted && "border-ax-line bg-ax-surface hover:border-ax-line-strong",
+                        correct && "border-ax-good/45 bg-ax-good/[0.08]",
+                        incorrectSelection && "border-ax-bad/40 bg-ax-bad/[0.07]",
+                        submitted && !correct && !incorrectSelection && "border-ax-line bg-ax-surface opacity-70"
                       )}
                       disabled={submitted}
                       key={`${option.id || answerLetter}-${displayLetter}`}
@@ -1574,18 +1576,18 @@ function QuestionView({
                         className={cn(
                           "inline-flex size-8 shrink-0 items-center justify-center rounded-full border text-[14px] font-semibold",
                           correct
-                            ? "border-[#9DBF98]/70 text-[#9DBF98]"
+                            ? "border-ax-good/70 text-ax-good"
                             : selected
-                              ? "border-[#8D9AC4] bg-[#8D9AC4] text-[#1B1A16]"
-                              : "border-[#433F37] text-[#8C877A]",
-                          incorrectSelection && "border-[#E5A49B]/60 bg-transparent text-[#E5A49B]"
+                              ? "border-ax-peri bg-ax-peri text-ax-page"
+                              : "border-ax-line-strong text-ax-muted",
+                          incorrectSelection && "border-ax-bad/60 bg-transparent text-ax-bad"
                         )}
                       >
                         {displayLetter}
                       </span>
                       <div className="min-w-0 flex-1">
                         {option.text && (
-                          <MarkdownMath className="text-[15px] leading-relaxed text-[#D5D1C9] md:text-[16px]">
+                          <MarkdownMath className="text-[15px] leading-relaxed text-ax-text-c md:text-[16px]">
                             {option.text}
                           </MarkdownMath>
                         )}
@@ -1596,7 +1598,7 @@ function QuestionView({
                 })}
                 <div className="col-span-full empty:hidden"><McqResultCard options={question.mcq_options} result={markingResult} /></div>
                 {markingError && (
-                  <p className="col-span-full rounded-xl border border-[#2E2C26] bg-[#1F1D19] px-4 py-3 font-sans text-[14px] text-[#E5A49B]">
+                  <p className="col-span-full rounded-xl border border-ax-line bg-ax-surface px-4 py-3 font-sans text-[14px] text-ax-bad">
                     {markingError}
                   </p>
                 )}
@@ -1610,7 +1612,7 @@ function QuestionView({
                   key={part.label || index}
                   className="grid gap-4 md:grid-cols-[minmax(34px,auto)_1fr]"
                 >
-                  <span className="text-[16px] text-[#8C877A]">
+                  <span className="text-[16px] text-ax-muted">
                     {partLabel(part.label, index)}
                   </span>
                   <div>
@@ -1618,7 +1620,7 @@ function QuestionView({
                     <MarkdownMath className="text-[16px] leading-[1.7] md:text-[17px]">
                       {part.text}
                     </MarkdownMath>
-                    <p className="mt-2 font-sans text-[12.5px] text-[#8C877A]">{part.marks || 1} {Number(part.marks || 1) === 1 ? "mark" : "marks"}</p>
+                    <p className="mt-2 font-sans text-[12.5px] text-ax-muted">{part.marks || 1} {Number(part.marks || 1) === 1 ? "mark" : "marks"}</p>
                     {(part.attachments || []).map((attachment) => (
                       <Attachment key={attachment.id || attachment.name} attachment={attachment} />
                     ))}
@@ -1632,7 +1634,7 @@ function QuestionView({
             )}
           </div>
           {question.import_source && (
-            <p className="pt-1 text-right text-[14px] text-[#8C877A]">
+            <p className="pt-1 text-right text-[14px] text-ax-muted">
               {question.import_source}
             </p>
           )}
@@ -1898,7 +1900,7 @@ export default function DailyPracticePage({ slug: slugFromClass, testing = false
 
   if (!config) {
     return (
-      <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[#1B1A16] text-[#8C877A]">
+      <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-ax-page text-ax-muted">
         <Loader2 className="size-8 animate-spin" />
       </main>
     )

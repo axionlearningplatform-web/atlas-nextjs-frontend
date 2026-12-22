@@ -11,16 +11,16 @@ function Tile({ href, icon: Icon, title, detail }) {
   return (
     <Link
       href={href}
-      className="group flex items-center gap-4 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] px-6 py-5 transition-colors hover:border-[#433F37]"
+      className="group flex items-center gap-4 rounded-2xl border border-ax-line bg-ax-surface px-6 py-5 transition-colors hover:border-ax-line-strong"
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#2E2C26] text-[#8C877A] transition-colors group-hover:text-[#A7B1D4]">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-ax-line text-ax-muted transition-colors group-hover:text-ax-peri-soft">
         <Icon className="size-[18px]" strokeWidth={1.6} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[16.5px] text-[#ECE8DF] font-semibold">{title}</span>
-        <span className="block truncate text-[13.5px] text-[#8C877A]">{detail}</span>
+        <span className="block text-[16.5px] text-ax-text font-semibold">{title}</span>
+        <span className="block truncate text-[13.5px] text-ax-muted">{detail}</span>
       </span>
-      <ChevronRight className="size-4 text-[#5B5850] transition-colors group-hover:text-[#ECE8DF]" strokeWidth={1.6} />
+      <ChevronRight className="size-4 text-ax-faint-2 transition-colors group-hover:text-ax-text" strokeWidth={1.6} />
     </Link>
   )
 }
@@ -70,7 +70,7 @@ function StudentOverview({ cls, mutate }) {
         <AnnouncementList items={cls.announcements} onChanged={mutate} empty="No announcements yet." />
       </section>
       {!!cls.teachers.length && (
-        <p className="mt-8 text-[13.5px] text-[#8C877A]">Your teachers: {cls.teachers.join(", ")}</p>
+        <p className="mt-8 text-[13.5px] text-ax-muted">Your teachers: {cls.teachers.join(", ")}</p>
       )}
     </StudentHome>
   )

@@ -14,9 +14,9 @@ const CHOICES = [
   { value: "criteria", label: "Criteria only" },
 ]
 const BUTTON = "flex min-h-10 items-center justify-center gap-2 rounded-lg border px-4 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45"
-const PRIMARY = "border-[#ECE8DF] bg-[#ECE8DF] text-[#1B1A16] hover:border-[#F7F4EE] hover:bg-[#F7F4EE]"
-const QUIET = "border-[#433F37] bg-transparent text-[#ADA898] hover:border-[#5A554B] hover:text-[#ECE8DF]"
-const CHIP = "flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-[#2E2C26] px-3.5 text-[13px] text-[#ADA898] transition-colors hover:text-[#ECE8DF] has-checked:border-[#8D9AC4]/50 has-checked:bg-[#8D9AC4]/10 has-checked:text-[#ECE8DF] has-focus-visible:ring-2 has-focus-visible:ring-[#B4BDDD]/40 has-disabled:cursor-default has-disabled:opacity-60"
+const PRIMARY = "border-ax-text bg-ax-text text-ax-page hover:border-ax-text-max hover:bg-ax-text-max"
+const QUIET = "border-ax-line-strong bg-transparent text-ax-text-2 hover:border-ax-line-5 hover:text-ax-text"
+const CHIP = "flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-ax-line px-3.5 text-[13px] text-ax-text-2 transition-colors hover:text-ax-text has-checked:border-ax-peri/50 has-checked:bg-ax-peri/10 has-checked:text-ax-text has-focus-visible:ring-2 has-focus-visible:ring-ax-peri-2/40 has-disabled:cursor-default has-disabled:opacity-60"
 
 /**
  * Lets the AI write what the teacher does not have yet: the solution, the marking criteria or both, for
@@ -85,10 +85,10 @@ export function AnswerWriter({ question, problem, onUse }) {
   })
 
   return (
-    <section aria-label="Draft with AI" className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-[#2E2C26] bg-[#1B1A16] p-4">
+    <section aria-label="Draft with AI" className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-ax-line bg-ax-page p-4">
       <div>
-        <h3 className="text-[14px] font-medium text-[#ECE8DF]">Draft with AI</h3>
-        <p className="mt-1 text-[13px] leading-relaxed text-[#8C877A]">
+        <h3 className="text-[14px] font-medium text-ax-text">Draft with AI</h3>
+        <p className="mt-1 text-[13px] leading-relaxed text-ax-muted">
           {mcq ? "Drafts the explanation of the correct answer." : "Criteria are drafted from your solution."} You review it before it goes in.
         </p>
       </div>
@@ -98,7 +98,7 @@ export function AnswerWriter({ question, problem, onUse }) {
           <legend className="sr-only">What to write</legend>
           {CHOICES.map((choice) => (
             <label className={CHIP} key={choice.value}>
-              <input checked={write === choice.value} className="accent-[#8D9AC4]" type="radio" onChange={() => { setChosenWrite(choice.value); setChosenParts(null) }} />
+              <input checked={write === choice.value} className="accent-ax-peri" type="radio" onChange={() => { setChosenWrite(choice.value); setChosenParts(null) }} />
               {choice.label}
             </label>
           ))}
@@ -111,7 +111,7 @@ export function AnswerWriter({ question, problem, onUse }) {
             <label className={CHIP} key={index}>
               <input
                 checked={parts.includes(label)}
-                className="accent-[#8D9AC4]"
+                className="accent-ax-peri"
                 type="checkbox"
                 onChange={(event) => setChosenParts(event.target.checked ? [...parts, label] : parts.filter((item) => item !== label))}
               />
@@ -126,25 +126,25 @@ export function AnswerWriter({ question, problem, onUse }) {
           {running && <Loader2 className="size-4 animate-spin" />}
           {running ? "Drafting" : answer ? "Draft again" : "Draft"}
         </button>
-        <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-[#8C877A]" role="status">
+        <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-ax-muted" role="status">
           {running
             ? `${message && message !== "Writing" ? `${message}. ` : ""}This usually takes about a minute. You can keep editing.`
             : blocked ? `First: ${blocked}` : undo ? "" : missing.length || answer ? "" : "Everything is already written. Writing again gives you another version to compare."}
         </p>
       </div>
 
-      {error && <p className="text-[13px] leading-relaxed text-[#EDBDB5]" role="alert">{error}</p>}
+      {error && <p className="text-[13px] leading-relaxed text-ax-bad-soft" role="alert">{error}</p>}
       {undo && !running && (
-        <p className="flex flex-wrap items-center gap-3 text-[13px] text-[#B5D0B0]/90" role="status">
+        <p className="flex flex-wrap items-center gap-3 text-[13px] text-ax-good-soft/90" role="status">
           Added to the question. It is saved when you save the question.
-          <button className="min-h-9 text-[#A7B1D4] underline-offset-4 hover:underline" type="button" onClick={() => { undo(); setUndo(null) }}>Undo</button>
+          <button className="min-h-9 text-ax-peri-soft underline-offset-4 hover:underline" type="button" onClick={() => { undo(); setUndo(null) }}>Undo</button>
         </p>
       )}
 
       {result && (
-        <div className="grid min-w-0 grid-cols-1 gap-5 border-t border-[#2E2C26]/55 pt-4">
+        <div className="grid min-w-0 grid-cols-1 gap-5 border-t border-ax-line/55 pt-4">
           {(result.issues.length > 0 || changed) && (
-            <ul className="grid gap-1.5 rounded-lg border border-[#2E2C26] bg-[#24221E] px-4 py-3 text-[13px] leading-relaxed text-[#ADA898] [&>li]:relative [&>li]:pl-4 [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:top-[0.6em] [&>li]:before:size-1.5 [&>li]:before:rounded-full [&>li]:before:bg-[#FECA36] [&>li]:before:content-['']">
+            <ul className="grid gap-1.5 rounded-lg border border-ax-line bg-ax-raised px-4 py-3 text-[13px] leading-relaxed text-ax-text-2 [&>li]:relative [&>li]:pl-4 [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:top-[0.6em] [&>li]:before:size-1.5 [&>li]:before:rounded-full [&>li]:before:bg-ax-mark [&>li]:before:content-['']">
               {changed && <li>The question changed after this was written. Check that it still fits.</li>}
               {result.issues.map((issue, index) => (
                 <li key={index}>{issue.part_id && issue.part_id !== "question" ? `Part ${issue.part_id}: ` : ""}{issue.message}</li>

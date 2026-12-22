@@ -1,10 +1,11 @@
 import { cn } from "@/lib/utils"
 
-// Small textbook-style line drawings, one per subject: thin ivory and periwinkle lines with a single
+// Small textbook-style line drawings, one per subject: thin ink and blue lines with a single
 // yellow point for the thing that matters. Decorative only.
 
-const LINE = "#8D9AC4"
-const IVORY = "#ECE8DF"
+// Theme colours: periwinkle and ivory when dark, ACE blue and charcoal when light.
+const LINE = "var(--ax-peri)"
+const IVORY = "var(--ax-text)"
 
 // Skeletal formula of an aromatic ester (a benzoate): benzene ring, C=O, the ester oxygen and an alkyl tail.
 const RING = [0, 1, 2, 3, 4, 5].map((i) => {
@@ -143,7 +144,7 @@ export default function SubjectFigure({ subject, className, lit = false }) {
       viewBox="0 0 140 88"
       className={cn(
         "h-[60px] w-auto overflow-visible [&_.ax-fig-mark]:transition-colors [&_.ax-fig-mark]:duration-300",
-        lit ? "[&_.ax-fig-mark]:fill-[#FECA36]" : "[&_.ax-fig-mark]:fill-[#A7B1D4] group-hover:[&_.ax-fig-mark]:fill-[#FECA36]",
+        lit ? "[&_.ax-fig-mark]:fill-ax-mark" : "[&_.ax-fig-mark]:fill-ax-peri-soft group-hover:[&_.ax-fig-mark]:fill-ax-mark",
         className
       )}
       aria-hidden

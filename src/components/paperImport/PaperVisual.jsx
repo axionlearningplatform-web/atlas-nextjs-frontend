@@ -7,15 +7,17 @@ import { Eye, PenLine, RotateCcw, Trash2, Wand2 } from "lucide-react"
 import { SvgVisualEditor } from "@/components/diagram/SvgVisualEditor"
 import { drawScene, hasPicture, isDrawn, pictureUrl } from "@/lib/paperImport"
 import { uniqueSvgIds } from "@/lib/svgIds"
+import { themedSvg, useDarkTheme } from "@/lib/theme"
 
-const TOOL = "inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-[#3A3731]/70 px-2.5 text-[12px] text-[#ADA898] transition-colors hover:border-[#A7B1D4]/60 hover:text-[#ECE8DF] disabled:opacity-40"
+const TOOL = "inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-ax-line-3/70 px-2.5 text-[12px] text-ax-text-2 transition-colors hover:border-ax-peri-soft/60 hover:text-ax-text disabled:opacity-40"
 
 export function DrawnSvg({ svg, label, className = "" }) {
-  if (!svg) return <p className="text-[12px] italic text-[#8C877A]">This diagram could not be drawn.</p>
+  const dark = useDarkTheme()
+  if (!svg) return <p className="text-[12px] italic text-ax-muted">This diagram could not be drawn.</p>
   return (
     <figure aria-label={label || "Diagram"} className={`flex justify-center ${className}`} role="img">
       {/* Drawn by our renderer from numbers and escaped text; sanitised again by the server when saved. */}
-      <div className="flex w-full justify-center [&_svg]:block [&_svg]:h-auto [&_svg]:max-h-[380px] [&_svg]:max-w-full" dangerouslySetInnerHTML={{ __html: uniqueSvgIds(svg) }} />
+      <div className="flex w-full justify-center [&_svg]:block [&_svg]:h-auto [&_svg]:max-h-[380px] [&_svg]:max-w-full" dangerouslySetInnerHTML={{ __html: uniqueSvgIds(themedSvg(svg, dark)) }} />
     </figure>
   )
 }
@@ -63,16 +65,16 @@ export function PaperVisual({ batchId, visual, subjectId, locked, onChange }) {
 
   const shown = draft?.svg || svg
   return (
-    <div className="my-3 grid gap-2 rounded-[10px] border border-[#2E2C26]/55 bg-[#161511] p-3">
+    <div className="my-3 grid gap-2 rounded-[10px] border border-ax-line/55 bg-ax-sidebar p-3">
       {comparing ? (
         <div className="grid gap-3 sm:grid-cols-2">
           <figure className="grid gap-1">
-            <figcaption className="text-[11px] text-[#8C877A]">{visual.upload ? "Your screenshot" : "In the paper"}</figcaption>
+            <figcaption className="text-[11px] text-ax-muted">{visual.upload ? "Your screenshot" : "In the paper"}</figcaption>
             {/* eslint-disable-next-line @next/next/no-img-element -- a crop served by our API */}
             <img alt={visual.upload ? "The screenshot" : `The paper's ${what}`} className="max-h-[380px] w-full rounded-[6px] bg-white object-contain" src={original} />
           </figure>
           <figure className="grid gap-1">
-            <figcaption className="text-[11px] text-[#8C877A]">{shown ? "As it will look" : "Sent as this picture"}</figcaption>
+            <figcaption className="text-[11px] text-ax-muted">{shown ? "As it will look" : "Sent as this picture"}</figcaption>
             {shown ? <DrawnSvg label={visual.alt} svg={shown} /> : null}
           </figure>
         </div>
@@ -84,7 +86,7 @@ export function PaperVisual({ batchId, visual, subjectId, locked, onChange }) {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-auto text-[11.5px] text-[#8C877A]">
+        <span className="mr-auto text-[11.5px] text-ax-muted">
           {visual.kind === "scene"
             ? (picture ? "Drawn from the PDF, editable" : "Diagram you drew, editable")
             : drawn ? `${visual.upload ? "Screenshot" : "Picture"} redrawn as a diagram` : visual.upload ? "Your screenshot, sent as it is" : "Picture from the paper, sent as it is"}
@@ -112,9 +114,9 @@ export function PaperVisual({ batchId, visual, subjectId, locked, onChange }) {
       </div>
 
       {visual.alt && (
-        <details className="text-[12px] text-[#8C877A]">
-          <summary className="cursor-pointer select-none hover:text-[#ADA898]">Description (read by the AI and screen readers)</summary>
-          <p className="mt-1 leading-relaxed text-[#ADA898]">{visual.alt}</p>
+        <details className="text-[12px] text-ax-muted">
+          <summary className="cursor-pointer select-none hover:text-ax-text-2">Description (read by the AI and screen readers)</summary>
+          <p className="mt-1 leading-relaxed text-ax-text-2">{visual.alt}</p>
         </details>
       )}
 

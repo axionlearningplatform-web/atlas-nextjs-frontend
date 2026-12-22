@@ -17,7 +17,7 @@ function EditorToolbarButton({
     <Tooltip>
       <TooltipTrigger
         type="button"
-        className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg px-1.5 text-[#8C877A] transition-colors hover:bg-[#1F1D19] hover:text-[#A7B1D4]"
+        className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg px-1.5 text-ax-muted transition-colors hover:bg-ax-surface hover:text-ax-peri-soft"
         onClick={onClick}
       >
         {children}
@@ -25,13 +25,13 @@ function EditorToolbarButton({
 
       <TooltipContent
         side="top"
-        className="rounded-xl border-[#2E2C26] bg-[#181612] text-[#ECE8DF]"
+        className="rounded-xl border-ax-line bg-ax-sidebar text-ax-text"
       >
         <div className="flex items-center gap-3">
           <span>{label}</span>
 
           {shortcut && (
-            <kbd className="rounded-md border border-[#413D37] bg-[#24221E] px-2 py-0.5 text-[12px] text-[#B4BDDD]">
+            <kbd className="rounded-md border border-ax-line-strong bg-ax-raised px-2 py-0.5 text-[12px] text-ax-peri-2">
               {shortcut}
             </kbd>
           )}
@@ -171,9 +171,9 @@ x + 1 &= 2
   }
 
   return (
-    <div className="overflow-hidden rounded-[10px] border border-[#2E2C26]/55 bg-white/[0.035] transition-colors duration-150 focus-within:border-[#433F37]/55 focus-within:ring-0">
+    <div className="overflow-hidden rounded-[10px] border border-ax-line/55 bg-ax-tint/[0.035] transition-colors duration-150 focus-within:border-ax-line-strong/55 focus-within:ring-0">
       <TooltipProvider delayDuration={180}>
-        <div className="flex flex-wrap items-center gap-0.5 border-b border-[#2E2C26]/55 bg-[#1F1D19]/60 px-3 py-2">
+        <div className="flex flex-wrap items-center gap-0.5 border-b border-ax-line/55 bg-ax-surface/60 px-3 py-2">
           <EditorToolbarButton
             label="Bold"
             shortcut="⌘B"
@@ -200,7 +200,7 @@ x + 1 &= 2
           >
             <Italic className="size-4" />
           </EditorToolbarButton>
-          <span className="mx-1 h-4 w-px bg-[#2E2C26]/60" />
+          <span className="mx-1 h-4 w-px bg-ax-line/60" />
           <EditorToolbarButton
             label="Align"
             shortcut="align+Tab"
@@ -230,14 +230,14 @@ x + 1 &= 2
           <EditorToolbarButton label="Subscript" onClick={() => applyRawInsert("_{}")}>
             <span className="text-[12px]">xₙ</span>
           </EditorToolbarButton>
-          <span className="mx-1 h-4 w-px bg-[#2E2C26]/60" />
+          <span className="mx-1 h-4 w-px bg-ax-line/60" />
           <EditorToolbarButton label="Sum" onClick={() => applyRawInsert("\\sum ")}>
             <span className="text-[12px]">∑</span>
           </EditorToolbarButton>
           <EditorToolbarButton label="Integral" onClick={() => applyRawInsert("\\int ")}>
             <span className="text-[12px]">∫</span>
           </EditorToolbarButton>
-          <span className="mx-1 h-4 w-px bg-[#2E2C26]/60" />
+          <span className="mx-1 h-4 w-px bg-ax-line/60" />
           <EditorToolbarButton
             label="Cases"
             onClick={() =>
@@ -276,13 +276,13 @@ x + 1 &= 2
           <EditorToolbarButton label="Greek θ" onClick={() => applyRawInsert("\\theta")}>
             <span className="text-[12px]">θ</span>
           </EditorToolbarButton>
-          {toolbarHint && <span className="ml-auto min-w-0 text-[11.5px] text-[#8C877A]">{toolbarHint}</span>}
+          {toolbarHint && <span className="ml-auto min-w-0 text-[11.5px] text-ax-muted">{toolbarHint}</span>}
         </div>
         <Textarea
           ref={textareaRef}
           onKeyDown={handleKeyDown}
           className={cn(
-            "rounded-none border-0 bg-transparent px-4 py-3 text-[15px] leading-relaxed text-[#DDD9D1] placeholder:italic placeholder:text-[#4D4A44] focus-visible:ring-0",
+            "rounded-none border-0 bg-transparent px-4 py-3 text-[15px] leading-relaxed text-ax-text-b placeholder:italic placeholder:text-ax-dim focus-visible:ring-0",
             className
           )}
           value={value}

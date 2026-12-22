@@ -30,26 +30,26 @@ function CourseRow({ course }) {
   return (
     <Link
       href={`/subjects/${course.slug}`}
-      className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 border-t border-[#2E2C26] px-6 py-5 transition-colors first:border-t-0 hover:bg-[#24221E] md:grid-cols-[92px_minmax(0,1fr)_150px_120px_130px_20px]"
+      className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 border-t border-ax-line px-6 py-5 transition-colors first:border-t-0 hover:bg-ax-raised md:grid-cols-[92px_minmax(0,1fr)_150px_120px_130px_20px]"
     >
-      <span className="hidden font-mono text-[12.5px] text-[#8C877A] md:block">{course.code || "—"}</span>
+      <span className="hidden font-mono text-[12.5px] text-ax-muted md:block">{course.code || "—"}</span>
       <span className="min-w-0">
-        <span className="block truncate text-[16.5px] text-[#ECE8DF]">{course.title || course.name}</span>
+        <span className="block truncate text-[16.5px] text-ax-text">{course.title || course.name}</span>
         {!!classes.length && (
-          <span className="mt-0.5 block truncate font-mono text-[12px] text-[#8C877A]" title={classes.map((c) => c.code).join(", ")}>
+          <span className="mt-0.5 block truncate font-mono text-[12px] text-ax-muted" title={classes.map((c) => c.code).join(", ")}>
             {classes.map((c) => c.code).join(" · ")}
           </span>
         )}
       </span>
-      <span className="hidden text-[14px] text-[#ADA898] md:block">
+      <span className="hidden text-[14px] text-ax-text-2 md:block">
         {classes.length ? plural(classes.length, "class", "classes") : "No classes"}
-        {running && !!course.students && <span className="text-[#8C877A]"> · {plural(course.students, "student")}</span>}
+        {running && !!course.students && <span className="text-ax-muted"> · {plural(course.students, "student")}</span>}
       </span>
-      <span className="hidden text-[14px] tabular-nums text-[#ADA898] md:block">{plural(course.questions, "question")}</span>
+      <span className="hidden text-[14px] tabular-nums text-ax-text-2 md:block">{plural(course.questions, "question")}</span>
       <span className="justify-self-end md:justify-self-start">
         <StatusDot tone={running ? "on" : "off"}>{running ? (live.length ? `${live.length} running` : "Running") : "Not running"}</StatusDot>
       </span>
-      <ChevronRight className="hidden size-4 text-[#5B5850] transition-colors group-hover:text-[#ECE8DF] md:block" strokeWidth={1.6} />
+      <ChevronRight className="hidden size-4 text-ax-faint-2 transition-colors group-hover:text-ax-text md:block" strokeWidth={1.6} />
     </Link>
   )
 }
@@ -68,7 +68,7 @@ function CourseGroups({ streams, area }) {
   const nested = streams.some((stream) => stream.id !== area.id)
   if (!nested) {
     return (
-      <div className="overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#1F1D19]">
+      <div className="overflow-hidden rounded-2xl border border-ax-line bg-ax-surface">
         {streams.flatMap((stream) => stream.courses).map((course) => (
           <CourseRow key={course.id} course={course} />
         ))}
@@ -80,10 +80,10 @@ function CourseGroups({ streams, area }) {
       {streams.map((stream) => (
         <section key={stream.id}>
           <div className="mb-3 flex items-center gap-4">
-            <h3 className="shrink-0 text-[17px] text-[#ADA898]">{groupLabel(stream, area)}</h3>
-            <span className="h-px flex-1 bg-[#2E2C26]" />
+            <h3 className="shrink-0 text-[17px] text-ax-text-2">{groupLabel(stream, area)}</h3>
+            <span className="h-px flex-1 bg-ax-line" />
           </div>
-          <div className="overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#1F1D19]">
+          <div className="overflow-hidden rounded-2xl border border-ax-line bg-ax-surface">
             {stream.courses.map((course) => (
               <CourseRow key={course.id} course={course} />
             ))}
@@ -117,7 +117,7 @@ export default function SubjectAreaPage() {
       wide
     >
       <section>
-        <SectionTitle action={<span className="text-[14px] text-[#8C877A]">{running ? `${running} running` : "None running yet"}</span>}>
+        <SectionTitle action={<span className="text-[14px] text-ax-muted">{running ? `${running} running` : "None running yet"}</span>}>
           Courses
         </SectionTitle>
         {data.courses.length ? (

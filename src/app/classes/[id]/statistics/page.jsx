@@ -12,8 +12,8 @@ function Statistics({ cls }) {
 
   return (
     <Page eyebrow={`${cls.code} · Statistics`} title="Statistics" subtitle={data?.note}>
-      {error && <p className="text-[14px] text-[#E5A49B]">The numbers could not be loaded.</p>}
-      {!data && !error && <Loader2 className="size-6 animate-spin text-[#8C877A]" />}
+      {error && <p className="text-[14px] text-ax-bad">The numbers could not be loaded.</p>}
+      {!data && !error && <Loader2 className="size-6 animate-spin text-ax-muted" />}
       {data && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -25,9 +25,9 @@ function Statistics({ cls }) {
           <section className="mt-12">
             <SectionTitle>Students</SectionTitle>
             {data.answers ? (
-              <div className="overflow-hidden rounded-2xl border border-[#2E2C26]">
+              <div className="overflow-hidden rounded-2xl border border-ax-line">
                 <table className="w-full text-left text-[14px]">
-                  <thead className="bg-white/[0.03] text-[12.5px] text-[#8C877A]">
+                  <thead className="bg-ax-tint/[0.03] text-[12.5px] text-ax-muted">
                     <tr>
                       <th className="px-5 py-3 font-semibold">Student</th>
                       <th className="px-5 py-3 font-semibold">Answers</th>
@@ -37,11 +37,11 @@ function Statistics({ cls }) {
                   </thead>
                   <tbody>
                     {data.per_student.map((row) => (
-                      <tr key={row.user.id} className="border-t border-[#2E2C26] text-[#DAD6CE]">
+                      <tr key={row.user.id} className="border-t border-ax-line text-ax-text-b">
                         <td className="px-5 py-3">{row.user.name}</td>
                         <td className="px-5 py-3 tabular-nums">{row.answers}</td>
                         <td className="px-5 py-3 tabular-nums">{row.average === null ? "—" : `${row.average}%`}</td>
-                        <td className="px-5 py-3 text-[#89867E]">{row.last_answer_at ? formatDate(row.last_answer_at, true) : "—"}</td>
+                        <td className="px-5 py-3 text-ax-muted">{row.last_answer_at ? formatDate(row.last_answer_at, true) : "—"}</td>
                       </tr>
                     ))}
                   </tbody>

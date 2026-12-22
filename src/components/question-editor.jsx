@@ -73,7 +73,7 @@ const levelOptions = [
 
 function SectionTitle({ children }) {
   return (
-    <div className="text-[15.5px] font-medium tracking-[0.01em] text-[#C3BFB7]">
+    <div className="text-[15.5px] font-medium tracking-[0.01em] text-ax-text-e">
       {children}
     </div>
   )
@@ -83,24 +83,24 @@ function DropdownSection({ title, summary, children, defaultOpen = false }) {
   const [isOpen, setIsOpen] = useState(defaultOpen)
   const summaryText = summary != null ? String(summary) : ""
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19]">
+    <div className="overflow-hidden rounded-2xl border border-ax-line/55 bg-ax-surface">
       <button
-        className="flex w-full cursor-pointer list-none items-center gap-2 px-4 py-3 text-left text-[13px] font-semibold tracking-[0.01em] text-[#ADA898] transition-colors hover:bg-[#1F1D19]"
+        className="flex w-full cursor-pointer list-none items-center gap-2 px-4 py-3 text-left text-[13px] font-semibold tracking-[0.01em] text-ax-text-2 transition-colors hover:bg-ax-surface"
         type="button"
         onClick={() => setIsOpen((open) => !open)}
       >
         <span className="min-w-0 flex-1 truncate">{title}</span>
-        <span className="flex shrink-0 items-center gap-2 pl-2 text-[12px] font-normal text-[#8C877A]">
+        <span className="flex shrink-0 items-center gap-2 pl-2 text-[12px] font-normal text-ax-muted">
           <span
             className="max-w-[9rem] truncate text-right sm:max-w-[11rem]"
             title={summaryText}
           >
             {summary}
           </span>
-          <ChevronDown className={cn("size-3.5 shrink-0 text-[#8C877A] transition-transform", isOpen && "rotate-180")} />
+          <ChevronDown className={cn("size-3.5 shrink-0 text-ax-muted transition-transform", isOpen && "rotate-180")} />
         </span>
       </button>
-      {isOpen && <div className="border-t border-[#2E2C26]/55 p-4">{children}</div>}
+      {isOpen && <div className="border-t border-ax-line/55 p-4">{children}</div>}
     </div>
   )
 }
@@ -130,12 +130,12 @@ function ModerationStatusBadge({ status }) {
     <span
       className={cn(
         "shrink-0 rounded-full border px-3 py-1 text-[12px] font-semibold tracking-wide",
-        !known && "border-[#2E2C26]/55 bg-[#24221E] text-[#C2BDAF]",
-        status === "published" && "border-[#9DBF98]/25 bg-[#9DBF98]/10 text-[#D5E4D2]",
-        status === "submitted" && "border-[#8D9AC4]/25 bg-[#8D9AC4]/10 text-[#DDE1EE]",
-        status === "under_review" && "border-[#8D9AC4]/25 bg-[#8D9AC4]/10 text-[#DDE1EE]",
-        status === "needs_revision" && "border-[#433F37] bg-[#24221E] text-[#ECE8DF]",
-        status === "rejected" && "border-[#E5A49B]/25 bg-[#E5A49B]/10 text-[#F2D3CE]"
+        !known && "border-ax-line/55 bg-ax-raised text-ax-text-e",
+        status === "published" && "border-ax-good/25 bg-ax-good/10 text-ax-good-pale",
+        status === "submitted" && "border-ax-peri/25 bg-ax-peri/10 text-ax-peri-5",
+        status === "under_review" && "border-ax-peri/25 bg-ax-peri/10 text-ax-peri-5",
+        status === "needs_revision" && "border-ax-line-strong bg-ax-raised text-ax-text",
+        status === "rejected" && "border-ax-bad/25 bg-ax-bad/10 text-ax-bad-pale"
       )}
     >
       {label}
@@ -146,7 +146,7 @@ function ModerationStatusBadge({ status }) {
 function QuestionTypeBadge({ questionType }) {
   const label = String(questionType || "saq").toLowerCase() === "mcq" ? "MCQ" : "SAQ"
   return (
-    <span className="shrink-0 rounded-full border border-[#433F37]/45 bg-[#8D9AC4]/10 px-3 py-1 text-[12.5px] font-medium text-[#A7B1D4]">
+    <span className="shrink-0 rounded-full border border-ax-line-strong/45 bg-ax-peri/10 px-3 py-1 text-[12.5px] font-medium text-ax-peri-soft">
       {label}
     </span>
   )
@@ -159,7 +159,7 @@ function QuestionTypeSwitch({ value, onChange }) {
   ]
 
   return (
-    <div className="grid grid-cols-2 overflow-hidden rounded-[10px] border border-[#2E2C26]/55 bg-[#1F1D19] p-[3px]">
+    <div className="grid grid-cols-2 overflow-hidden rounded-[10px] border border-ax-line/55 bg-ax-surface p-[3px]">
       {options.map((option) => {
         const active = value === option.value
         return (
@@ -167,8 +167,8 @@ function QuestionTypeSwitch({ value, onChange }) {
             className={cn(
               "h-9 rounded-[7px] border border-transparent text-[13px] font-semibold tracking-[0.02em] transition-colors",
               active
-                ? "border-[#433F37]/60 bg-[#27241E] text-[#DCD8D0] shadow-[0_1px_4px_rgba(0,0,0,0.4)]"
-                : "text-[#6E6B64] hover:text-[#B8B4AC]"
+                ? "border-ax-line-strong/60 bg-ax-raised-2 text-ax-text-b shadow-[0_1px_4px_color-mix(in_srgb,var(--ax-shadow)_40%,transparent)]"
+                : "text-ax-faint hover:text-ax-text-e"
             )}
             key={option.value}
             type="button"
@@ -195,8 +195,8 @@ function LevelSegmentedControl({ value, onChange }) {
             className={cn(
               "h-8 rounded-lg border px-3 text-[12.5px] font-medium transition-colors",
               active
-                ? "border-[#8D9AC4]/70 bg-[#8D9AC4]/13 text-[#A9B2DD]"
-                : "border-[#333029] bg-[#161511] text-[#908C84] hover:border-[#433F37]/70 hover:text-[#DDD9D1]"
+                ? "border-ax-peri/70 bg-ax-peri/13 text-ax-peri-soft"
+                : "border-ax-line-2 bg-ax-sidebar text-ax-muted hover:border-ax-line-strong/70 hover:text-ax-text-b"
             )}
           >
             {option.label}
@@ -223,8 +223,8 @@ function SampleSolutionEditor({
           className={cn(
             "rounded-lg border px-3 py-1.5 text-[12.5px] font-medium transition-colors",
             previewOpen
-              ? "border-[#3A3731]/60 bg-[#1F1D19] text-[#A7B1D4]"
-              : "border-[#2E2C26]/55 bg-transparent text-[#8C877A] hover:border-[#2E2C26]/70 hover:text-[#8C877A]"
+              ? "border-ax-line-3/60 bg-ax-surface text-ax-peri-soft"
+              : "border-ax-line/55 bg-transparent text-ax-muted hover:border-ax-line/70 hover:text-ax-muted"
           )}
           onClick={() => setPreviewOpen((open) => !open)}
         >
@@ -232,16 +232,16 @@ function SampleSolutionEditor({
         </button>
       </div>
       <RichTextArea
-        className={cn("p-4 text-[15px] leading-relaxed text-[#DDD9D1]", compact ? "min-h-[100px]" : "min-h-[145px]")}
+        className={cn("p-4 text-[15px] leading-relaxed text-ax-text-b", compact ? "min-h-[100px]" : "min-h-[145px]")}
         value={value}
         onValueChange={onChange}
         toolbarHint="LaTeX"
         placeholder="Write the sample solution (LaTeX environments do not need $$ wrappers)..."
       />
       {previewOpen && (
-        <div className="rounded-[6px] border border-[#2E2C26]/55 bg-[#1F1D19] p-4">
+        <div className="rounded-[6px] border border-ax-line/55 bg-ax-surface p-4">
           {isBlankSolution(value) && !visuals.some(visualHasContent)
-            ? <p className="text-[13px] italic text-[#8C877A]">Nothing written yet.</p>
+            ? <p className="text-[13px] italic text-ax-muted">Nothing written yet.</p>
             : <WorkedSolution editing text={value} visuals={visuals} />}
         </div>
       )}
@@ -251,11 +251,11 @@ function SampleSolutionEditor({
 
 function VoiceModeFields({ enabled, guidance, onEnabledChange, onGuidanceChange }) {
   return (
-    <div className="grid gap-3 rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] p-4">
+    <div className="grid gap-3 rounded-2xl border border-ax-line/55 bg-ax-surface p-4">
       <label className="flex cursor-pointer items-center justify-between gap-4">
         <span>
-          <span className="block text-sm font-semibold text-[#ECE8DF]">Enable Voice Mode</span>
-          <span className="block text-xs text-[#8C877A]">
+          <span className="block text-sm font-semibold text-ax-text">Enable Voice Mode</span>
+          <span className="block text-xs text-ax-muted">
             Students can explain their answer out loud to the AI tutor. Off: no Voice tab for this question.
           </span>
         </span>
@@ -266,12 +266,12 @@ function VoiceModeFields({ enabled, guidance, onEnabledChange, onGuidanceChange 
           onClick={() => onEnabledChange(!enabled)}
           className={cn(
             "relative h-6 w-11 shrink-0 rounded-full border transition-colors",
-            enabled ? "border-[#8D9AC4]/70 bg-[#8D9AC4]/60" : "border-[#2E2C26] bg-white/[0.06]"
+            enabled ? "border-ax-peri/70 bg-ax-peri/60" : "border-ax-line bg-ax-tint/[0.06]"
           )}
         >
           <span
             className={cn(
-              "absolute top-0.5 size-[18px] rounded-full bg-[#F2EFE8] transition-all",
+              "absolute top-0.5 size-[18px] rounded-full bg-ax-text-hi transition-all",
               enabled ? "left-[22px]" : "left-0.5"
             )}
           />
@@ -279,12 +279,12 @@ function VoiceModeFields({ enabled, guidance, onEnabledChange, onGuidanceChange 
       </label>
       {enabled && (
         <div className="grid gap-1.5">
-          <label htmlFor="voice-guidance" className="text-[12.5px] font-medium text-[#8C877A]">
+          <label htmlFor="voice-guidance" className="text-[12.5px] font-medium text-ax-muted">
             Voice Guidance (Optional)
           </label>
           <Textarea
             id="voice-guidance"
-            className="min-h-[96px] rounded-2xl border-[#2E2C26]/55 bg-white/[0.035] p-4 text-sm leading-relaxed text-[#ECE8DF] focus-visible:ring-[#B4BDDD]/40"
+            className="min-h-[96px] rounded-2xl border-ax-line/55 bg-ax-tint/[0.035] p-4 text-sm leading-relaxed text-ax-text focus-visible:ring-ax-peri-2/40"
             placeholder="Concepts the tutor could probe, misconceptions to look for, reasoning students should explain… The tutor uses this as guidance and skips anything the student has already shown."
             value={guidance}
             maxLength={4000}
@@ -416,7 +416,7 @@ function SolutionSamplePathwaysEditor({ solutions, onChange, visuals = [] }) {
       <div className="flex items-center justify-between gap-3">
         <SectionTitle>Sample Solution Pathways</SectionTitle>
         <Button
-          className="h-8 rounded-[6px] border border-[#2E2C26]/55 bg-transparent px-3 text-[13px] text-[#908C84] hover:border-[#3A3731]/70 hover:bg-transparent hover:text-[#A7B1D4]"
+          className="h-8 rounded-[6px] border border-ax-line/55 bg-transparent px-3 text-[13px] text-ax-muted hover:border-ax-line-3/70 hover:bg-transparent hover:text-ax-peri-soft"
           type="button"
           variant="outline"
           onClick={addSolution}
@@ -431,14 +431,14 @@ function SolutionSamplePathwaysEditor({ solutions, onChange, visuals = [] }) {
         const isOpen = activeOpenId === solution.id
         return (
           <div
-            className="overflow-hidden rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19]"
+            className="overflow-hidden rounded-2xl border border-ax-line/55 bg-ax-surface"
             key={solution.id}
           >
             <div
               role="button"
               tabIndex={0}
               aria-expanded={isOpen}
-              className="flex w-full cursor-pointer list-none items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-[#1F1D19]"
+              className="flex w-full cursor-pointer list-none items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-ax-surface"
               onClick={() => setOpenId(isOpen ? "" : solution.id)}
               onKeyDown={(event) => {
                 if (event.target !== event.currentTarget) return
@@ -452,14 +452,14 @@ function SolutionSamplePathwaysEditor({ solutions, onChange, visuals = [] }) {
                 <span
                   className={cn(
                     "size-2.5 shrink-0 rounded-full",
-                    hasName ? "bg-[#322F29]" : "bg-[#E5A49B]/80"
+                    hasName ? "bg-ax-line-2" : "bg-ax-bad/80"
                   )}
                   title={hasName ? "Solution named" : "Solution name required"}
                 />
                 <Input
                   className={cn(
-                    "h-8 min-w-[200px] max-w-[360px] rounded-lg border-[#2E2C26]/55 bg-white/[0.035] text-sm text-[#ECE8DF]",
-                    !hasName && "border-[#E5A49B]/50"
+                    "h-8 min-w-[200px] max-w-[360px] rounded-lg border-ax-line/55 bg-ax-tint/[0.035] text-sm text-ax-text",
+                    !hasName && "border-ax-bad/50"
                   )}
                   placeholder="Solution name e.g. Integration by Parts"
                   value={solution.name}
@@ -473,8 +473,8 @@ function SolutionSamplePathwaysEditor({ solutions, onChange, visuals = [] }) {
                   tabIndex={0}
                   title="Preferred — shown if solution is ambiguous"
                   className={cn(
-                    "size-4 rounded-full border border-[#3D3933] transition-colors",
-                    solution.is_preferred ? "bg-[#8D9AC4]" : "bg-[#322F29] hover:bg-[#3A3731]"
+                    "size-4 rounded-full border border-ax-line-3 transition-colors",
+                    solution.is_preferred ? "bg-ax-peri" : "bg-ax-line-2 hover:bg-ax-line-3"
                   )}
                   onClick={(event) => {
                     event.stopPropagation()
@@ -501,12 +501,12 @@ function SolutionSamplePathwaysEditor({ solutions, onChange, visuals = [] }) {
                 >
                   <Trash2 className="size-4" />
                 </Button>
-                <ChevronDown className={cn("size-4 shrink-0 text-[#9C9789] transition-transform", isOpen && "rotate-180")} />
+                <ChevronDown className={cn("size-4 shrink-0 text-ax-muted-3 transition-transform", isOpen && "rotate-180")} />
               </div>
             </div>
 
             {isOpen && (
-              <div className="grid gap-3 border-t border-[#2E2C26]/55 p-4">
+              <div className="grid gap-3 border-t border-ax-line/55 p-4">
                 <SampleSolutionEditor
                   compact={index > 0}
                   value={solution.sample_solution || ""}
@@ -586,7 +586,7 @@ function McqOptionsEditor({
   return (
     <div className="grid gap-4">
       <p
-        className={cn("rounded-[6px] border px-3 py-2 text-[13px]", answered ? "border-[#9DBF98]/25 text-[#B5D0B0]" : "border-[#433F37] text-[#E0D4B0]")}
+        className={cn("rounded-[6px] border px-3 py-2 text-[13px]", answered ? "border-ax-good/25 text-ax-good-soft" : "border-ax-line-strong text-ax-cream")}
         role="status"
       >
         {answered ? `Correct answer: option ${correctOption}` : "No correct answer chosen. Select one option below."}
@@ -599,20 +599,20 @@ function McqOptionsEditor({
           const diagramsOpen = visuals.length > 0 && Boolean(opened[key])
           return (
             <div
-              className={cn("grid grid-cols-1 gap-2 rounded-[8px] border p-3", selected ? "border-[#9DBF98]/45 bg-[#9DBF98]/[0.06]" : "border-[#2E2C26]/55")}
+              className={cn("grid grid-cols-1 gap-2 rounded-[8px] border p-3", selected ? "border-ax-good/45 bg-ax-good/[0.06]" : "border-ax-line/55")}
               key={key}
             >
               <div className="flex items-center justify-between gap-2">
                 <label className="flex min-h-9 min-w-0 cursor-pointer flex-wrap items-center gap-x-2.5 whitespace-nowrap text-[13px]">
                   <input
                     checked={selected}
-                    className="size-[18px] accent-[#9DBF98]"
+                    className="size-[18px] accent-ax-good"
                     name={`${radioName}-correct`}
                     type="radio"
                     onChange={() => onCorrectOptionChange(option.letter)}
                   />
-                  <span className="font-semibold text-[#DDD9D1]">Option {option.letter}</span>
-                  <span className={selected ? "font-semibold text-[#B5D0B0]" : "text-[#8C877A]"}>{selected ? "Correct answer" : "Mark as correct"}</span>
+                  <span className="font-semibold text-ax-text-b">Option {option.letter}</span>
+                  <span className={selected ? "font-semibold text-ax-good-soft" : "text-ax-muted"}>{selected ? "Correct answer" : "Mark as correct"}</span>
                 </label>
                 <Button
                   className="size-9 rounded-full p-0"
@@ -627,7 +627,7 @@ function McqOptionsEditor({
                 </Button>
               </div>
               <RichTextArea
-                className="min-h-[58px] p-3 text-sm text-[#DDD9D1]"
+                className="min-h-[58px] p-3 text-sm text-ax-text-b"
                 toolbarHint={`Option ${option.letter}`}
                 value={option.text || ""}
                 onValueChange={(value) => updateOption(index, { text: value })}
@@ -636,7 +636,7 @@ function McqOptionsEditor({
               <div className="grid min-w-0 gap-3">
                 <button
                   aria-expanded={diagramsOpen}
-                  className="flex min-h-8 w-fit items-center gap-1.5 text-[12px] text-[#8C877A] transition-colors hover:text-[#A7B1D4]"
+                  className="flex min-h-8 w-fit items-center gap-1.5 text-[12px] text-ax-muted transition-colors hover:text-ax-peri-soft"
                   type="button"
                   onClick={() => {
                     if (!visuals.length) updateOption(index, { tikz_visuals: [emptyTikzVisual()] })
@@ -664,9 +664,9 @@ function McqOptionsEditor({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2E2C26]/55 pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ax-line/55 pt-4">
         <Button
-          className="h-8 w-fit rounded-[6px] border border-[#2E2C26]/55 bg-transparent px-3 text-[13px] text-[#908C84] hover:border-[#3A3731]/70 hover:text-[#A7B1D4]"
+          className="h-8 w-fit rounded-[6px] border border-ax-line/55 bg-transparent px-3 text-[13px] text-ax-muted hover:border-ax-line-3/70 hover:text-ax-peri-soft"
           type="button"
           variant="outline"
           onClick={() => onOptionsChange(normalizeOptionLetters([...normalized, emptyMcqOption(normalized.length)]))}
@@ -674,10 +674,10 @@ function McqOptionsEditor({
           <Plus className="size-4" />
           Add option
         </Button>
-        <label className="inline-flex items-center gap-2 text-[13px] tracking-[0.02em] text-[#8C877A]">
+        <label className="inline-flex items-center gap-2 text-[13px] tracking-[0.02em] text-ax-muted">
           <input
             checked={shuffleOptions}
-            className="size-4 accent-[#8D9AC4]"
+            className="size-4 accent-ax-peri"
             type="checkbox"
             onChange={(event) => onShuffleOptionsChange(event.target.checked)}
           />
@@ -1082,13 +1082,13 @@ export function QuestionEditor({
       <div className={cn("flex min-w-0 flex-col gap-6", !hidePreview && previewWide && "hidden")}>
         <Card
           className={cn(
-            "w-full rounded-2xl border-[#2E2C26] bg-[#1F1D19] text-[#ECE8DF] shadow-none transition-colors",
+            "w-full rounded-2xl border-ax-line bg-ax-surface text-ax-text shadow-none transition-colors",
             errors?.question_text && "border-destructive shadow-destructive/20"
           )}
         >
-          <CardHeader className="border-b border-[#2E2C26]/55 pb-5">
+          <CardHeader className="border-b border-ax-line/55 pb-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <CardTitle className="min-w-0 flex-1 text-[18px] font-semibold tracking-[-0.01em] text-[#ECE8DF]">
+              <CardTitle className="min-w-0 flex-1 text-[18px] font-semibold tracking-[-0.01em] text-ax-text">
                 Question details
               </CardTitle>
 
@@ -1151,16 +1151,16 @@ export function QuestionEditor({
 
                 <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_112px]">
                   <Field>
-                    <FieldLabel className="text-[12.5px] font-medium text-[#8C877A]">Subject</FieldLabel>
+                    <FieldLabel className="text-[12.5px] font-medium text-ax-muted">Subject</FieldLabel>
                     {lockedSubject ? (
                       <Input
-                        className="rounded-xl border-[#2E2C26]/55 bg-white/[0.035] text-[#9C9789]"
+                        className="rounded-xl border-ax-line/55 bg-ax-tint/[0.035] text-ax-muted-3"
                         disabled
                         value={lockedSubject.name}
                       />
                     ) : subjects.length > 0 ? (
                       <select
-                        className="h-10 w-full rounded-xl border border-[#2E2C26]/55 bg-white/[0.035] py-2 pl-4 pr-10 text-[#ECE8DF] outline-none focus:border-[#B4BDDD]/40"
+                        className="h-10 w-full rounded-xl border border-ax-line/55 bg-ax-tint/[0.035] py-2 pl-4 pr-10 text-ax-text outline-none focus:border-ax-peri-2/40"
                         value={subjectId}
                         onChange={(e) => {
                           const value = e.target.value
@@ -1179,7 +1179,7 @@ export function QuestionEditor({
                       </select>
                     ) : (
                       <Input
-                        className="rounded-xl border-[#2E2C26]/55 bg-white/[0.035] text-[#9C9789]"
+                        className="rounded-xl border-ax-line/55 bg-ax-tint/[0.035] text-ax-muted-3"
                         value={subject}
                         onChange={(e) => {
                           setSubject(e.target.value)
@@ -1190,12 +1190,12 @@ export function QuestionEditor({
                   </Field>
 
                   <Field>
-                    <FieldLabel className="text-[12.5px] font-medium text-[#8C877A]">
+                    <FieldLabel className="text-[12.5px] font-medium text-ax-muted">
                       {!isMcq && parts.length ? "Total Marks" : "Marks"}
                     </FieldLabel>
                     <Input
                       className={cn(
-                        "h-10 rounded-xl border-[#2E2C26]/55 bg-white/[0.035] px-2 text-center text-sm text-[#ECE8DF] [appearance:textfield] focus-visible:ring-[#B4BDDD]/40 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+                        "h-10 rounded-xl border-ax-line/55 bg-ax-tint/[0.035] px-2 text-center text-sm text-ax-text [appearance:textfield] focus-visible:ring-ax-peri-2/40 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
                         isMcq && "pointer-events-none cursor-not-allowed opacity-50"
                       )}
                       disabled={isMcq}
@@ -1214,7 +1214,7 @@ export function QuestionEditor({
                       }}
                     />
                     {!isMcq && parts.length > 0 && partMarksTotal !== Number(marks) && (
-                      <p className="mt-2 text-xs text-[#E0D4B0]">
+                      <p className="mt-2 text-xs text-ax-cream">
                         Parts currently add to {partMarksTotal} marks.
                       </p>
                     )}
@@ -1222,9 +1222,9 @@ export function QuestionEditor({
                 </div>
 
                 <Field>
-                  <FieldLabel className="text-[12.5px] font-medium text-[#8C877A]">Source</FieldLabel>
+                  <FieldLabel className="text-[12.5px] font-medium text-ax-muted">Source</FieldLabel>
                   <Input
-                    className="rounded-xl border-[#2E2C26]/55 bg-white/[0.035] text-[#ECE8DF] focus-visible:ring-[#B4BDDD]/40"
+                    className="rounded-xl border-ax-line/55 bg-ax-tint/[0.035] text-ax-text focus-visible:ring-ax-peri-2/40"
                     placeholder={sourcePlaceholder}
                     value={importSource}
                     onChange={(event) => {
@@ -1235,7 +1235,7 @@ export function QuestionEditor({
                 </Field>
 
                 <Field>
-                  <FieldLabel className="text-[12.5px] font-medium text-[#8C877A]">
+                  <FieldLabel className="text-[12.5px] font-medium text-ax-muted">
                     Level
                   </FieldLabel>
                   <LevelSegmentedControl
@@ -1248,12 +1248,12 @@ export function QuestionEditor({
                 </Field>
 
                 <Field>
-                  <FieldLabel className="text-[12.5px] font-medium text-[#8C877A]">
+                  <FieldLabel className="text-[12.5px] font-medium text-ax-muted">
                     {!isMcq && parts.length ? "Question Stem / Background" : "Question"}
                   </FieldLabel>
                   <RichTextArea
                     className={cn(
-                      "min-h-[200px] px-4 py-3 text-[15px] leading-relaxed text-[#DDD9D1]",
+                      "min-h-[200px] px-4 py-3 text-[15px] leading-relaxed text-ax-text-b",
                       errors?.question_text && "border-destructive focus-visible:ring-destructive"
                     )}
                     value={questionText}
@@ -1343,7 +1343,7 @@ export function QuestionEditor({
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <SectionTitle>Parts</SectionTitle>
                    <Button
-  className="h-8 rounded-[6px] border border-[#2E2C26]/55 bg-transparent px-3 text-[13px] text-[#908C84] hover:bg-transparent hover:border-[#3A3731]/70 hover:text-[#A7B1D4]"
+  className="h-8 rounded-[6px] border border-ax-line/55 bg-transparent px-3 text-[13px] text-ax-muted hover:bg-transparent hover:border-ax-line-3/70 hover:text-ax-peri-soft"
   type="button"
   variant="outline"
   onClick={() => setParts([...parts, emptyPart(parts.length)])}
@@ -1355,13 +1355,13 @@ export function QuestionEditor({
 
                   {parts.map((part, index) => (
                     <details
-                      className="group overflow-hidden rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19]"
+                      className="group overflow-hidden rounded-2xl border border-ax-line/55 bg-ax-surface"
                       key={part.id}
                     >
-                      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 transition-colors hover:bg-[#1F1D19] [&::-webkit-details-marker]:hidden">
+                      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 transition-colors hover:bg-ax-surface [&::-webkit-details-marker]:hidden">
                         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                           <Input
-                            className="h-8 w-14 shrink-0 rounded-lg border-[#2E2C26]/55 bg-white/[0.035] px-1 text-center text-sm text-[#ECE8DF]"
+                            className="h-8 w-14 shrink-0 rounded-lg border-ax-line/55 bg-ax-tint/[0.035] px-1 text-center text-sm text-ax-text"
                             value={part.label}
                             onClick={(event) => event.stopPropagation()}
                             onChange={(event) => {
@@ -1370,13 +1370,13 @@ export function QuestionEditor({
                               setParts(next)
                             }}
                           />
-                          <span className="min-w-0 truncate text-sm font-semibold text-[#ECE8DF]">
+                          <span className="min-w-0 truncate text-sm font-semibold text-ax-text">
                             {part.text || `Part ${index + 1}`}
                           </span>
                         </div>
                         <div className="flex shrink-0 items-center gap-1.5 pr-1 sm:gap-2">
                           <Input
-                            className="h-8 w-11 rounded-xl border-[#2E2C26]/55 bg-white/[0.035] px-1 text-center text-sm text-[#ECE8DF] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                            className="h-8 w-11 rounded-xl border-ax-line/55 bg-ax-tint/[0.035] px-1 text-center text-sm text-ax-text [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                             min="1"
                             type="number"
                             value={part.marks}
@@ -1415,7 +1415,7 @@ export function QuestionEditor({
                               })
                             }}
                           />
-                          <span className="hidden text-xs text-[#9C9789] sm:inline">marks</span>
+                          <span className="hidden text-xs text-ax-muted-3 sm:inline">marks</span>
                           <Button
                             className="rounded-full"
                             size="sm"
@@ -1428,18 +1428,18 @@ export function QuestionEditor({
                           >
                             <Trash2 className="size-4" />
                           </Button>
-                          <ChevronDown className="size-4 shrink-0 text-[#9C9789] transition-transform group-open:rotate-180" />
+                          <ChevronDown className="size-4 shrink-0 text-ax-muted-3 transition-transform group-open:rotate-180" />
                         </div>
                       </summary>
 
-                      <div className="grid gap-4 border-t border-[#2E2C26]/55 p-4">
+                      <div className="grid gap-4 border-t border-ax-line/55 p-4">
                         {Boolean(part.lead_text || part.label?.endsWith("(i)")) && (
                           <Field>
-                            <FieldLabel className="mb-2 text-[12.5px] font-medium text-[#8C877A]">
+                            <FieldLabel className="mb-2 text-[12.5px] font-medium text-ax-muted">
                               Text Above This Part
                             </FieldLabel>
                             <RichTextArea
-                              className="min-h-[80px] px-4 py-3 text-[15px] leading-relaxed text-[#DDD9D1]"
+                              className="min-h-[80px] px-4 py-3 text-[15px] leading-relaxed text-ax-text-b"
                               value={part.lead_text || ""}
                               onValueChange={(value) => {
                                 const next = [...parts]
@@ -1451,10 +1451,10 @@ export function QuestionEditor({
                         )}
                         <Field>
                           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                            <FieldLabel className="text-[12.5px] font-medium text-[#8C877A]">Question Text</FieldLabel>
+                            <FieldLabel className="text-[12.5px] font-medium text-ax-muted">Question Text</FieldLabel>
                           </div>
                           <RichTextArea
-                            className="min-h-[110px] px-4 py-3 text-[15px] leading-relaxed text-[#DDD9D1]"
+                            className="min-h-[110px] px-4 py-3 text-[15px] leading-relaxed text-ax-text-b"
                             value={part.text}
                             onValueChange={(value) => {
                               const next = [...parts]
@@ -1547,7 +1547,7 @@ export function QuestionEditor({
                         </DropdownSection>
 
                         {showTagging && (
-                          <p className="text-xs text-[#8C877A]">
+                          <p className="text-xs text-ax-muted">
                             Concepts for this part: {selectedLayer3TagCount(part.tag_ids || [], tags)} selected — assign them in Tags below.
                           </p>
                         )}
@@ -1636,7 +1636,7 @@ export function QuestionEditor({
 
                 {showTagging && (
                 <Field>
-                  <FieldLabel className="text-[12.5px] font-medium text-[#8C877A]">Tags</FieldLabel>
+                  <FieldLabel className="text-[12.5px] font-medium text-ax-muted">Tags</FieldLabel>
                   {initialData?.id && (
                     <div className="mb-3">
                       <AiTaggingStatus
@@ -1650,7 +1650,7 @@ export function QuestionEditor({
                         onApply={() => applySuggestions(aiTagging)}
                       />
                       {suggestionsApplied && (
-                        <p className="mt-2 text-xs text-[#A7B1D4]/80">
+                        <p className="mt-2 text-xs text-ax-peri-soft/80">
                           AI suggestions are pre-filled below. Review them, then save — nothing is approved until you do.
                         </p>
                       )}
@@ -1677,15 +1677,15 @@ export function QuestionEditor({
                 )}
 
                 {validationMessage && (
-                  <p className="flex items-start gap-2.5 rounded-lg border border-[#2E2C26] bg-[#24221E] px-4 py-3 text-[13px] text-[#ECE8DF]">
-                    <span className="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-[#FECA36]" aria-hidden />
+                  <p className="flex items-start gap-2.5 rounded-lg border border-ax-line bg-ax-raised px-4 py-3 text-[13px] text-ax-text">
+                    <span className="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-ax-mark" aria-hidden />
                     {validationMessage}
                   </p>
                 )}
 
                 {errorLines(errors, { except: ["question_text"] }).length > 0 && (
                   // Server-side problems not shown next to a field stay visible until the next save.
-                  <div role="alert" className="rounded-lg border border-[#E5A49B]/25 bg-[#E5A49B]/10 px-4 py-3 text-[13px] leading-relaxed text-[#EDBDB5]">
+                  <div role="alert" className="rounded-lg border border-ax-bad/25 bg-ax-bad/10 px-4 py-3 text-[13px] leading-relaxed text-ax-bad-soft">
                     {errorLines(errors, { except: ["question_text"] }).map((text) => (
                       <p key={text}>{text}</p>
                     ))}
@@ -1693,7 +1693,7 @@ export function QuestionEditor({
                 )}
 
                 <Button
-                  className="h-11 rounded-xl border border-[#ECE8DF] bg-[#ECE8DF] text-[14px] font-medium text-[#1B1A16] transition-colors hover:border-[#F7F4EE] hover:bg-[#F7F4EE] active:scale-[0.997]"
+                  className="h-11 rounded-xl border border-ax-text bg-ax-text text-[14px] font-medium text-ax-page transition-colors hover:border-ax-text-max hover:bg-ax-text-max active:scale-[0.997]"
                   type="submit"
                 >
                   {submitLabel}
@@ -1705,18 +1705,18 @@ export function QuestionEditor({
               className={cn(
                 "overflow-hidden rounded-xl border transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
                 status === "idle" && "max-h-0 border-transparent px-0 py-0 opacity-0",
-                status === "loading" && "mt-2 max-h-24 border-white/10 bg-white/5 px-4 py-3 text-white/80 opacity-100",
-                status === "success" && "mt-2 max-h-24 border-[#9DBF98]/20 bg-[#9DBF98]/10 px-4 py-3 text-[#B5D0B0] opacity-100",
-                status === "error" && "mt-2 max-h-24 border-[#E5A49B]/20 bg-[#E5A49B]/10 px-4 py-3 text-[#EDBDB5] opacity-100"
+                status === "loading" && "mt-2 max-h-24 border-ax-tint/10 bg-ax-tint/5 px-4 py-3 text-ax-tint/80 opacity-100",
+                status === "success" && "mt-2 max-h-24 border-ax-good/20 bg-ax-good/10 px-4 py-3 text-ax-good-soft opacity-100",
+                status === "error" && "mt-2 max-h-24 border-ax-bad/20 bg-ax-bad/10 px-4 py-3 text-ax-bad-soft opacity-100"
               )}
             >
               <div className="flex items-center gap-2">
                 <div
                   className={cn(
                     "size-2 shrink-0 rounded-full",
-                    status === "loading" && "animate-pulse bg-white/70",
-                    status === "success" && "bg-[#9DBF98]",
-                    status === "error" && "bg-[#E5A49B]"
+                    status === "loading" && "animate-pulse bg-ax-tint/70",
+                    status === "success" && "bg-ax-good",
+                    status === "error" && "bg-ax-bad"
                   )}
                 />
                 <span>

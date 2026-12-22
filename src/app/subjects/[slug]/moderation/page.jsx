@@ -37,11 +37,11 @@ const STATUS_LABEL = {
 }
 
 const STATUS_DOTS = {
-  submitted: "bg-[#8D9AC4]",
-  under_review: "bg-[#8D9AC4]",
-  needs_revision: "bg-[#FECA36]",
-  published: "bg-[#9DBF98]",
-  rejected: "bg-[#E5A49B]",
+  submitted: "bg-ax-peri",
+  under_review: "bg-ax-peri",
+  needs_revision: "bg-ax-mark",
+  published: "bg-ax-good",
+  rejected: "bg-ax-bad",
 }
 
 const ACTIONABLE_MODERATION = new Set(["submitted", "under_review", "needs_revision"])
@@ -337,17 +337,17 @@ export default function SubjectModerationPage() {
   }, [questionsPayload, queue])
 
   if (subjectsLoading) {
-    return <div className="p-10 text-[#C2BDAF]">Loading moderation…</div>
+    return <div className="p-10 text-ax-text-e">Loading moderation…</div>
   }
 
   if (!lockedSubject) {
-    return <div className="p-10 text-[#E5A49B]">Subject not available.</div>
+    return <div className="p-10 text-ax-bad">Subject not available.</div>
   }
 
   if (!canModerate) {
     return (
-      <main className="min-h-[calc(100vh-64px)] bg-[#1B1A16] px-6 py-16 text-[#C2BDAF]">
-        <p className="mx-auto max-w-lg text-center text-lg text-[#ECE8DF] font-semibold">
+      <main className="min-h-[calc(100vh-64px)] bg-ax-page px-6 py-16 text-ax-text-e">
+        <p className="mx-auto max-w-lg text-center text-lg text-ax-text font-semibold">
           Moderation is available to head coordinators only.
         </p>
       </main>
@@ -355,39 +355,39 @@ export default function SubjectModerationPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-64px)] overflow-x-hidden bg-[#1B1A16] px-6 pb-20 pt-12 md:px-12 lg:px-16">
+    <main className="min-h-[calc(100vh-64px)] overflow-x-hidden bg-ax-page px-6 pb-20 pt-12 md:px-12 lg:px-16">
       <div className="ax-rise mx-auto flex w-full max-w-[1680px] flex-col gap-8">
         <div>
-          <p className="font-mono text-[12.5px] text-[#8C877A]">
+          <p className="font-mono text-[12.5px] text-ax-muted">
             {lockedSubject.name} · Question bank
           </p>
-          <h1 className="mt-3 text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]">Moderation</h1>
+          <h1 className="mt-3 text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-ax-text">Moderation</h1>
         </div>
 
         {questionsLoading && (
-          <p className="text-sm text-[#9C9789]">Loading questions…</p>
+          <p className="text-sm text-ax-muted-3">Loading questions…</p>
         )}
 
         {!questionsLoading && queue.length === 0 && !debouncedSearch && (
-          <div className="rounded-2xl border border-[#2E2C26] bg-[#1F1D19] p-8">
-            <p className="text-[17px] font-semibold text-[#ECE8DF]">The queue is clear.</p>
-            <p className="mt-1.5 text-[14px] text-[#8C877A]">Submitted questions will appear here.</p>
+          <div className="rounded-2xl border border-ax-line bg-ax-surface p-8">
+            <p className="text-[17px] font-semibold text-ax-text">The queue is clear.</p>
+            <p className="mt-1.5 text-[14px] text-ax-muted">Submitted questions will appear here.</p>
           </div>
         )}
 
         {(queue.length > 0 || debouncedSearch) && (
-          <section aria-label="Review queue" className="min-w-0 rounded-2xl border border-[#2E2C26] bg-[#1F1D19]">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-[#2E2C26] px-5 py-4">
+          <section aria-label="Review queue" className="min-w-0 rounded-2xl border border-ax-line bg-ax-surface">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-ax-line px-5 py-4">
               <div className="min-w-0">
-                <p className="text-[15px] font-semibold text-[#ECE8DF]">Review queue</p>
-                <p className="mt-0.5 text-[12.5px] text-[#8C877A]">
+                <p className="text-[15px] font-semibold text-ax-text">Review queue</p>
+                <p className="mt-0.5 text-[12.5px] text-ax-muted">
                   {counts.pending} to review · {counts.needsChanges} awaiting changes · {counts.accepted} published · {counts.rejected} rejected
                 </p>
               </div>
               <div className="relative ml-auto w-full min-w-0 sm:w-72">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#8C877A]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ax-muted" />
                 <Input
-                  className="h-9 rounded-lg border-[#2E2C26] bg-[#1B1A16] pl-9 text-[13px] text-[#ECE8DF] focus-visible:border-[#433F37] focus-visible:ring-0"
+                  className="h-9 rounded-lg border-ax-line bg-ax-page pl-9 text-[13px] text-ax-text focus-visible:border-ax-line-strong focus-visible:ring-0"
                   placeholder="Search question text"
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
@@ -395,7 +395,7 @@ export default function SubjectModerationPage() {
               </div>
             </div>
             {queue.length === 0 ? (
-              <p className="px-5 py-5 text-[13.5px] text-[#8C877A]">No questions match that search.</p>
+              <p className="px-5 py-5 text-[13.5px] text-ax-muted">No questions match that search.</p>
             ) : (
               <div className="flex gap-2 overflow-x-auto overscroll-x-contain p-3 [scrollbar-width:thin]">
                 {queue.map((item) => (
@@ -406,30 +406,30 @@ export default function SubjectModerationPage() {
                     className={cn(
                       "flex w-[248px] shrink-0 flex-col rounded-xl border px-3.5 py-3 text-left transition-colors duration-100",
                       item.id === activeId
-                        ? "border-[#8D9AC4]/45 bg-[#8D9AC4]/[0.07]"
-                        : "border-[#2E2C26] hover:border-[#433F37] hover:bg-[#24221E]"
+                        ? "border-ax-peri/45 bg-ax-peri/[0.07]"
+                        : "border-ax-line hover:border-ax-line-strong hover:bg-ax-raised"
                     )}
                     onClick={() => setActiveId(item.id)}
                   >
                     <span className="flex w-full items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 font-mono text-[12.5px] text-[#ADA898]">
-                        <span className={cn("size-1.5 rounded-full", STATUS_DOTS[item.moderation_status] || "bg-[#8D9AC4]")} />
+                      <span className="inline-flex items-center gap-2 font-mono text-[12.5px] text-ax-text-2">
+                        <span className={cn("size-1.5 rounded-full", STATUS_DOTS[item.moderation_status] || "bg-ax-peri")} />
                         #{item.id}
                       </span>
-                      <span className="text-[12px] text-[#8C877A]">
+                      <span className="text-[12px] text-ax-muted">
                         {STATUS_LABEL[item.moderation_status] || item.moderation_status}
                       </span>
                     </span>
-                    <MarkdownMath className="mt-2 max-h-[2.9em] overflow-hidden text-[13px] leading-[1.45] text-[#ADA898] [&_.katex-display]:my-0 [&_.katex-display]:inline [&_p]:my-0 [&_p]:inline">
+                    <MarkdownMath className="mt-2 max-h-[2.9em] overflow-hidden text-[13px] leading-[1.45] text-ax-text-2 [&_.katex-display]:my-0 [&_.katex-display]:inline [&_p]:my-0 [&_p]:inline">
                       {String(item.question_preview || item.question_text || "").replace(/^Q\)\.\s*/i, "").slice(0, 200)}
                     </MarkdownMath>
                     {AI_TAGGING_LABEL[item.ai_tagging_status] && (
                       <span
                         className={cn(
                           "mt-2 text-[12px]",
-                          item.ai_tagging_status === "failed" ? "text-[#E5A49B]/80"
-                            : item.ai_tagging_status === "needs_review" ? "text-[#E0D4B0]/80"
-                              : "text-[#A7B1D4]/70"
+                          item.ai_tagging_status === "failed" ? "text-ax-bad/80"
+                            : item.ai_tagging_status === "needs_review" ? "text-ax-cream/80"
+                              : "text-ax-peri-soft/70"
                         )}
                       >
                         {AI_TAGGING_LABEL[item.ai_tagging_status]}
@@ -444,13 +444,13 @@ export default function SubjectModerationPage() {
 
         {queue.length > 0 && (
           <div className="flex min-w-0 flex-col gap-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#2E2C26] bg-[#1F1D19] px-5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ax-line bg-ax-surface px-5 py-3">
               <div>
-                <p className="text-[16px] font-semibold text-[#ECE8DF]">
-                  {activeSummary ? <>Question <span className="font-mono text-[15px] font-normal text-[#A7B1D4]">#{activeSummary.id}</span></> : "Select a question"}
+                <p className="text-[16px] font-semibold text-ax-text">
+                  {activeSummary ? <>Question <span className="font-mono text-[15px] font-normal text-ax-peri-soft">#{activeSummary.id}</span></> : "Select a question"}
                 </p>
                 {saveError && (
-                  <p className="mt-2 max-w-2xl rounded-lg border border-[#E5A49B]/20 bg-[#15120C] px-3 py-2 text-[12px] text-[#E5A49B]">
+                  <p className="mt-2 max-w-2xl rounded-lg border border-ax-bad/20 bg-ax-well px-3 py-2 text-[12px] text-ax-bad">
                     {saveError}
                   </p>
                 )}
@@ -459,7 +459,7 @@ export default function SubjectModerationPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="rounded-lg border-[#433F37] bg-transparent text-[13px] text-[#ADA898] hover:border-[#5A554B] hover:bg-transparent hover:text-[#ECE8DF]"
+                  className="rounded-lg border-ax-line-strong bg-transparent text-[13px] text-ax-text-2 hover:border-ax-line-5 hover:bg-transparent hover:text-ax-text"
                   disabled={activeIndex <= 0}
                   onClick={() => {
                     const prev = queue[activeIndex - 1]
@@ -472,7 +472,7 @@ export default function SubjectModerationPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="rounded-lg border-[#433F37] bg-transparent text-[13px] text-[#ADA898] hover:border-[#5A554B] hover:bg-transparent hover:text-[#ECE8DF]"
+                  className="rounded-lg border-ax-line-strong bg-transparent text-[13px] text-ax-text-2 hover:border-ax-line-5 hover:bg-transparent hover:text-ax-text"
                   disabled={activeIndex < 0 || activeIndex >= queue.length - 1}
                   onClick={() => {
                     const next = queue[activeIndex + 1]
@@ -485,7 +485,7 @@ export default function SubjectModerationPage() {
                 <Button
                   type="button"
                   variant="destructive"
-                  className="rounded-lg border border-[#E5A49B]/30 bg-transparent text-[13px] text-[#EDBDB5] hover:bg-[#E5A49B]/10"
+                  className="rounded-lg border border-ax-bad/30 bg-transparent text-[13px] text-ax-bad-soft hover:bg-ax-bad/10"
                   disabled={!draft || status === "saving"}
                   onClick={rejectQuestion}
                 >
@@ -495,7 +495,7 @@ export default function SubjectModerationPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="rounded-lg border-[#433F37] bg-transparent text-[13px] text-[#ADA898] hover:border-[#5A554B] hover:bg-transparent hover:text-[#ECE8DF]"
+                  className="rounded-lg border-ax-line-strong bg-transparent text-[13px] text-ax-text-2 hover:border-ax-line-5 hover:bg-transparent hover:text-ax-text"
                   disabled={!draft || status === "saving"}
                   onClick={requestRevisionQuestion}
                 >
@@ -505,7 +505,7 @@ export default function SubjectModerationPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="rounded-lg border-[#433F37] bg-transparent text-[13px] text-[#ADA898] hover:border-[#5A554B] hover:bg-transparent hover:text-[#ECE8DF]"
+                  className="rounded-lg border-ax-line-strong bg-transparent text-[13px] text-ax-text-2 hover:border-ax-line-5 hover:bg-transparent hover:text-ax-text"
                   disabled={!draft || status === "saving"}
                   onClick={() => persistQuestion(draft)}
                 >
@@ -513,7 +513,7 @@ export default function SubjectModerationPage() {
                 </Button>
                 <Button
                   type="button"
-                  className="rounded-lg border border-[#ECE8DF] bg-[#ECE8DF] text-[13px] font-medium text-[#1B1A16] hover:bg-[#F7F4EE]"
+                  className="rounded-lg border border-ax-text bg-ax-text text-[13px] font-medium text-ax-page hover:bg-ax-text-max"
                   disabled={!draft || status === "saving"}
                   onClick={publishQuestion}
                 >
@@ -523,7 +523,7 @@ export default function SubjectModerationPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="rounded-lg border-transparent bg-transparent text-[13px] text-[#E5A49B]/75 hover:border-[#E5A49B]/30 hover:bg-transparent hover:text-[#E5A49B]"
+                  className="rounded-lg border-transparent bg-transparent text-[13px] text-ax-bad/75 hover:border-ax-bad/30 hover:bg-transparent hover:text-ax-bad"
                   disabled={status === "saving"}
                   onClick={deleteQuestion}
                 >
@@ -536,8 +536,8 @@ export default function SubjectModerationPage() {
             {/* Only once the active question's own data has loaded: never edit/publish it with the
                 previous question's content while switching. */}
             {editorData && editorData.id === activeId && editorData.incomplete?.length > 0 && (
-              <div className="rounded-xl border border-[#2E2C26] bg-[#24221E] px-5 py-3 text-[13px] text-[#ADA898]">
-                <p className="flex items-center gap-2 font-medium text-[#ECE8DF]"><span className="size-1.5 rounded-full bg-[#FECA36]" aria-hidden />This question cannot be published yet.</p>
+              <div className="rounded-xl border border-ax-line bg-ax-raised px-5 py-3 text-[13px] text-ax-text-2">
+                <p className="flex items-center gap-2 font-medium text-ax-text"><span className="size-1.5 rounded-full bg-ax-mark" aria-hidden />This question cannot be published yet.</p>
                 <ul className="mt-1 list-inside list-disc pl-3.5">
                   {editorData.incomplete.map((message) => <li key={message}>{message}</li>)}
                 </ul>

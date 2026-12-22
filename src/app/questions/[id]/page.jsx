@@ -160,18 +160,18 @@ export default function Page() {
       <div className="flex flex-col gap-6">
 
         {data?.moderation_status === "needs_revision" && taggingMode === "hidden" && (
-          <div className="rounded-xl border border-[#433F37] bg-[#24221E] px-5 py-4 text-sm leading-relaxed text-[#ECE8DF]/95">
-            <p className="flex items-center gap-2 font-medium text-[#ECE8DF]"><span className="size-1.5 rounded-full bg-[#FECA36]" aria-hidden />Changes requested</p>
-            <p className="mt-2 text-[#ECE8DF]/80">
+          <div className="rounded-xl border border-ax-line-strong bg-ax-raised px-5 py-4 text-sm leading-relaxed text-ax-text/95">
+            <p className="flex items-center gap-2 font-medium text-ax-text"><span className="size-1.5 rounded-full bg-ax-mark" aria-hidden />Changes requested</p>
+            <p className="mt-2 text-ax-text/80">
               Saving sends it back to the moderation queue.
             </p>
           </div>
         )}
 
         {data?.moderation_status === "rejected" && taggingMode === "hidden" && (
-          <div className="rounded-xl border border-[#E5A49B]/35 bg-[#E5A49B]/10 px-5 py-4 text-sm leading-relaxed text-[#F2D3CE]/95">
-            <p className="font-medium text-[#EDBDB5]">Rejected</p>
-            <p className="mt-2 text-[#F2D3CE]/85">
+          <div className="rounded-xl border border-ax-bad/35 bg-ax-bad/10 px-5 py-4 text-sm leading-relaxed text-ax-bad-pale/95">
+            <p className="font-medium text-ax-bad-soft">Rejected</p>
+            <p className="mt-2 text-ax-bad-pale/85">
               This question was rejected by a head coordinator. You can edit it and save to send it back to the
               moderation queue, or delete it permanently if you no longer want it in the database.
             </p>

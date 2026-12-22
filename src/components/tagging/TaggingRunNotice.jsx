@@ -38,7 +38,7 @@ export function TaggingRunNotice({ questionId }) {
       aria-live="polite"
       className={cn(
         "flex items-start gap-2 rounded-xl border px-4 py-3 text-[13px]",
-        state.phase === "manual" ? "border-[#433F37] bg-[#24221E] text-[#ECE8DF]/90" : "border-[#2E2C26]/55 bg-[#1F1D19] text-[#ADA898]"
+        state.phase === "manual" ? "border-ax-line-strong bg-ax-raised text-ax-text/90" : "border-ax-line/55 bg-ax-surface text-ax-text-2"
       )}
     >
       <Icon className={cn("mt-0.5 size-4 shrink-0", state.phase === "running" && "animate-spin")} aria-hidden />

@@ -10,24 +10,24 @@ import { cn } from "@/lib/utils"
 
 const URL_ = "/api/org/canvas/"
 const field =
-  "w-full rounded-xl border border-[#433F37] bg-[#1F1D19] px-4 py-2.5 text-[14px] text-[#ECE8DF] outline-none placeholder:text-[#5B5850] focus:border-[#8D9AC4]/50"
+  "w-full rounded-xl border border-ax-line-strong bg-ax-surface px-4 py-2.5 text-[14px] text-ax-text outline-none placeholder:text-ax-faint-2 focus:border-ax-peri/50"
 
 function Step({ n, title, who, done, children }) {
   return (
-    <section className="rounded-2xl border border-[#2E2C26] bg-white/[0.025] p-6">
+    <section className="rounded-2xl border border-ax-line bg-ax-tint/[0.025] p-6">
       <div className="flex flex-wrap items-center gap-3">
         <span
           className={cn(
             "grid size-7 place-items-center rounded-full text-[13px] font-semibold",
-            done ? "bg-[#9DBF98]/20 text-[#9DBF98]" : "bg-[#8D9AC4]/15 text-[#A7B1D4]",
+            done ? "bg-ax-good/20 text-ax-good" : "bg-ax-peri/15 text-ax-peri-soft",
           )}
         >
           {done ? <Check className="size-4" /> : n}
         </span>
-        <h2 className="text-[17px] text-[#ECE8DF] font-semibold">{title}</h2>
+        <h2 className="text-[17px] text-ax-text font-semibold">{title}</h2>
         <Pill tone={who.startsWith("In Canvas") ? "quiet" : "accent"}>{who}</Pill>
       </div>
-      <div className="mt-4 text-[14px] leading-relaxed text-[#A39F97]">{children}</div>
+      <div className="mt-4 text-[14px] leading-relaxed text-ax-muted-3">{children}</div>
     </section>
   )
 }
@@ -35,12 +35,12 @@ function Step({ n, title, who, done, children }) {
 function CopyRow({ label, value }) {
   const [copied, setCopied] = useState(false)
   return (
-    <div className="flex items-center gap-3 border-t border-[#2E2C26] py-2.5 first:border-t-0">
-      <span className="w-56 shrink-0 text-[13px] text-[#8C877A]">{label}</span>
-      <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-[#ECE8DF]">{value}</code>
+    <div className="flex items-center gap-3 border-t border-ax-line py-2.5 first:border-t-0">
+      <span className="w-56 shrink-0 text-[13px] text-ax-muted">{label}</span>
+      <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-ax-text">{value}</code>
       <button
         type="button"
-        className="rounded-lg p-1.5 text-[#8D9AC4] hover:bg-[#8D9AC4]/10"
+        className="rounded-lg p-1.5 text-ax-peri hover:bg-ax-peri/10"
         aria-label={`Copy ${label}`}
         onClick={async () => {
           await navigator.clipboard?.writeText(value)
@@ -81,7 +81,7 @@ function Connect({ onDone }) {
       <Button type="submit" disabled={busy || !canvasUrl.trim() || !clientId.trim()}>
         {busy ? <Loader2 className="size-4 animate-spin" /> : <Link2 className="size-4" />} Connect
       </Button>
-      {error && <p className="text-[13px] text-[#E5A49B] sm:col-span-3">{error}</p>}
+      {error && <p className="text-[13px] text-ax-bad sm:col-span-3">{error}</p>}
     </form>
   )
 }
@@ -119,17 +119,17 @@ function CanvasCourseRow({ item, courses, onChanged }) {
   }
 
   return (
-    <tr className="border-t border-[#2E2C26] align-top">
+    <tr className="border-t border-ax-line align-top">
       <td className="px-5 py-4">
-        <p className="text-[#ECE8DF]">{item.title}</p>
-        <p className="text-[12px] text-[#8C877A]">
+        <p className="text-ax-text">{item.title}</p>
+        <p className="text-[12px] text-ax-muted">
           {item.canvas_course_id ? `Canvas course ${item.canvas_course_id} · ` : ""}first opened {formatDate(item.first_seen_at)}
         </p>
       </td>
       <td className="px-5 py-4">
         {classLinked ? (
-          <p className="text-[13px] text-[#A39F97]">
-            Linked to class <span className="font-mono text-[#A7B1D4]">{item.class.code}</span> (older setup)
+          <p className="text-[13px] text-ax-muted-3">
+            Linked to class <span className="font-mono text-ax-peri-soft">{item.class.code}</span> (older setup)
           </p>
         ) : (
           <select className={cn(field, "w-auto py-2")} disabled={busy} value={item.course?.id || ""} onChange={(e) => link(e.target.value)}>
@@ -141,7 +141,7 @@ function CanvasCourseRow({ item, courses, onChanged }) {
             ))}
           </select>
         )}
-        {message && <p className="mt-2 text-[12px] text-[#A39F97]">{message}</p>}
+        {message && <p className="mt-2 text-[12px] text-ax-muted-3">{message}</p>}
       </td>
       <td className="px-5 py-4 text-right">
         {(item.course || classLinked) && (
@@ -181,13 +181,13 @@ export default function CanvasPage() {
               Switch the new key to <b>ON</b>, then copy the number in its <b>Details</b> column (the Client ID) into step 2.
             </li>
           </ol>
-          <div className="mt-4 rounded-xl border border-[#2E2C26] px-4">
+          <div className="mt-4 rounded-xl border border-ax-line px-4">
             <CopyRow label="A · Redirect URIs" value={data.atlas.redirect_uri} />
             <CopyRow label="B · Enter URL" value={data.atlas.config_url} />
           </div>
-          <details className="mt-3 text-[13px] text-[#8C877A]">
+          <details className="mt-3 text-[13px] text-ax-muted">
             <summary className="cursor-pointer">Typing the key in by hand (Manual Entry)? Use these too</summary>
-            <div className="mt-2 rounded-xl border border-[#2E2C26] px-4">
+            <div className="mt-2 rounded-xl border border-ax-line px-4">
               <CopyRow label="Target Link URI" value={data.atlas.target_link_uri} />
               <CopyRow label="OpenID Connect Initiation Url" value={data.atlas.login_url} />
               <CopyRow label="Public JWK URL" value={data.atlas.jwk_url} />
@@ -217,7 +217,7 @@ export default function CanvasPage() {
             </li>
             <li>
               Choose <b>By Client ID</b>, paste{" "}
-              {connected ? <span className="font-mono text-[#ECE8DF]">{data.connections[0]?.client_id}</span> : "the Client ID"}, and click{" "}
+              {connected ? <span className="font-mono text-ax-text">{data.connections[0]?.client_id}</span> : "the Client ID"}, and click{" "}
               <b>Submit</b>, then <b>Install</b>.
             </li>
             <li>
@@ -237,7 +237,7 @@ export default function CanvasPage() {
       <section className="mt-12">
         <SectionTitle>Canvas courses · {data.canvas_courses.length}</SectionTitle>
         {opened ? (
-          <div className="overflow-hidden rounded-2xl border border-[#2E2C26]">
+          <div className="overflow-hidden rounded-2xl border border-ax-line">
             <table className="w-full text-left text-[14px]">
               <tbody>
                 {data.canvas_courses.map((item) => (

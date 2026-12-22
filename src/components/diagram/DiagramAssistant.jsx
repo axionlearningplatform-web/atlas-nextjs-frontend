@@ -114,10 +114,10 @@ export function DiagramAssistant({ visual, onApply, subjectId = null, questionId
   }
 
   return (
-    <div className="grid gap-2 rounded-xl border border-[#2E2C26] bg-[#1B1A16] p-3">
-      <div className="flex items-center gap-2 text-[13px] font-medium text-[#ECE8DF]">
+    <div className="grid gap-2 rounded-xl border border-ax-line bg-ax-page p-3">
+      <div className="flex items-center gap-2 text-[13px] font-medium text-ax-text">
         {hasDiagram ? "Change this diagram" : "Create a diagram"}
-        <span className="font-normal text-[#8C877A]">· no TikZ needed</span>
+        <span className="font-normal text-ax-muted">· no TikZ needed</span>
       </div>
       <div className="flex gap-2">
         <textarea
@@ -133,7 +133,7 @@ export function DiagramAssistant({ visual, onApply, subjectId = null, questionId
               ? "e.g. Make the field lines dashed, add an arrow showing the field direction and move the label to the right"
               : "e.g. A supply and demand graph with price on the vertical axis and quantity on the horizontal axis"
           }
-          className="min-h-[60px] flex-1 resize-y rounded-xl border border-[#2E2C26]/55 bg-white/[0.035] px-3 py-2 text-[13px] leading-relaxed text-[#ECE8DF] outline-none placeholder:text-[#68645D] focus:border-[#B4BDDD]/40"
+          className="min-h-[60px] flex-1 resize-y rounded-xl border border-ax-line/55 bg-ax-tint/[0.035] px-3 py-2 text-[13px] leading-relaxed text-ax-text outline-none placeholder:text-ax-faint focus:border-ax-peri-2/40"
           aria-label="Describe the diagram or the change you want"
         />
         <div className="flex flex-col gap-2">
@@ -148,7 +148,7 @@ export function DiagramAssistant({ visual, onApply, subjectId = null, questionId
             type="button"
             disabled={busy}
             onClick={() => fileRef.current?.click()}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#2E2C26]/55 px-3 text-[12px] text-[#ADA898] hover:text-[#A7B1D4] disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ax-line/55 px-3 text-[12px] text-ax-text-2 hover:text-ax-peri-soft disabled:opacity-50"
             title="Add a reference image (used for this change only, never stored)"
           >
             <ImagePlus className="size-4" /> Image
@@ -157,7 +157,7 @@ export function DiagramAssistant({ visual, onApply, subjectId = null, questionId
             <button
               type="button"
               onClick={() => abortRef.current?.abort()}
-              className="inline-flex h-9 items-center justify-center rounded-full border border-[#E5A49B]/30 px-3 text-[12px] text-[#EDBDB5] hover:bg-[#E5A49B]/10"
+              className="inline-flex h-9 items-center justify-center rounded-full border border-ax-bad/30 px-3 text-[12px] text-ax-bad-soft hover:bg-ax-bad/10"
             >
               Cancel
             </button>
@@ -165,7 +165,7 @@ export function DiagramAssistant({ visual, onApply, subjectId = null, questionId
             <button
               type="button"
               onClick={run}
-              className="inline-flex h-9 items-center justify-center rounded-full border border-[#8D9AC4]/60 bg-[#8D9AC4]/15 px-3 text-[12px] font-semibold text-[#C3CAE4] hover:bg-[#8D9AC4]/25"
+              className="inline-flex h-9 items-center justify-center rounded-full border border-ax-peri/60 bg-ax-peri/15 px-3 text-[12px] font-semibold text-ax-peri-4 hover:bg-ax-peri/25"
             >
               {hasDiagram ? "Update" : "Generate"}
             </button>
@@ -173,26 +173,26 @@ export function DiagramAssistant({ visual, onApply, subjectId = null, questionId
         </div>
       </div>
 
-      <label className="flex w-fit cursor-pointer items-center gap-2 text-[12px] text-[#ADA898]">
+      <label className="flex w-fit cursor-pointer items-center gap-2 text-[12px] text-ax-text-2">
         <input
           type="checkbox"
           checked={complexImage}
           disabled={busy}
           onChange={(event) => setComplexImage(event.target.checked)}
-          className="size-3.5 accent-[#8D9AC4]"
+          className="size-3.5 accent-ax-peri"
         />
         Complex image: Better Accuracy
       </label>
 
       {reference && (
-        <div className="flex items-center gap-3 rounded-xl border border-[#2E2C26]/55 bg-white/[0.02] p-2">
+        <div className="flex items-center gap-3 rounded-xl border border-ax-line/55 bg-ax-tint/[0.02] p-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL, never uploaded */}
           <img src={reference.url} alt="Reference (temporary)" className="h-14 w-20 rounded object-contain" />
-          <span className="min-w-0 flex-1 truncate text-[12px] text-[#9C9789]">
+          <span className="min-w-0 flex-1 truncate text-[12px] text-ax-muted-3">
             {reference.file.name} · used once for this change, then deleted
           </span>
           {!busy && (
-            <button type="button" onClick={clearReference} className="rounded-full p-1 text-[#8C877A] hover:text-[#EDBDB5]" aria-label="Remove reference image">
+            <button type="button" onClick={clearReference} className="rounded-full p-1 text-ax-muted hover:text-ax-bad-soft" aria-label="Remove reference image">
               <X className="size-4" />
             </button>
           )}
@@ -200,13 +200,13 @@ export function DiagramAssistant({ visual, onApply, subjectId = null, questionId
       )}
 
       {busy && (
-        <p className="flex items-center gap-2 text-[12px] text-[#ADA898]" role="status" aria-live="polite">
+        <p className="flex items-center gap-2 text-[12px] text-ax-text-2" role="status" aria-live="polite">
           <Loader2 className="size-3.5 animate-spin" /> {step || "Working…"}
         </p>
       )}
-      {error && <p className={cn("rounded-xl border border-[#E5A49B]/25 bg-[#E5A49B]/[0.06] px-3 py-2 text-[12px] text-[#EDBDB5]")}>{error}</p>}
+      {error && <p className={cn("rounded-xl border border-ax-bad/25 bg-ax-bad/[0.06] px-3 py-2 text-[12px] text-ax-bad-soft")}>{error}</p>}
       {notes.length > 0 && !busy && (
-        <p className="text-[12px] text-[#ECE8DF]/70">Checked against your reference; it may still differ in: {notes.join("; ")}</p>
+        <p className="text-[12px] text-ax-text/70">Checked against your reference; it may still differ in: {notes.join("; ")}</p>
       )}
       {undo && !busy && (
         <button
@@ -215,7 +215,7 @@ export function DiagramAssistant({ visual, onApply, subjectId = null, questionId
             onApply({ code: undo.code, svg: undo.svg, ai_spec: undo.ai_spec })
             setUndo(null)
           }}
-          className="inline-flex w-fit items-center gap-1.5 text-[12px] text-[#9C9789] hover:text-[#A7B1D4]"
+          className="inline-flex w-fit items-center gap-1.5 text-[12px] text-ax-muted-3 hover:text-ax-peri-soft"
         >
           <Undo2 className="size-3.5" /> Undo last AI change
         </button>

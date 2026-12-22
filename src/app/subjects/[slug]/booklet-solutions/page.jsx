@@ -16,9 +16,9 @@ import { hasBookletSolutions } from "@/lib/scrapers"
 import { cn } from "@/lib/utils"
 
 const MAX_MB = 25
-const PANEL = "rounded-[8px] border border-[#2E2C26]/70 bg-[#1F1D19] px-5 py-4"
-const PRIMARY = "h-10 rounded-[6px] bg-[#ECE8DF] px-5 text-[14px] font-semibold text-[#191711] hover:bg-[#ECE8DF]"
-const SECONDARY = "h-10 rounded-[6px] border border-[#3A3731] bg-transparent px-4 text-[14px] text-[#ECE8DF] hover:bg-white/[0.04]"
+const PANEL = "rounded-[8px] border border-ax-line/70 bg-ax-surface px-5 py-4"
+const PRIMARY = "h-10 rounded-[6px] bg-ax-text px-5 text-[14px] font-semibold text-ax-on-strong hover:bg-ax-text"
+const SECONDARY = "h-10 rounded-[6px] border border-ax-line-3 bg-transparent px-4 text-[14px] text-ax-text hover:bg-ax-tint/[0.04]"
 
 const STATUS = {
   ready: "Ready to write",
@@ -28,10 +28,10 @@ const STATUS = {
   interrupted: "Interrupted: the server restarted. Continue to pick up where it stopped.",
 }
 const STATE = {
-  done: ["Written", "text-[#9FC9A8]"],
-  failed: ["Needs another try", "text-[#E5A49B]"],
-  waiting: ["Waiting", "text-[#8C877A]"],
-  skipped: ["Left as it is", "text-[#8C877A]"],
+  done: ["Written", "text-ax-good"],
+  failed: ["Needs another try", "text-ax-bad"],
+  waiting: ["Waiting", "text-ax-muted"],
+  skipped: ["Left as it is", "text-ax-muted"],
 }
 
 const POLL_MS = 4000
@@ -69,7 +69,7 @@ async function send(url, options = {}) {
 }
 
 function Alert({ children }) {
-  return <p className="rounded-[6px] border border-[#E5A49B]/25 bg-[#E5A49B]/10 px-4 py-3 text-[13px] text-[#F2D3CE]" role="alert">{children}</p>
+  return <p className="rounded-[6px] border border-ax-bad/25 bg-ax-bad/10 px-4 py-3 text-[13px] text-ax-bad-pale" role="alert">{children}</p>
 }
 
 function Upload({ subject, list, onDone }) {
@@ -98,7 +98,7 @@ function Upload({ subject, list, onDone }) {
   return (
     <div className="grid gap-4">
       {full && (
-        <p className="text-[12px] text-[#8C877A]">
+        <p className="text-[12px] text-ax-muted">
           Uploading another booklet deletes the oldest saved one ({full.filename}).
         </p>
       )}
@@ -115,7 +115,7 @@ function Upload({ subject, list, onDone }) {
       <button
         className={cn(
           "flex w-full flex-col items-center gap-2 rounded-[8px] border border-dashed px-4 py-12 text-[14px] transition-colors",
-          dragging ? "border-[#A7B1D4] bg-[#8D9AC4]/10 text-[#ECE8DF]" : "border-[#3A3731]/70 text-[#908C84] hover:border-[#A7B1D4]/60 hover:text-[#D4D0C8]"
+          dragging ? "border-ax-peri-soft bg-ax-peri/10 text-ax-text" : "border-ax-line-3/70 text-ax-muted hover:border-ax-peri-soft/60 hover:text-ax-text-c"
         )}
         disabled={busy}
         type="button"
@@ -156,8 +156,8 @@ function Numbers({ job }) {
     <dl className="flex flex-wrap gap-x-8 gap-y-4">
       {numbers.map(([label, value]) => (
         <div key={label}>
-          <dd className="text-[26px] font-medium leading-none text-[#F2EFE8]">{value ?? 0}</dd>
-          <dt className="mt-1.5 text-[12px] text-[#8C877A]">{label}</dt>
+          <dd className="text-[26px] font-medium leading-none text-ax-text-hi">{value ?? 0}</dd>
+          <dt className="mt-1.5 text-[12px] text-ax-muted">{label}</dt>
         </div>
       ))}
     </dl>
@@ -173,37 +173,37 @@ function FileReport({ file }) {
     <div className={PANEL}>
       <button className="flex w-full items-center gap-3 text-left" type="button" onClick={() => setOpen(!open)}>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-mono text-[13px] text-[#ECE8DF]">{file.path}</span>
-          <span className="mt-1 block text-[12px] text-[#8C877A]">
+          <span className="block truncate font-mono text-[13px] text-ax-text">{file.path}</span>
+          <span className="mt-1 block text-[12px] text-ax-muted">
             {written}/{answerable} questions written · {plural(file.corrections.length, "macro fix")}
             {notes.length ? ` · ${plural(notes.length, "question")} to look at` : ""}
           </span>
         </span>
-        <ChevronDown className={cn("size-4 shrink-0 text-[#8C877A] transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("size-4 shrink-0 text-ax-muted transition-transform", open && "rotate-180")} />
       </button>
       {open && (
-        <div className="mt-4 grid gap-4 border-t border-[#2E2C26] pt-4 text-[13px]">
+        <div className="mt-4 grid gap-4 border-t border-ax-line pt-4 text-[13px]">
           <ul className="grid gap-2">
             {file.questions.map((q) => {
               const [label, colour] = STATE[q.state] || STATE.waiting
               return (
                 <li key={q.key}>
                   <div className="flex flex-wrap items-baseline gap-x-3">
-                    <span className="text-[#ECE8DF]">Question {q.number}</span>
-                    <span className="text-[#8C877A]">line {q.line} · {plural(q.components.length, "part")}</span>
+                    <span className="text-ax-text">Question {q.number}</span>
+                    <span className="text-ax-muted">line {q.line} · {plural(q.components.length, "part")}</span>
                     <span className={colour}>{label}</span>
                   </div>
                   {(q.error || q.issues.length > 0 || Object.keys(q.failed).length > 0 || Object.keys(q.ai_issues).length > 0) && (
                     <ul className="mt-1 grid gap-1 pl-4 text-[12px] leading-relaxed">
-                      {q.error && <li className="text-[#E5A49B]">{q.error}</li>}
-                      {q.issues.map((issue) => <li className="text-[#D9C27E]" key={issue}>{issue}</li>)}
+                      {q.error && <li className="text-ax-bad">{q.error}</li>}
+                      {q.issues.map((issue) => <li className="text-ax-gold" key={issue}>{issue}</li>)}
                       {Object.entries(q.failed).map(([id, problems]) => (
-                        <li className="text-[#E5A49B]" key={id}>
+                        <li className="text-ax-bad" key={id}>
                           {labelOf(q, id)}: not written. {problems.join(" ")}
                         </li>
                       ))}
                       {Object.entries(q.ai_issues).map(([id, issue]) => (
-                        <li className="text-[#D9C27E]" key={id}>{labelOf(q, id)}: the AI noted “{issue}”</li>
+                        <li className="text-ax-gold" key={id}>{labelOf(q, id)}: the AI noted “{issue}”</li>
                       ))}
                     </ul>
                   )}
@@ -213,12 +213,12 @@ function FileReport({ file }) {
           </ul>
           {file.corrections.length > 0 && (
             <div>
-              <p className="mb-2 text-[12px] text-[#ADA898]">Macro fixes</p>
+              <p className="mb-2 text-[12px] text-ax-text-2">Macro fixes</p>
               <ul className="grid gap-1 font-mono text-[12px]">
                 {file.corrections.map((c, index) => (
-                  <li className="break-all text-[#CAC6BE]" key={`${c.line}-${index}`}>
-                    <span className="text-[#8C877A]">line {c.line}: </span>
-                    {c.before} <span className="text-[#8C877A]">→</span> {c.after}
+                  <li className="break-all text-ax-text-d" key={`${c.line}-${index}`}>
+                    <span className="text-ax-muted">line {c.line}: </span>
+                    {c.before} <span className="text-ax-muted">→</span> {c.after}
                   </li>
                 ))}
               </ul>
@@ -265,7 +265,7 @@ function Run({ id, onClose }) {
 
   if (loadError?.status === 404) return <Alert>This booklet was deleted (each subject keeps its last 10).</Alert>
   if (loadError && !job) return <Alert>This booklet could not be loaded. Refresh to try again.</Alert>
-  if (!job) return <Loader2 className="size-5 animate-spin text-[#8C877A]" />
+  if (!job) return <Loader2 className="size-5 animate-spin text-ax-muted" />
 
   const { progress } = job
   const running = job.status === "running"
@@ -277,15 +277,15 @@ function Run({ id, onClose }) {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="break-words text-[15px] text-[#ECE8DF]">{job.filename}</p>
-          <p className={cn("mt-1 text-[13px]", job.status === "interrupted" ? "text-[#D9C27E]" : "text-[#8C877A]")}>
+          <p className="break-words text-[15px] text-ax-text">{job.filename}</p>
+          <p className={cn("mt-1 text-[13px]", job.status === "interrupted" ? "text-ax-gold" : "text-ax-muted")}>
             {STATUS[job.status] || job.status}
             {progress.questions > 0 && ` · ${progress.questions_done}/${progress.questions} questions, ${progress.solutions_written}/${progress.parts} solutions`}
             {job.cost_usd > 0 && ` · AI cost ${money(job.cost_usd)}`}
           </p>
-          {loadError && <p className="mt-1 text-[12px] text-[#D9C27E]">Lost touch with the server for a moment; trying again…</p>}
+          {loadError && <p className="mt-1 text-[12px] text-ax-gold">Lost touch with the server for a moment; trying again…</p>}
         </div>
-        <button className="text-[13px] text-[#A7B1D4] underline-offset-4 hover:underline" type="button" onClick={() => onClose(false)}>
+        <button className="text-[13px] text-ax-peri-soft underline-offset-4 hover:underline" type="button" onClick={() => onClose(false)}>
           All saved booklets
         </button>
       </div>
@@ -293,8 +293,8 @@ function Run({ id, onClose }) {
       <Numbers job={job} />
 
       {running && progress.questions > 0 && (
-        <div className="h-1.5 overflow-hidden rounded-full bg-[#2E2C26]">
-          <div className="h-full bg-[#8D9AC4] transition-[width]" style={{ width: `${(100 * progress.questions_done) / progress.questions}%` }} />
+        <div className="h-1.5 overflow-hidden rounded-full bg-ax-line">
+          <div className="h-full bg-ax-peri transition-[width]" style={{ width: `${(100 * progress.questions_done) / progress.questions}%` }} />
         </div>
       )}
 
@@ -355,7 +355,7 @@ function Run({ id, onClose }) {
       </div>
 
       {job.skipped_files?.length > 0 && (
-        <p className="text-[12px] leading-relaxed text-[#8C877A]">
+        <p className="text-[12px] leading-relaxed text-ax-muted">
           Not touched: {job.skipped_files.join(", ")}
         </p>
       )}
@@ -373,8 +373,8 @@ function SavedBooklets({ list, onOpen }) {
   return (
     <div className="mt-10">
       <div className="mb-3 flex items-baseline justify-between gap-4">
-        <p className="text-[13px] text-[#ADA898]">Saved booklets</p>
-        <p className="text-[12px] text-[#8C877A]">
+        <p className="text-[13px] text-ax-text-2">Saved booklets</p>
+        <p className="text-[12px] text-ax-muted">
           This subject keeps its last {list.keep || 10}; uploading another deletes the oldest.
         </p>
       </div>
@@ -385,19 +385,19 @@ function SavedBooklets({ list, onOpen }) {
           return (
             <li className={cn(PANEL, "flex items-center gap-3 py-3")} key={job.id}>
               <button className="flex min-w-0 flex-1 items-center gap-3 text-left" type="button" onClick={() => onOpen(job.id)}>
-                {running ? <Loader2 className="size-4 shrink-0 animate-spin text-[#A7B1D4]" /> : <FileArchive className="size-4 shrink-0 text-[#A7B1D4]" />}
+                {running ? <Loader2 className="size-4 shrink-0 animate-spin text-ax-peri-soft" /> : <FileArchive className="size-4 shrink-0 text-ax-peri-soft" />}
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] text-[#ECE8DF] hover:underline">{job.filename}</span>
-                  <span className="mt-0.5 block truncate text-[12px] text-[#8C877A]">
+                  <span className="block truncate text-[14px] text-ax-text hover:underline">{job.filename}</span>
+                  <span className="mt-0.5 block truncate text-[12px] text-ax-muted">
                     {[job.uploaded_by, when(job.created_at)].filter(Boolean).join(" · ")}
                   </span>
                   {running && progress.questions > 0 && (
-                    <span className="mt-2 block h-1 overflow-hidden rounded-full bg-[#2E2C26]">
-                      <span className="block h-full bg-[#8D9AC4] transition-[width]" style={{ width: `${(100 * progress.questions_done) / progress.questions}%` }} />
+                    <span className="mt-2 block h-1 overflow-hidden rounded-full bg-ax-line">
+                      <span className="block h-full bg-ax-peri transition-[width]" style={{ width: `${(100 * progress.questions_done) / progress.questions}%` }} />
                     </span>
                   )}
                 </span>
-                <span className={cn("shrink-0 text-right text-[12px]", job.status === "interrupted" ? "text-[#D9C27E]" : "text-[#8C877A]")}>
+                <span className={cn("shrink-0 text-right text-[12px]", job.status === "interrupted" ? "text-ax-gold" : "text-ax-muted")}>
                   {(STATUS[job.status] || job.status).split(":")[0]}
                   {progress.questions > 0 && <span className="block">{progress.questions_done}/{progress.questions} questions</span>}
                 </span>
@@ -405,7 +405,7 @@ function SavedBooklets({ list, onOpen }) {
               {job.has_output && !running && (
                 <a
                   aria-label={`Download ${job.filename}`}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-[6px] text-[#A7B1D4] hover:bg-white/[0.04]"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-[6px] text-ax-peri-soft hover:bg-ax-tint/[0.04]"
                   download
                   href={`/api/questions/booklet-solutions/${job.id}/download/`}
                   title="Download the ZIP with solutions"
@@ -434,23 +434,23 @@ export default function BookletSolutionsPage() {
   const open = (id) => router.push(`/subjects/${slug}/booklet-solutions${id ? `?run=${id}` : ""}`)
 
   return (
-    <main className="ax-rise mx-auto w-full max-w-4xl px-6 pb-20 pt-12 text-[#ECE8DF] md:px-12">
-      <h1 className="text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#ECE8DF]">Booklet solutions</h1>
-      <p className="mb-8 mt-4 max-w-[65ch] text-[15px] leading-relaxed text-[#ADA898]">
+    <main className="ax-rise mx-auto w-full max-w-4xl px-6 pb-20 pt-12 text-ax-text md:px-12">
+      <h1 className="text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-ax-text">Booklet solutions</h1>
+      <p className="mb-8 mt-4 max-w-[65ch] text-[15px] leading-relaxed text-ax-text-2">
         Upload an ACE booklet ZIP from Overleaf. Every question, part and subpart gets a worked solution in its own{" "}
-        <code className="font-mono text-[13px] text-[#CAC6BE]">tnotes</code> block, the <code className="font-mono text-[13px] text-[#CAC6BE]">\qpart</code> and{" "}
-        <code className="font-mono text-[13px] text-[#CAC6BE]">\qsubpart</code> options are fixed, and you download the same ZIP back.
+        <code className="font-mono text-[13px] text-ax-text-d">tnotes</code> block, the <code className="font-mono text-[13px] text-ax-text-d">\qpart</code> and{" "}
+        <code className="font-mono text-[13px] text-ax-text-d">\qsubpart</code> options are fixed, and you download the same ZIP back.
         Nothing here changes the question bank.
       </p>
 
       {!hasBookletSolutions(slug) ? (
-        <p className="text-[14px] text-[#8C877A]">
-          Booklet solutions are only for maths subjects. <Link className="text-[#A7B1D4] hover:underline" href={`/subjects/${slug}`}>Back to the subject</Link>
+        <p className="text-[14px] text-ax-muted">
+          Booklet solutions are only for maths subjects. <Link className="text-ax-peri-soft hover:underline" href={`/subjects/${slug}`}>Back to the subject</Link>
         </p>
       ) : isLoading ? (
-        <Loader2 className="size-5 animate-spin text-[#8C877A]" />
+        <Loader2 className="size-5 animate-spin text-ax-muted" />
       ) : !subject ? (
-        <p className="text-[14px] text-[#8C877A]">You need access to this subject to use booklet solutions.</p>
+        <p className="text-[14px] text-ax-muted">You need access to this subject to use booklet solutions.</p>
       ) : runId ? (
         <Run
           id={runId}

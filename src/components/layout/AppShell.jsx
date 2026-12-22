@@ -88,8 +88,8 @@ function NavItem({ href, icon: Icon, label, active, collapsed, disabled = false,
       className={cn(
         "group flex h-10 items-center gap-3 rounded-lg px-3 text-[14.5px] transition-colors",
         collapsed && "justify-center px-0",
-        active ? "bg-[#24221E] text-[#ECE8DF]" : "text-[#ADA898] hover:bg-[#1F1D19] hover:text-[#ECE8DF]",
-        disabled && "cursor-default text-[#8C877A] hover:bg-transparent hover:text-[#8C877A]"
+        active ? "bg-ax-raised text-ax-text" : "text-ax-text-2 hover:bg-ax-surface hover:text-ax-text",
+        disabled && "cursor-default text-ax-muted hover:bg-transparent hover:text-ax-muted"
       )}
       title={collapsed ? label : undefined}
       aria-current={active ? "page" : undefined}
@@ -98,19 +98,19 @@ function NavItem({ href, icon: Icon, label, active, collapsed, disabled = false,
         <span
           className={cn(
             "flex w-[18px] shrink-0 items-center justify-center font-mono text-[11.5px]",
-            active ? "text-[#A7B1D4]" : "text-[#8C877A] group-hover:text-[#ADA898]"
+            active ? "text-ax-peri-soft" : "text-ax-muted group-hover:text-ax-text-2"
           )}
         >
           {mark}
         </span>
       ) : (
         <Icon
-          className={cn("size-[18px] shrink-0", active ? "text-[#A7B1D4]" : "text-[#8C877A] group-hover:text-[#ADA898]", disabled && "text-[#8C877A] group-hover:text-[#8C877A]")}
+          className={cn("size-[18px] shrink-0", active ? "text-ax-peri-soft" : "text-ax-muted group-hover:text-ax-text-2", disabled && "text-ax-muted group-hover:text-ax-muted")}
           strokeWidth={1.6}
         />
       )}
       {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
-      {!collapsed && disabled && <span className="text-[12px] text-[#5B5850]">Soon</span>}
+      {!collapsed && disabled && <span className="text-[12px] text-ax-faint-2">Soon</span>}
     </span>
   )
   if (disabled) return content
@@ -176,7 +176,7 @@ function NavSubjectItem({ item, collapsed }) {
         <ChevronRight
           className={cn(
             "pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 transition-opacity",
-            peek ? "text-[#ECE8DF] opacity-100" : "text-[#8C877A] opacity-0 group-hover/subject:opacity-100 [@media(hover:none)]:opacity-100"
+            peek ? "text-ax-text opacity-100" : "text-ax-muted opacity-0 group-hover/subject:opacity-100 [@media(hover:none)]:opacity-100"
           )}
           strokeWidth={1.6}
         />
@@ -191,25 +191,25 @@ function NavSubjectItem({ item, collapsed }) {
       {peek && (
         <div
           ref={panel}
-          className="ax-fade fixed z-[60] max-h-[420px] w-[260px] overflow-y-auto rounded-xl border border-[#2E2C26] bg-[#1F1D19] p-1.5 shadow-2xl shadow-black/50"
+          className="ax-fade fixed z-[60] max-h-[420px] w-[260px] overflow-y-auto rounded-xl border border-ax-line bg-ax-surface p-1.5 shadow-2xl shadow-ax-shadow/50"
           style={{ top: peek.top, left: peek.left }}
           onMouseEnter={() => clearTimeout(leave.current)}
           onMouseLeave={hide}
         >
-          <p className="px-2.5 pb-1 pt-1.5 text-[12px] text-[#8C877A]">Courses in {item.title}</p>
+          <p className="px-2.5 pb-1 pt-1.5 text-[12px] text-ax-muted">Courses in {item.title}</p>
           {courses.map((course) => (
             <Link
               key={course.key}
               href={course.href}
               onClick={() => setPeek(null)}
-              className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-[#24221E]"
+              className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-ax-raised"
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-[#2E2C26] font-mono text-[12.5px] text-[#ADA898]">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-ax-line font-mono text-[12.5px] text-ax-text-2">
                 {course.mark}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] text-[#ECE8DF]">{course.title}</span>
-                {course.detail && <span className="block truncate text-[12px] text-[#8C877A]">{course.detail}</span>}
+                <span className="block truncate text-[14px] text-ax-text">{course.title}</span>
+                {course.detail && <span className="block truncate text-[12px] text-ax-muted">{course.detail}</span>}
               </span>
             </Link>
           ))}
@@ -220,29 +220,29 @@ function NavSubjectItem({ item, collapsed }) {
 }
 
 function NavHeading({ collapsed, children }) {
-  if (collapsed) return <div className="mx-auto my-3 h-px w-6 bg-[#2E2C26]" />
-  return <p className="px-3 pb-1.5 pt-6 text-[12.5px] text-[#8C877A]">{children}</p>
+  if (collapsed) return <div className="mx-auto my-3 h-px w-6 bg-ax-line" />
+  return <p className="px-3 pb-1.5 pt-6 text-[12.5px] text-ax-muted">{children}</p>
 }
 
 function SwitcherRow({ mark, title, detail, active, onClick, nested = false, open = false }) {
   return (
     <button
       className={cn(
-        "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-[#24221E]",
-        (active || open) && "bg-[#24221E]"
+        "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-ax-raised",
+        (active || open) && "bg-ax-raised"
       )}
       type="button"
       onClick={onClick}
     >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-[#2E2C26] text-[14px] text-[#ADA898]">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-ax-line text-[14px] text-ax-text-2">
         {mark}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] text-[#ECE8DF]">{title}</span>
-        {detail && <span className="block truncate text-[12px] text-[#8C877A]">{detail}</span>}
+        <span className="block truncate text-[14px] text-ax-text">{title}</span>
+        {detail && <span className="block truncate text-[12px] text-ax-muted">{detail}</span>}
       </span>
-      {active && <span className="size-1.5 shrink-0 rounded-full bg-[#8D9AC4]" aria-hidden />}
-      {nested && <ChevronRight className={cn("size-3.5 shrink-0 transition-colors", open ? "text-[#ECE8DF]" : "text-[#8C877A]")} strokeWidth={1.6} />}
+      {active && <span className="size-1.5 shrink-0 rounded-full bg-ax-peri" aria-hidden />}
+      {nested && <ChevronRight className={cn("size-3.5 shrink-0 transition-colors", open ? "text-ax-text" : "text-ax-muted")} strokeWidth={1.6} />}
     </button>
   )
 }
@@ -308,7 +308,7 @@ function ContextSwitcher({ collapsed, current, options }) {
         type="button"
         aria-expanded={open}
         className={cn(
-          "flex w-full items-center gap-3 rounded-xl border border-[#2E2C26] bg-[#1B1A16] px-3.5 py-2.5 text-left transition-colors hover:border-[#433F37]",
+          "flex w-full items-center gap-3 rounded-xl border border-ax-line bg-ax-page px-3.5 py-2.5 text-left transition-colors hover:border-ax-line-strong",
           collapsed && "justify-center px-0 py-2.5"
         )}
         onClick={() => {
@@ -318,14 +318,14 @@ function ContextSwitcher({ collapsed, current, options }) {
         title={collapsed ? current.title : undefined}
       >
         {collapsed ? (
-          <span className="text-[14px] text-[#ADA898]">{current.mark}</span>
+          <span className="text-[14px] text-ax-text-2">{current.mark}</span>
         ) : (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-mono text-[11.5px] text-[#8C877A]">{current.detail}</span>
-              <span className="mt-0.5 block truncate text-[15px] font-medium text-[#ECE8DF]">{current.title}</span>
+              <span className="block truncate font-mono text-[11.5px] text-ax-muted">{current.detail}</span>
+              <span className="mt-0.5 block truncate text-[15px] font-medium text-ax-text">{current.title}</span>
             </span>
-            <ChevronsUpDown className="size-4 shrink-0 text-[#8C877A]" strokeWidth={1.6} />
+            <ChevronsUpDown className="size-4 shrink-0 text-ax-muted" strokeWidth={1.6} />
           </>
         )}
       </button>
@@ -334,7 +334,7 @@ function ContextSwitcher({ collapsed, current, options }) {
           data-switcher-menu
           onScroll={() => setPeek(null)}
           className={cn(
-            "ax-fade absolute z-50 max-h-[min(460px,70vh)] overflow-y-auto rounded-xl border border-[#2E2C26] bg-[#1F1D19] p-1.5 shadow-2xl shadow-black/50",
+            "ax-fade absolute z-50 max-h-[min(460px,70vh)] overflow-y-auto rounded-xl border border-ax-line bg-ax-surface p-1.5 shadow-2xl shadow-ax-shadow/50",
             collapsed ? "left-[64px] top-0 w-[290px]" : "left-3 right-3 top-[calc(100%+6px)]"
           )}
         >
@@ -343,7 +343,7 @@ function ContextSwitcher({ collapsed, current, options }) {
           </div>
           {options.map((section) => (
             <div key={section.title}>
-              <p className="px-2.5 pb-1 pt-3 text-[12px] text-[#8C877A]">{section.title}</p>
+              <p className="px-2.5 pb-1 pt-3 text-[12px] text-ax-muted">{section.title}</p>
               {section.items.map((item) => (
                 <div
                   key={item.key}
@@ -377,12 +377,12 @@ function ContextSwitcher({ collapsed, current, options }) {
       )}
       {open && peek && (
         <div
-          className="ax-fade fixed z-[60] max-h-[420px] w-[260px] overflow-y-auto rounded-xl border border-[#2E2C26] bg-[#1F1D19] p-1.5 shadow-2xl shadow-black/50"
+          className="ax-fade fixed z-[60] max-h-[420px] w-[260px] overflow-y-auto rounded-xl border border-ax-line bg-ax-surface p-1.5 shadow-2xl shadow-ax-shadow/50"
           style={{ top: peek.top, left: peek.left }}
           onMouseEnter={() => clearTimeout(leave.current)}
           onMouseLeave={hide}
         >
-          <p className="px-2.5 pb-1 pt-1.5 text-[12px] text-[#8C877A]">Courses in {peek.item.title}</p>
+          <p className="px-2.5 pb-1 pt-1.5 text-[12px] text-ax-muted">Courses in {peek.item.title}</p>
           {peek.item.children.map((child) => (
             <SwitcherRow
               key={child.key}
@@ -486,13 +486,13 @@ function Breadcrumbs({ trail }) {
         const last = index === trail.length - 1
         return (
           <Fragment key={`${crumb.label}-${index}`}>
-            {index > 0 && <span className="text-[#433F37]" aria-hidden>/</span>}
+            {index > 0 && <span className="text-ax-line-strong" aria-hidden>/</span>}
             {crumb.href && !last ? (
-              <Link href={crumb.href} className="truncate text-[#8C877A] transition-colors hover:text-[#ECE8DF]">
+              <Link href={crumb.href} className="truncate text-ax-muted transition-colors hover:text-ax-text">
                 {crumb.label}
               </Link>
             ) : (
-              <span className={cn("truncate", last ? "text-[#ECE8DF]" : "text-[#8C877A]")} aria-current={last ? "page" : undefined}>
+              <span className={cn("truncate", last ? "text-ax-text" : "text-ax-muted")} aria-current={last ? "page" : undefined}>
                 {crumb.label}
               </span>
             )}
@@ -523,7 +523,7 @@ export default function AppShell({ children }) {
   const options = useMemo(() => switcherOptions(me, legacy), [me, legacy])
 
   if (publicPage) {
-    return <div className="min-h-screen bg-[#1B1A16] text-[#ECE8DF]">{children}</div>
+    return <div className="min-h-screen bg-ax-page text-ax-text">{children}</div>
   }
 
   const area = place.kind === "area" ? (me?.areas || []).find((a) => a.slug === place.slug) || null : null
@@ -595,10 +595,10 @@ export default function AppShell({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#1B1A16] text-[#ECE8DF]">
+    <div className="min-h-screen bg-ax-page text-ax-text">
       <aside
         className={cn(
-          "fixed left-0 top-0 z-50 flex h-screen flex-col border-r border-[#2E2C26] bg-[#161511] transition-[width] duration-200",
+          "fixed left-0 top-0 z-50 flex h-screen flex-col border-r border-ax-line bg-ax-sidebar transition-[width] duration-200",
           collapsed ? "w-[76px]" : "w-[264px]"
         )}
       >
@@ -673,7 +673,7 @@ export default function AppShell({ children }) {
           )}
         </nav>
 
-        <div className={cn("shrink-0 border-t border-[#2E2C26] p-3", collapsed && "px-2")}>
+        <div className={cn("shrink-0 border-t border-ax-line p-3", collapsed && "px-2")}>
           <AccountDropdown collapsed={collapsed} role={access} />
         </div>
       </aside>
@@ -681,21 +681,21 @@ export default function AppShell({ children }) {
       <div className={cn("min-h-screen transition-[padding] duration-200", collapsed ? "pl-[76px]" : "pl-[264px]")}>
         <header
           className={cn(
-            "fixed right-0 top-0 z-40 flex h-16 items-center gap-4 border-b border-[#2E2C26] bg-[#1B1A16]/90 px-6 backdrop-blur-md transition-[left] duration-200 md:px-8",
+            "fixed right-0 top-0 z-40 flex h-16 items-center gap-4 border-b border-ax-line bg-ax-page/90 px-6 backdrop-blur-md transition-[left] duration-200 md:px-8",
             collapsed ? "left-[76px]" : "left-[264px]"
           )}
         >
           <button
             type="button"
             onClick={() => setCollapsed((value) => !value)}
-            className="-ml-2 flex size-8 shrink-0 items-center justify-center rounded-md text-[#8C877A] transition-colors hover:bg-[#24221E] hover:text-[#ECE8DF]"
+            className="-ml-2 flex size-8 shrink-0 items-center justify-center rounded-md text-ax-muted transition-colors hover:bg-ax-raised hover:text-ax-text"
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             <PanelLeft className="size-[18px]" strokeWidth={1.6} />
           </button>
           <Breadcrumbs trail={trail} />
           {pathname !== "/dashboard" && (
-            <span className="ml-auto hidden shrink-0 font-mono text-[12.5px] text-[#8C877A] xl:block" suppressHydrationWarning>
+            <span className="ml-auto hidden shrink-0 font-mono text-[12.5px] text-ax-muted xl:block" suppressHydrationWarning>
               {today()}
             </span>
           )}

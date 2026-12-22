@@ -5,22 +5,24 @@ import { Maximize2, ZoomIn, ZoomOut } from "lucide-react"
 
 import { nearestLine, usedHeight, zoomAround } from "@/lib/markedAnswer"
 import { cn } from "@/lib/utils"
-import { drawPageStrokes } from "@/services/handwriting/render_submission"
+import { useDarkTheme } from "@/lib/theme"
+import { drawPageStrokes, paperColours } from "@/services/handwriting/render_submission"
 
 const MAX_ZOOM = 4
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
 
-// Shades only: the student's own writing keeps its colour. Photos are white paper, the canvas is dark.
+// Shades only: the student's own writing keeps its colour. Photos are white paper; the canvas is ruled paper in the theme's colours.
 export const SHADES = {
-  ink: { wrong: "bg-[#d9776a]/22", carried: "bg-[#A1ABD5]/16", earned: "bg-[#8fb489]/14", plain: "bg-transparent" },
-  photo: { wrong: "bg-[#e0685a]/30 mix-blend-multiply", carried: "bg-[#A2ACD6]/28 mix-blend-multiply", earned: "bg-[#7fb377]/26 mix-blend-multiply", plain: "bg-transparent" },
+  ink: { wrong: "bg-ax-bad-2/22", carried: "bg-ax-peri-soft/16", earned: "bg-ax-good-2/14", plain: "bg-transparent" },
+  photo: { wrong: "bg-ax-bad-2/30 mix-blend-multiply", carried: "bg-ax-peri-soft/28 mix-blend-multiply", earned: "bg-ax-good-2/26 mix-blend-multiply", plain: "bg-transparent" },
 }
 /** The same colour beside the note in the list. */
-export const NUMBER_COLOURS = { gap: "bg-[#e8a196]", slip: "bg-[#e3bd8d]", style: "bg-[#cfc4b9]" }
+export const NUMBER_COLOURS = { gap: "bg-ax-bad", slip: "bg-ax-sand-2", style: "bg-ax-text-d" }
 export const WORDS = { wrong: "needs a change", carried: "look here", earned: "earned marks", plain: "your working" }
 
 function InkPage({ page }) {
   const ref = useRef(null)
+  const dark = useDarkTheme()
   useEffect(() => {
     const canvas = ref.current
     if (!canvas) return
@@ -30,8 +32,8 @@ function InkPage({ page }) {
     canvas.height = Math.round(page.height * scale)
     const ctx = canvas.getContext("2d")
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
-    drawPageStrokes(ctx, page.strokes)
-  }, [page])
+    drawPageStrokes(ctx, page.strokes, { ink: paperColours().ink })
+  }, [dark, page])
   return <canvas aria-hidden="true" className="pointer-events-none absolute left-0 top-0 block w-full" ref={ref} />
 }
 
@@ -39,7 +41,7 @@ function ToolButton({ label, icon: Icon, ...props }) {
   return (
     <button
       aria-label={label}
-      className="flex size-11 items-center justify-center rounded-[6px] text-[#ADA898] transition-colors hover:bg-white/[0.06] hover:text-[#ECE8DF] focus-visible:outline-2 focus-visible:outline-[#A7B1D4] disabled:opacity-30"
+      className="flex size-11 items-center justify-center rounded-[6px] text-ax-text-2 transition-colors hover:bg-ax-tint/[0.06] hover:text-ax-text focus-visible:outline-2 focus-visible:outline-ax-peri-soft disabled:opacity-30"
       title={label}
       type="button"
       {...props}
@@ -145,16 +147,16 @@ export function PageViewer({ pages, pageNumber, onPage, selected, focus, onSelec
   }
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#161511]">
-      <div className="flex min-h-12 items-center justify-between gap-2 border-b border-[#2E2C26] px-2">
+    <div className="min-w-0 overflow-hidden rounded-2xl border border-ax-line bg-ax-sidebar">
+      <div className="flex min-h-12 items-center justify-between gap-2 border-b border-ax-line px-2">
         <div aria-label="Pages" className="flex min-w-0 items-center gap-1 overflow-x-auto" role="group">
           {pages.length > 1 ? pages.map((item) => (
             <button
               aria-current={item.number === page.number ? "page" : undefined}
               aria-label={`Page ${item.number}`}
               className={cn(
-                "h-11 min-w-11 shrink-0 rounded-[6px] px-3 text-[13px] tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-[#A7B1D4]",
-                item.number === page.number ? "bg-white/[0.07] text-[#ECE8DF]" : "text-[#8C877A] hover:text-[#CAC6BE]"
+                "h-11 min-w-11 shrink-0 rounded-[6px] px-3 text-[13px] tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-ax-peri-soft",
+                item.number === page.number ? "bg-ax-tint/[0.07] text-ax-text" : "text-ax-muted hover:text-ax-text-d"
               )}
               key={item.number}
               onClick={() => onPage(item.number)}
@@ -162,7 +164,7 @@ export function PageViewer({ pages, pageNumber, onPage, selected, focus, onSelec
             >
               {item.number}
             </button>
-          )) : <p className="px-2 text-[13px] text-[#8C877A]">Your working</p>}
+          )) : <p className="px-2 text-[13px] text-ax-muted">Your working</p>}
         </div>
         <div className="flex shrink-0 items-center">
           <ToolButton disabled={zoom <= 1} icon={ZoomOut} label="Zoom out" onClick={() => zoomTo(zoom / 1.5)} />
@@ -172,7 +174,7 @@ export function PageViewer({ pages, pageNumber, onPage, selected, focus, onSelec
       </div>
       <div className="max-h-[min(68vh,760px)] overflow-auto overscroll-contain [touch-action:pan-x_pan-y]" ref={scroller}>
         <div className="relative overflow-hidden" style={{ width: `${zoom * 100}%`, aspectRatio: `${page.width} / ${page.height * shown}` }}>
-          <div className={cn("absolute left-0 top-0 w-full", page.strokes && "bg-[#1A1712]")} onClick={tapNear} style={{ aspectRatio: `${page.width} / ${page.height}` }}>
+          <div className={cn("absolute left-0 top-0 w-full", page.strokes && "bg-[var(--paper)]")} onClick={tapNear} style={{ aspectRatio: `${page.width} / ${page.height}` }}>
             {page.src
               // eslint-disable-next-line @next/next/no-img-element
               ? <img alt={`Your page ${page.number}`} className="absolute inset-0 h-full w-full select-none" draggable={false} src={page.src} />
@@ -186,9 +188,9 @@ export function PageViewer({ pages, pageNumber, onPage, selected, focus, onSelec
                   aria-pressed={chosen}
                   className={cn(
                     "absolute rounded-lg transition-[box-shadow,background-color,opacity] duration-150",
-                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A7B1D4]",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ax-peri-soft",
                     shades[region.tone],
-                    chosen ? "z-10 shadow-[0_0_0_2px_#A7B1D4]" : selected.length > 0 && "opacity-45"
+                    chosen ? "z-10 shadow-[0_0_0_2px_var(--ax-peri-soft)]" : selected.length > 0 && "opacity-45"
                   )}
                   data-line={region.id}
                   key={region.id}
@@ -203,7 +205,7 @@ export function PageViewer({ pages, pageNumber, onPage, selected, focus, onSelec
               <span
                 aria-hidden="true"
                 className={cn(
-                  "pointer-events-none absolute z-20 flex size-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums text-[#191610] shadow-[0_1px_4px_rgba(0,0,0,0.45)]",
+                  "pointer-events-none absolute z-20 flex size-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums text-ax-on-strong shadow-[0_1px_4px_color-mix(in_srgb,var(--ax-shadow)_45%,transparent)]",
                   NUMBER_COLOURS[region.kind]
                 )}
                 key={region.id}

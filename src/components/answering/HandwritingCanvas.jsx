@@ -42,6 +42,7 @@ import {
 
 import PageNavigator from "@/components/answering/PageNavigator"
 import PencilToolbar from "@/components/answering/PencilToolbar"
+import { useDarkTheme } from "@/lib/theme"
 import { createId } from "@/lib/utils"
 import { buildStrokeData } from "@/services/handwriting/answer_export"
 import {
@@ -50,7 +51,9 @@ import {
 } from "@/services/handwriting/ink_geometry"
 import {
   drawEraserHighlight,
+  drawPaper,
   drawStroke,
+  paperColours,
 } from "@/services/handwriting/render_submission"
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -58,6 +61,7 @@ import {
 // ─────────────────────────────────────────────────────────────────────────────
 const PAGE_WIDTH = 820
 const PAGE_HEIGHT = 1060
+// Saved with each stroke (the stored format); on screen the pen is drawn in the theme's ink.
 const PEN_COLOR = "#e8d6c4"
 const PEN_WIDTH = 4.4
 const DEFAULT_ERASER_SIZE = 24
@@ -132,24 +136,6 @@ function liveStrokeWidth(baseWidth, pressure, velocity) {
   return baseWidth * pressureMul * Math.max(0.72, Math.min(velocityMul, 1.08))
 }
 
-function drawPaper(ctx) {
-  ctx.fillStyle = "#1A1712"
-  ctx.fillRect(0, 0, PAGE_WIDTH, PAGE_HEIGHT)
-  ctx.strokeStyle = "rgba(236,232,223,0.075)"
-  ctx.lineWidth = 1
-  for (let y = 86; y < PAGE_HEIGHT - 46; y += 34) {
-    ctx.beginPath()
-    ctx.moveTo(58, y)
-    ctx.lineTo(PAGE_WIDTH - 58, y)
-    ctx.stroke()
-  }
-  ctx.strokeStyle = "rgba(141,154,196,0.13)"
-  ctx.beginPath()
-  ctx.moveTo(58, 52)
-  ctx.lineTo(58, PAGE_HEIGHT - 52)
-  ctx.stroke()
-}
-
 function createPage(index) {
   return {
     id: createId(),
@@ -186,6 +172,10 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
   ref
 ) {
   const isNotepad = variant === "notepad"
+  // Paper and ink colours for the theme showing (read from globals.css).
+  const coloursRef = useRef(null)
+  const colours = useCallback(() => (coloursRef.current ??= paperColours()), [])
+  const dark = useDarkTheme()
   const paperCanvasRef = useRef(null)
   const committedCanvasRef = useRef(null)
   const inkCanvasRef = useRef(null)
@@ -320,9 +310,9 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
     if (!ctx) return
     ctx.save()
     ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0)
-    drawPaper(ctx)
+    drawPaper(ctx, PAGE_WIDTH, PAGE_HEIGHT, colours())
     ctx.restore()
-  }, [canvasScale])
+  }, [canvasScale, colours])
 
   const currentStrokes = useCallback(
     () => pagesRef.current[currentPageIndexRef.current]?.strokes || [],
@@ -342,10 +332,11 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.save()
     ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0)
-    for (const s of strokes) drawStroke(ctx, s)
+    const { ink } = colours()
+    for (const s of strokes) drawStroke(ctx, s, { ink })
     ctx.restore()
     drawnStrokesRef.current = strokes
-  }, [canvasScale, currentStrokes])
+  }, [canvasScale, colours, currentStrokes])
 
   const scheduleCommittedRedraw = useCallback(() => {
     if (committedRafRef.current != null) return
@@ -382,7 +373,7 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
         ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0)
         ctx.lineCap = "round"
         ctx.lineJoin = "round"
-        ctx.strokeStyle = stroke.color
+        ctx.strokeStyle = colours().ink
         let px = lastPt.x
         let py = lastPt.y
         const n = predicted.length
@@ -413,10 +404,10 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
     ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0)
     // Drawn from the current data only, so erased strokes can never reappear here.
     for (const s of currentStrokes()) {
-      if (ids.has(s.id)) drawEraserHighlight(ctx, s)
+      if (ids.has(s.id)) drawEraserHighlight(ctx, s, colours().hint)
     }
     ctx.restore()
-  }, [canvasScale, currentStrokes])
+  }, [canvasScale, colours, currentStrokes])
 
   const scheduleOverlayFrame = useCallback(() => {
     if (overlayRafRef.current != null) return
@@ -504,6 +495,13 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
     drawPaperLayer()
     redrawCommitted()
   }, [canvasScale, drawPaperLayer, redrawCommitted])
+
+  // The theme changed: repaint the paper and the writing in its colours.
+  useEffect(() => {
+    coloursRef.current = paperColours()
+    drawPaperLayer()
+    redrawCommitted()
+  }, [dark, drawPaperLayer, redrawCommitted])
 
   // Redraw finished strokes only when the data differs from what is on screen.
   useEffect(() => {
@@ -778,11 +776,11 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
       const ink = inkCtxRef.current
       if (ink) {
         ink.setTransform(canvasScale, 0, 0, canvasScale, 0, 0)
-        ink.fillStyle = PEN_COLOR
+        ink.fillStyle = colours().ink
         ink.beginPath()
         ink.arc(point.x, point.y, PEN_WIDTH / 2, 0, Math.PI * 2)
         ink.fill()
-        ink.strokeStyle = PEN_COLOR
+        ink.strokeStyle = colours().ink
         ink.lineCap = "round"
         ink.lineJoin = "round"
       }
@@ -986,7 +984,7 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
     if (ctx) {
       ctx.save()
       ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0)
-      drawStroke(ctx, finalStroke)
+      drawStroke(ctx, finalStroke, { ink: colours().ink })
       ctx.restore()
     }
 
@@ -1146,18 +1144,18 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
   return (
     // overflow-clip (not overflow-hidden) keeps the rounded corners while still
     // letting the toolbar and page list use position: sticky.
-    <div className="overflow-clip rounded-[6px] border border-[#2E2C26] bg-[#161511]">
+    <div className="overflow-clip rounded-[6px] border border-ax-line bg-ax-sidebar">
       {isNotepad && (
-        <div className="flex items-center justify-between gap-3 border-b border-[#2E2C26] bg-[#161511] px-4 py-2.5">
-          <p className="text-[12px] text-[#8C877A]">
-            <span className="font-medium text-[#A7B1D4]">Notepad</span>
-            <span className="ml-2 text-[#8C877A]">Jot ideas before you explain. Not marked or sent anywhere.</span>
+        <div className="flex items-center justify-between gap-3 border-b border-ax-line bg-ax-sidebar px-4 py-2.5">
+          <p className="text-[12px] text-ax-muted">
+            <span className="font-medium text-ax-peri-soft">Notepad</span>
+            <span className="ml-2 text-ax-muted">Jot ideas before you explain. Not marked or sent anywhere.</span>
           </p>
           <button
             type="button"
             onClick={clearPage}
             disabled={readOnly}
-            className="shrink-0 rounded-lg border border-[#433F37] px-3 py-1.5 text-[12px] font-medium text-[#959189] transition-colors hover:border-[#8D9AC4]/50 hover:text-[#A7B1D4] disabled:opacity-50"
+            className="shrink-0 rounded-lg border border-ax-line-strong px-3 py-1.5 text-[12px] font-medium text-ax-muted-2 transition-colors hover:border-ax-peri/50 hover:text-ax-peri-soft disabled:opacity-50"
           >
             Clear notepad
           </button>
@@ -1178,7 +1176,7 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
           </div>
         )}
         <div
-          className="relative flex min-w-0 flex-1 justify-center bg-[#161511] p-4 outline-none select-none [-webkit-touch-callout:none] [-webkit-user-drag:none] [-webkit-user-select:none] md:p-6"
+          className="relative flex min-w-0 flex-1 justify-center bg-ax-sidebar p-4 outline-none select-none [-webkit-touch-callout:none] [-webkit-user-drag:none] [-webkit-user-select:none] md:p-6"
           onContextMenu={handleCanvasContextMenu}
           onDragStart={stopDefault}
           onPointerEnter={(event) => {
@@ -1228,7 +1226,7 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
             <canvas
               ref={paperCanvasRef}
               draggable={false}
-              className="block h-full w-full touch-none rounded-lg border border-[#322E28]/70 shadow-[0_18px_70px_rgba(0,0,0,0.42)] select-none [touch-action:none] [-webkit-touch-callout:none] [-webkit-user-drag:none] [-webkit-user-select:none]"
+              className="block h-full w-full touch-none rounded-lg border border-ax-line-2/70 shadow-[0_18px_70px_color-mix(in_srgb,var(--ax-shadow)_42%,transparent)] select-none [touch-action:none] [-webkit-touch-callout:none] [-webkit-user-drag:none] [-webkit-user-select:none]"
             />
             <canvas ref={committedCanvasRef} draggable={false} className={`${LAYER_CLASS} pointer-events-none`} />
             <canvas ref={inkCanvasRef} draggable={false} className={`${LAYER_CLASS} pointer-events-none`} />
@@ -1263,19 +1261,19 @@ const HandwritingCanvas = forwardRef(function HandwritingCanvas(
             {/* Eraser cursor — moved directly via refs (no React render per move). */}
             <div
               ref={eraserRingRef}
-              className="pointer-events-none absolute left-0 top-0 z-10 rounded-full border border-[#CAD1F1]/85 bg-[#DBD7CF]/10 shadow-[0_0_0_1px_rgba(0,0,0,0.28),0_0_24px_rgba(141,154,196,0.28)]"
+              className="pointer-events-none absolute left-0 top-0 z-10 rounded-full border border-ax-peri-4/85 bg-ax-text-b/10 shadow-[0_0_0_1px_color-mix(in_srgb,var(--ax-shadow)_28%,transparent),0_0_24px_color-mix(in_srgb,var(--ax-peri)_28%,transparent)]"
               style={{ display: "none" }}
             />
             <div
               ref={eraserDotRef}
               data-hit="false"
-              className="pointer-events-none absolute left-0 top-0 z-10 size-1.5 rounded-full bg-[#8C877A]/70 data-[hit=true]:size-2.5 data-[hit=true]:bg-[#8D9AC4] data-[hit=true]:shadow-[0_0_18px_rgba(195,202,228,0.72)]"
+              className="pointer-events-none absolute left-0 top-0 z-10 size-1.5 rounded-full bg-ax-muted/70 data-[hit=true]:size-2.5 data-[hit=true]:bg-ax-peri data-[hit=true]:shadow-[0_0_18px_color-mix(in_srgb,var(--ax-peri-4)_72%,transparent)]"
               style={{ display: "none" }}
             />
           </div>
 
           {!isNotepad && (
-            <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-[#2E2C26] bg-[#161511]/75 px-3 py-1.5 text-[12px] font-medium text-[#8C877A] backdrop-blur">
+            <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-ax-line bg-ax-sidebar/75 px-3 py-1.5 text-[12px] font-medium text-ax-muted backdrop-blur">
               Page {currentPageIndex + 1} of {pages.length}
             </div>
           )}

@@ -8,8 +8,9 @@ import { cn } from "@/lib/utils"
 // "Atlas" in Outfit with a cut in its A. `letter` draws only the A, for the collapsed sidebar.
 // Units: the ACE letters run from y=30 to the baseline at y=280.
 
-// A diagonal periwinkle gradient, deeper at the bottom left and paler at the top right.
-const STOPS = [["0", "#6F80CC"], ["0.5", "#9AA8E0"], ["1", "#C6CEF2"]]
+// A diagonal gradient, deeper at the bottom left and paler at the top right: periwinkle on the dark
+// theme, ACE blue on the light one (--brand-1..3 in globals.css).
+const STOPS = [["0", "var(--brand-1)"], ["0.5", "var(--brand-2)"], ["1", "var(--brand-3)"]]
 // Thin enough to read as a double line, thick enough to stay visible at sidebar size.
 const HAIR = 9
 
@@ -78,8 +79,8 @@ export default function BrandMark({ className, letter = false }) {
         <>
           <C paint={paint} />
           <E paint={paint} />
-          <rect x="1015" y="30" width="10" height="250" fill="#5A564C" />
-          <text x={WORD_X} y="280" mask={`url(#${cut})`} className="font-brand" fontSize={WORD_SIZE} fontWeight="400" fill="#ECE8DF">
+          <rect x="1015" y="30" width="10" height="250" fill="var(--ax-line-5)" />
+          <text x={WORD_X} y="280" mask={`url(#${cut})`} className="font-brand" fontSize={WORD_SIZE} fontWeight="400" fill="var(--ax-text)">
             Atlas
           </text>
         </>
