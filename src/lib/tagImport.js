@@ -51,9 +51,10 @@ export function totalCounts(topics) {
   return { 1: (topics || []).length, 2: subtopics.length, 3: subtopics.flatMap((sub) => sub.concepts || []).length }
 }
 
+// USD. Small amounts keep their digits ("$0.0006"), so a fraction of a cent is still readable.
 export function formatCost(usd) {
   const value = Number(usd || 0)
   if (!value) return "$0.00"
-  if (value < 0.01) return "under $0.01"
+  if (value < 0.01) return `$${value.toPrecision(2).replace(/0+$/, "")}`
   return `$${value.toFixed(2)}`
 }

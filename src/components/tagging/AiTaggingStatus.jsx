@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react"
 import { AlertTriangle, CheckCircle2, Loader2, RefreshCw } from "lucide-react"
 
 import { runQuestionTagging } from "@/services/ai/tagging"
+import { formatCost } from "@/lib/tagImport"
 import { cn } from "@/lib/utils"
 
 const LABELS = {
@@ -71,6 +72,11 @@ export function AiTaggingStatus({ questionId, aiTagging, onUpdated, onApply, app
         {Icon ? <Icon className={cn("size-4", (running || status === "processing") && "animate-spin")} aria-hidden /> : <span className="size-1.5 rounded-full bg-[#8D9AC4]" aria-hidden />}
         <span className="font-semibold text-[#ECE8DF]">{running ? progress || "Running…" : LABELS[status] || status}</span>
         {aiTagging?.model && !running && <span className="text-[12px] text-[#8C877A]">· {aiTagging.model}</span>}
+        {aiTagging?.cost_usd > 0 && !running && (
+          <span className="text-[12px] text-[#8C877A]" title="AI tagging cost for this question, every run included">
+            · {formatCost(aiTagging.cost_usd)}
+          </span>
+        )}
         {aiTagging?.outdated && !running && <span className="text-[12px] text-[#E0D4B0]/80">· the question changed since</span>}
         {aiTagging?.taxonomy_changed && !aiTagging?.outdated && !running && (
           <span className="text-[12px] text-[#E0D4B0]/80">· the subject’s tags or micro-skills changed since: retry to use them</span>

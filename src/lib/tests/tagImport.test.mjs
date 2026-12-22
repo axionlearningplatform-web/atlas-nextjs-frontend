@@ -40,6 +40,7 @@ test("renaming makes the tag and everything under it new", () => {
 
 test("costs read plainly", () => {
   assert.equal(formatCost(0), "$0.00")
-  assert.equal(formatCost(0.0004), "under $0.01")
+  assert.equal(formatCost(0.0004), "$0.0004")
+  assert.equal(formatCost(0.00093165), "$0.00093")
   assert.equal(formatCost(0.123), "$0.12")
 })
