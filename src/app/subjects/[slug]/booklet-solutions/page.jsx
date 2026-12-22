@@ -4,7 +4,7 @@
 // part, and download the same ZIP with each solution in its own \begin{tnotes} block. Separate from
 // the question bank: nothing here creates or changes questions in the app.
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { ChevronDown, Download, FileArchive, Loader2, Play, RotateCcw, Square, Trash2 } from "lucide-react"
@@ -34,6 +34,27 @@ const STATE = {
   skipped: ["Left as it is", "text-[#8C877A]"],
 }
 
+const POLL_MS = 4000
+
+/**
+ * SWR data that refreshes every few seconds while live(data) is true. The timer calls mutate() itself
+ * instead of using SWR's refreshInterval: that one pauses after a failed request and then backs off for
+ * minutes, which left the page frozen on "Writing solutions…" until it was reloaded.
+ */
+function useLive(key, live) {
+  const result = useSWR(key, fetcher, { revalidateOnFocus: false, shouldRetryOnError: false })
+  const { data, mutate } = result
+  const on = Boolean(key && data && live(data))
+  useEffect(() => {
+    if (!on) return undefined
+    const timer = setInterval(() => mutate(), POLL_MS)
+    return () => clearInterval(timer)
+  }, [on, mutate])
+  return result
+}
+
+const isRunning = (job) => job?.status === "running"
+
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`
 const money = (usd) => (usd < 0.01 && usd > 0 ? "< $0.01" : `$${usd.toFixed(2)}`)
 
@@ -51,11 +72,13 @@ function Alert({ children }) {
   return <p className="rounded-[6px] border border-[#E5A49B]/25 bg-[#E5A49B]/10 px-4 py-3 text-[13px] text-[#F2D3CE]" role="alert">{children}</p>
 }
 
-function Upload({ subject, onDone }) {
+function Upload({ subject, list, onDone }) {
   const inputRef = useRef(null)
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState("")
+  const saved = (list?.jobs || []).filter((job) => job.status !== "running")
+  const full = (list?.jobs || []).length >= (list?.keep || 10) ? saved[saved.length - 1] : null
 
   async function upload(file) {
     if (!file || busy) return
@@ -74,6 +97,11 @@ function Upload({ subject, onDone }) {
 
   return (
     <div className="grid gap-4">
+      {full && (
+        <p className="text-[12px] text-[#8C877A]">
+          Uploading another booklet deletes the oldest saved one ({full.filename}).
+        </p>
+      )}
       <input
         accept=".zip,application/zip"
         className="sr-only"
@@ -211,10 +239,7 @@ function labelOf(question, id) {
 function Run({ id, onClose }) {
   const [busy, setBusy] = useState("")
   const [error, setError] = useState("")
-  const { data: job, error: loadError, mutate } = useSWR(`/api/questions/booklet-solutions/${id}/`, fetcher, {
-    refreshInterval: (latest) => (latest?.status === "running" ? 4000 : 0),
-    revalidateOnFocus: false,
-  })
+  const { data: job, error: loadError, mutate } = useLive(`/api/questions/booklet-solutions/${id}/`, isRunning)
 
   async function act(action, body) {
     setBusy(action)
@@ -238,7 +263,8 @@ function Run({ id, onClose }) {
     else onClose(true)
   }
 
-  if (loadError) return <Alert>{loadError.status === 404 ? "This run was deleted, or it belongs to someone else." : "This run could not be loaded. Refresh to try again."}</Alert>
+  if (loadError?.status === 404) return <Alert>This booklet was deleted (each subject keeps its last 10).</Alert>
+  if (loadError && !job) return <Alert>This booklet could not be loaded. Refresh to try again.</Alert>
   if (!job) return <Loader2 className="size-5 animate-spin text-[#8C877A]" />
 
   const { progress } = job
@@ -257,9 +283,10 @@ function Run({ id, onClose }) {
             {progress.questions > 0 && ` · ${progress.questions_done}/${progress.questions} questions, ${progress.solutions_written}/${progress.parts} solutions`}
             {job.cost_usd > 0 && ` · AI cost ${money(job.cost_usd)}`}
           </p>
+          {loadError && <p className="mt-1 text-[12px] text-[#D9C27E]">Lost touch with the server for a moment; trying again…</p>}
         </div>
         <button className="text-[13px] text-[#A7B1D4] underline-offset-4 hover:underline" type="button" onClick={() => onClose(false)}>
-          Upload another booklet
+          All saved booklets
         </button>
       </div>
 
@@ -336,25 +363,59 @@ function Run({ id, onClose }) {
   )
 }
 
-function PreviousRuns({ subject, onOpen }) {
-  const { data } = useSWR(`/api/questions/booklet-solutions/?subject_id=${subject.id}`, fetcher, { revalidateOnFocus: false })
-  const jobs = data?.jobs || []
+const when = (iso) =>
+  iso ? new Date(iso).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : ""
+
+/** The subject's saved booklets (the last 10), refreshing while any is being written. */
+function SavedBooklets({ list, onOpen }) {
+  const jobs = list?.jobs || []
   if (!jobs.length) return null
   return (
     <div className="mt-10">
-      <p className="mb-3 text-[13px] text-[#ADA898]">Your recent booklets</p>
+      <div className="mb-3 flex items-baseline justify-between gap-4">
+        <p className="text-[13px] text-[#ADA898]">Saved booklets</p>
+        <p className="text-[12px] text-[#8C877A]">
+          This subject keeps its last {list.keep || 10}; uploading another deletes the oldest.
+        </p>
+      </div>
       <ul className="grid gap-2">
-        {jobs.map((job) => (
-          <li key={job.id}>
-            <button className={cn(PANEL, "flex w-full items-center gap-3 py-3 text-left hover:border-[#3A3731]")} type="button" onClick={() => onOpen(job.id)}>
-              <FileArchive className="size-4 shrink-0 text-[#A7B1D4]" />
-              <span className="min-w-0 flex-1 truncate text-[14px] text-[#ECE8DF]">{job.filename}</span>
-              <span className="shrink-0 text-[12px] text-[#8C877A]">
-                {job.progress.questions_done}/{job.progress.questions} · {(STATUS[job.status] || job.status).split(":")[0]}
-              </span>
-            </button>
-          </li>
-        ))}
+        {jobs.map((job) => {
+          const { progress } = job
+          const running = job.status === "running"
+          return (
+            <li className={cn(PANEL, "flex items-center gap-3 py-3")} key={job.id}>
+              <button className="flex min-w-0 flex-1 items-center gap-3 text-left" type="button" onClick={() => onOpen(job.id)}>
+                {running ? <Loader2 className="size-4 shrink-0 animate-spin text-[#A7B1D4]" /> : <FileArchive className="size-4 shrink-0 text-[#A7B1D4]" />}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] text-[#ECE8DF] hover:underline">{job.filename}</span>
+                  <span className="mt-0.5 block truncate text-[12px] text-[#8C877A]">
+                    {[job.uploaded_by, when(job.created_at)].filter(Boolean).join(" · ")}
+                  </span>
+                  {running && progress.questions > 0 && (
+                    <span className="mt-2 block h-1 overflow-hidden rounded-full bg-[#2E2C26]">
+                      <span className="block h-full bg-[#8D9AC4] transition-[width]" style={{ width: `${(100 * progress.questions_done) / progress.questions}%` }} />
+                    </span>
+                  )}
+                </span>
+                <span className={cn("shrink-0 text-right text-[12px]", job.status === "interrupted" ? "text-[#D9C27E]" : "text-[#8C877A]")}>
+                  {(STATUS[job.status] || job.status).split(":")[0]}
+                  {progress.questions > 0 && <span className="block">{progress.questions_done}/{progress.questions} questions</span>}
+                </span>
+              </button>
+              {job.has_output && !running && (
+                <a
+                  aria-label={`Download ${job.filename}`}
+                  className="flex size-9 shrink-0 items-center justify-center rounded-[6px] text-[#A7B1D4] hover:bg-white/[0.04]"
+                  download
+                  href={`/api/questions/booklet-solutions/${job.id}/download/`}
+                  title="Download the ZIP with solutions"
+                >
+                  <Download className="size-4" />
+                </a>
+              )}
+            </li>
+          )
+        })}
       </ul>
     </div>
   )
@@ -366,7 +427,10 @@ export default function BookletSolutionsPage() {
   const runId = useSearchParams().get("run")
   const { data: subjects, isLoading } = useSWR("/api/subjects/", fetcher)
   const subject = subjects?.find((item) => item.slug === slug)
-  const { mutate } = useSWR(subject ? `/api/questions/booklet-solutions/?subject_id=${subject.id}` : null, fetcher)
+  const { data: list, mutate } = useLive(
+    subject && !runId ? `/api/questions/booklet-solutions/?subject_id=${subject.id}` : null,
+    (latest) => (latest.jobs || []).some(isRunning)
+  )
   const open = (id) => router.push(`/subjects/${slug}/booklet-solutions${id ? `?run=${id}` : ""}`)
 
   return (
@@ -398,8 +462,8 @@ export default function BookletSolutionsPage() {
         />
       ) : (
         <>
-          <Upload subject={subject} onDone={(id) => { mutate(); open(id) }} />
-          <PreviousRuns subject={subject} onOpen={open} />
+          <Upload list={list} subject={subject} onDone={(id) => { mutate(); open(id) }} />
+          <SavedBooklets list={list} onOpen={open} />
         </>
       )}
     </main>
