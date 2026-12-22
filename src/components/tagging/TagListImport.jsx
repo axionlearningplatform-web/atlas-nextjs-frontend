@@ -4,10 +4,12 @@
 // Layer 3), edit or remove anything, then create only the new tags. Micro-skills stay manual.
 
 import { useState } from "react"
+import useSWR from "swr"
 import { ChevronDown, ChevronRight, FileUp, ListTree, Loader2, Pencil, Sparkles, X } from "lucide-react"
 
 import MathText from "@/components/MathText"
 import { formatCost, newCounts, removeNode, renameNode, totalCounts } from "@/lib/tagImport"
+import fetcher from "@/lib/fetcher"
 import { cn } from "@/lib/utils"
 
 const API = "/api/questions/tag-imports/"
@@ -24,7 +26,14 @@ async function post(action, body) {
   return data
 }
 
+// Shown only to head coordinators (the server checks too).
 export function TagListImport({ subject, onCreated }) {
+  const { data: access } = useSWR(subject ? `${API}access?subject_id=${subject.id}` : null, fetcher)
+  if (!access?.allowed) return null
+  return <TagListImportPanel subject={subject} onCreated={onCreated} />
+}
+
+function TagListImportPanel({ subject, onCreated }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState("")
   const [instructions, setInstructions] = useState("")

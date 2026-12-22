@@ -72,6 +72,9 @@ export function AiTaggingStatus({ questionId, aiTagging, onUpdated, onApply, app
         <span className="font-semibold text-[#ECE8DF]">{running ? progress || "Running…" : LABELS[status] || status}</span>
         {aiTagging?.model && !running && <span className="text-[12px] text-[#8C877A]">· {aiTagging.model}</span>}
         {aiTagging?.outdated && !running && <span className="text-[12px] text-[#E0D4B0]/80">· the question changed since</span>}
+        {aiTagging?.taxonomy_changed && !aiTagging?.outdated && !running && (
+          <span className="text-[12px] text-[#E0D4B0]/80">· the subject’s tags or micro-skills changed since: retry to use them</span>
+        )}
         <span className="ml-auto flex gap-2">
           {onApply && (status === "ready" || status === "needs_review") && !running && (
             <button
