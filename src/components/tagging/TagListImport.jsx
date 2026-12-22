@@ -8,7 +8,7 @@ import useSWR from "swr"
 import { ChevronDown, ChevronRight, FileUp, ListTree, Loader2, Pencil, Sparkles, X } from "lucide-react"
 
 import MathText from "@/components/MathText"
-import { formatCost, newCounts, removeNode, renameNode, totalCounts } from "@/lib/tagImport"
+import { describeNode, describedCount, formatCost, newCounts, removeNode, renameNode, totalCounts } from "@/lib/tagImport"
 import fetcher from "@/lib/fetcher"
 import { cn } from "@/lib/utils"
 
@@ -69,12 +69,17 @@ function TagListImportPanel({ subject, onCreated }) {
   async function create() {
     const adding = newCounts(topics)
     const total = adding[1] + adding[2] + adding[3]
-    if (!window.confirm(`Create ${total} new tag${total === 1 ? "" : "s"} in ${subject.title || subject.name}? Existing tags are kept as they are.`)) return
+    const filling = describedCount(topics)
+    const parts = [
+      total && `create ${total} new tag${total === 1 ? "" : "s"}`,
+      filling && `add descriptions to ${filling} existing tag${filling === 1 ? "" : "s"} that have none`,
+    ].filter(Boolean)
+    if (!window.confirm(`${parts.join(" and ").replace(/^./, (c) => c.toUpperCase())} in ${subject.title || subject.name}? Existing names and descriptions are kept as they are.`)) return
     setBusy("apply")
     setError("")
     try {
       const data = await post("apply", { subject_id: subject.id, topics })
-      setDone(data.created)
+      setDone({ ...data.created, described: data.described || 0 })
       setPreview(null)
       setTopics([])
       setText("")
@@ -90,6 +95,7 @@ function TagListImportPanel({ subject, onCreated }) {
   const adding = newCounts(topics)
   const totals = totalCounts(topics)
   const addingTotal = adding[1] + adding[2] + adding[3]
+  const filling = describedCount(topics)
 
   return (
     <section className="rounded-2xl border border-ax-line bg-ax-surface">
@@ -114,6 +120,7 @@ function TagListImportPanel({ subject, onCreated }) {
           {done && (
             <p className="rounded-xl border border-ax-peri/30 bg-ax-peri/10 px-3 py-2 text-sm text-ax-peri-5">
               Added {done[1]} Layer 1, {done[2]} Layer 2 and {done[3]} Layer 3 tag{done[3] === 1 ? "" : "s"}.
+              {done.described > 0 && ` Filled in ${done.described} description${done.described === 1 ? "" : "s"}.`}
             </p>
           )}
 
@@ -132,11 +139,12 @@ function TagListImportPanel({ subject, onCreated }) {
                   value={text}
                   onChange={(event) => setText(event.target.value)}
                   rows={12}
-                  placeholder={"## Linear Relationships\n### Graphing straight lines\n- Sketch from gradient-intercept form y = mx + c\n- Find and label x- and y-intercepts"}
+                  placeholder={"# Linear Relationships\n## Graphing straight lines\n### Sketch from gradient-intercept form y = mx + c\nDraw a line from its equation using the gradient and y-intercept.\n### Find and label x- and y-intercepts"}
                   className={cn(BOX, "font-mono text-[13px] leading-5")}
                 />
                 <p className="text-[12.5px] leading-5 text-ax-muted">
                   Headings, bullets or indentation: the three deepest levels become Layers 1, 2 and 3, and a title above them is left out.
+                  Text under a heading becomes that tag&apos;s description, which the AI tagger reads to tell similar concepts apart.
                 </p>
               </div>
 
@@ -187,6 +195,7 @@ function TagListImportPanel({ subject, onCreated }) {
                 <span className="text-ax-peri-soft">
                   {addingTotal} new ({adding[1]} · {adding[2]} · {adding[3]})
                 </span>
+                {filling > 0 && <span className="text-ax-peri-soft">{filling} description{filling === 1 ? "" : "s"} to fill in</span>}
                 {preview.ai?.used && (
                   <span className="text-ax-muted">
                     AI: {preview.ai.restructured ? "laid out the list, " : ""}
@@ -202,7 +211,7 @@ function TagListImportPanel({ subject, onCreated }) {
               )}
 
               <p className="text-[12.5px] text-ax-muted">
-                Click a name to edit it, or the cross to leave it out. Tags marked “already there” are reused, not changed.
+                Click a name to edit it and its description, or the cross to leave it out. Tags marked “already there” are reused, not renamed; one with no description yet gets the description from the list.
               </p>
 
               <div className="max-h-[560px] overflow-y-auto rounded-xl border border-ax-line bg-ax-page p-2">
@@ -215,12 +224,16 @@ function TagListImportPanel({ subject, onCreated }) {
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  disabled={!addingTotal || Boolean(busy)}
+                  disabled={(!addingTotal && !filling) || Boolean(busy)}
                   onClick={create}
                   className="inline-flex h-10 items-center gap-2 rounded-full bg-ax-peri px-4 text-sm font-medium text-ax-page hover:bg-ax-peri-soft disabled:opacity-50"
                 >
                   {busy === "apply" && <Loader2 className="size-4 animate-spin" />}
-                  {addingTotal ? `Create ${addingTotal} new tag${addingTotal === 1 ? "" : "s"}` : "Everything is already there"}
+                  {addingTotal
+                    ? `Create ${addingTotal} new tag${addingTotal === 1 ? "" : "s"}`
+                    : filling
+                      ? `Fill in ${filling} description${filling === 1 ? "" : "s"}`
+                      : "Everything is already there"}
                 </button>
                 <button
                   type="button"
@@ -246,10 +259,11 @@ function TreeNode({ node, layer, path, topics, setTopics }) {
   const [expanded, setExpanded] = useState(layer === 1)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(node.name)
+  const [draftDescription, setDraftDescription] = useState(node.description || "")
   const children = layer === 1 ? node.subtopics : layer === 2 ? node.concepts : null
 
   function save() {
-    setTopics(renameNode(topics, path, draft))
+    setTopics(describeNode(renameNode(topics, path, draft), path, draftDescription))
     setEditing(false)
   }
 
@@ -272,31 +286,42 @@ function TreeNode({ node, layer, path, topics, setTopics }) {
 
         {editing ? (
           <form
-            className="flex min-w-0 flex-1 gap-2"
+            className="grid min-w-0 flex-1 gap-1.5"
             onSubmit={(event) => {
               event.preventDefault()
               save()
             }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                setDraft(node.name)
+                setDraftDescription(node.description || "")
+                setEditing(false)
+              }
+            }}
           >
-            <input
-              autoFocus
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  setDraft(node.name)
-                  setEditing(false)
-                }
-              }}
-              className="h-8 min-w-0 flex-1 rounded-lg border border-ax-line bg-ax-tint/[0.035] px-2 text-sm text-ax-text outline-none focus:border-ax-peri/50"
+            <div className="flex min-w-0 gap-2">
+              <input
+                autoFocus
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                className="h-8 min-w-0 flex-1 rounded-lg border border-ax-line bg-ax-tint/[0.035] px-2 text-sm text-ax-text outline-none focus:border-ax-peri/50"
+              />
+              <button type="submit" className="rounded-full border border-ax-line-strong/55 px-3 text-xs text-ax-peri-soft">Save</button>
+            </div>
+            <textarea
+              value={draftDescription}
+              onChange={(event) => setDraftDescription(event.target.value)}
+              rows={2}
+              placeholder="Description (optional): what this tag covers"
+              className="min-w-0 resize-y rounded-lg border border-ax-line bg-ax-tint/[0.035] px-2 py-1.5 text-[13px] leading-5 text-ax-text-2 outline-none placeholder:text-ax-faint focus:border-ax-peri/50"
             />
-            <button type="submit" className="rounded-full border border-ax-line-strong/55 px-3 text-xs text-ax-peri-soft">Save</button>
           </form>
         ) : (
           <button
             type="button"
             onClick={() => {
               setDraft(node.name)
+              setDraftDescription(node.description || "")
               setEditing(true)
             }}
             title={node.original ? `Was: ${node.original}` : "Edit"}
@@ -307,6 +332,11 @@ function TreeNode({ node, layer, path, topics, setTopics }) {
           >
             {layer === 3 ? <MathText>{node.name}</MathText> : node.name}
             {children && <span className="ml-2 text-[12px] font-normal text-ax-muted">{children.length}</span>}
+            {node.description && (
+              <span className="mt-0.5 block text-[12.5px] font-normal leading-[1.45] text-ax-muted">
+                <MathText>{node.description}</MathText>
+              </span>
+            )}
           </button>
         )}
 
@@ -325,6 +355,11 @@ function TreeNode({ node, layer, path, topics, setTopics }) {
             >
               {node.exists ? "already there" : "new"}
             </span>
+            {node.adds_description && (
+              <span className="rounded-full bg-ax-peri/15 px-1.5 text-[11px] text-ax-peri-soft" title="This tag has no description yet; it gets this one">
+                + description
+              </span>
+            )}
             <Pencil className="size-3 text-ax-muted opacity-0 group-hover:opacity-100" aria-hidden />
             <button
               type="button"

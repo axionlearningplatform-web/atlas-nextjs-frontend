@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { formatCost, newCounts, removeNode, renameNode, totalCounts } from "../tagImport.js"
+import { describeNode, describedCount, formatCost, newCounts, removeNode, renameNode, totalCounts } from "../tagImport.js"
 
 const tree = () => [
   {
@@ -43,4 +43,23 @@ test("costs read plainly", () => {
   assert.equal(formatCost(0.0004), "$0.0004")
   assert.equal(formatCost(0.00093165), "$0.00093")
   assert.equal(formatCost(0.123), "$0.12")
+})
+
+test("a description fills only an existing tag that has none, and editing it keeps the tag", () => {
+  const topics = tree()
+  topics[0].subtopics[0].concepts[0].has_description = false
+  topics[0].subtopics[0].concepts[0].description = ""
+  const described = describeNode(topics, [0, 0, 0], "Draw a line from its equation.")
+  const concept = described[0].subtopics[0].concepts[0]
+  assert.equal(concept.description, "Draw a line from its equation.")
+  assert.equal(concept.exists, true)
+  assert.equal(concept.adds_description, true)
+  assert.equal(describedCount(described), 1)
+
+  topics[0].subtopics[0].concepts[0].has_description = true
+  const kept = describeNode(topics, [0, 0, 0], "Something else")
+  assert.equal(kept[0].subtopics[0].concepts[0].adds_description, false)
+  assert.equal(describedCount(kept), 0)
+  // A new tag simply takes the description it is created with.
+  assert.equal(describeNode(tree(), [0, 0, 1], "Where it crosses the axes")[0].subtopics[0].concepts[1].adds_description, false)
 })

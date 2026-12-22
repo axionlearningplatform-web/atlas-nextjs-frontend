@@ -34,6 +34,29 @@ export function renameNode(topics, path, name) {
   })
 }
 
+// The descriptor under a tag (what it covers). Editing it keeps the tag as it was: a description
+// only ever fills a tag that has none yet.
+export function describeNode(topics, path, description) {
+  return update(topics, path, (node) => {
+    const text = String(description || "").trim()
+    if (text === (node.description || "")) return [node]
+    return [{ ...node, description: text, adds_description: Boolean(node.exists && !node.has_description && text) }]
+  })
+}
+
+// Existing tags that will get a description from this list.
+export function describedCount(topics) {
+  let count = 0
+  for (const topic of topics || []) {
+    if (topic.adds_description) count += 1
+    for (const sub of topic.subtopics || []) {
+      if (sub.adds_description) count += 1
+      for (const concept of sub.concepts || []) if (concept.adds_description) count += 1
+    }
+  }
+  return count
+}
+
 export function newCounts(topics) {
   const counts = { 1: 0, 2: 0, 3: 0 }
   for (const topic of topics || []) {
