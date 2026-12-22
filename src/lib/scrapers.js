@@ -22,3 +22,6 @@ export const scraperFor = (slug) => SCRAPERS[slug] || null
 
 /** Subjects with an essay bank (a tab after Test log). */
 export const hasEssayBank = (slug) => SCRAPERS[slug] === PAPER_PDF
+
+/** Maths subjects: worked solutions written into an ACE LaTeX booklet (the LaTeX workflow tab). */
+export const hasBookletSolutions = (slug) => SCRAPERS[slug] === ACE_BOOKLET

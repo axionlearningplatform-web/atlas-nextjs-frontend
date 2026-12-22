@@ -11,6 +11,7 @@ import {
   ChevronsUpDown,
   ClipboardCheck,
   ClipboardList,
+  FileCode2,
   Database,
   Home,
   LayoutGrid,
@@ -32,7 +33,7 @@ import { BrandLockup } from "@/components/layout/BrandMark"
 import { useAuth } from "@/components/authProvider"
 import { useClassDetail } from "@/components/org/OrgUI"
 import fetcher from "@/lib/fetcher"
-import { hasEssayBank, scraperFor } from "@/lib/scrapers"
+import { hasBookletSolutions, hasEssayBank, scraperFor } from "@/lib/scrapers"
 import { compactSubjectName, courseInArea, courseLabel, courseSummary, subjectMark, yearLabel } from "@/lib/subjectMarks"
 import { cn } from "@/lib/utils"
 
@@ -60,6 +61,7 @@ const SUBJECT_TABS = {
   questions: "Question bank",
   moderation: "Moderation",
   tags: "Syllabus tags",
+  "booklet-solutions": "Booklet solutions",
   practice: "Daily practice",
   progress: "Progress",
 }
@@ -467,6 +469,12 @@ function SubjectAdminNav({ base, slug, pathname, collapsed, canModerate }) {
         <NavItem href={`${base}/moderation`} icon={ShieldCheck} label="Moderation" active={pathname.startsWith(`${base}/moderation`)} collapsed={collapsed} />
       )}
       <NavItem href={`${base}/tags`} icon={Tag} label="Syllabus tags" active={pathname === `${base}/tags`} collapsed={collapsed} />
+      {hasBookletSolutions(slug) && (
+        <>
+          <NavHeading collapsed={collapsed}>LaTeX workflow</NavHeading>
+          <NavItem href={`${base}/booklet-solutions`} icon={FileCode2} label="Booklet solutions" active={pathname === `${base}/booklet-solutions`} collapsed={collapsed} />
+        </>
+      )}
     </>
   )
 }
