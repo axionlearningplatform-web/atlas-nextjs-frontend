@@ -458,7 +458,7 @@ function ClassNav({ cls, place, collapsed }) {
       ]
 }
 
-function SubjectAdminNav({ base, slug, pathname, collapsed, canModerate }) {
+function SubjectAuthoringNav({ base, slug, pathname, collapsed, canModerate }) {
   return (
     <>
       <NavHeading collapsed={collapsed}>Authoring</NavHeading>
@@ -470,13 +470,23 @@ function SubjectAdminNav({ base, slug, pathname, collapsed, canModerate }) {
       {canModerate && (
         <NavItem href={`${base}/moderation`} icon={ShieldCheck} label="Moderation" active={pathname.startsWith(`${base}/moderation`)} collapsed={collapsed} />
       )}
-      <NavItem href={`${base}/tags`} icon={Tag} label="Syllabus tags" active={pathname === `${base}/tags`} collapsed={collapsed} />
-      <NavItem href={`${base}/calendar`} icon={CalendarRange} label="Teaching calendar" active={pathname === `${base}/calendar`} collapsed={collapsed} />
-      {hasBookletSolutions(slug) && (
+    </>
+  )
+}
+
+// Running the course: its syllabus, when it is taught, and what is posted to it.
+function SubjectAdminNav({ base, pathname, collapsed, announcements, syllabus }) {
+  return (
+    <>
+      <NavHeading collapsed={collapsed}>Admin</NavHeading>
+      {syllabus && (
         <>
-          <NavHeading collapsed={collapsed}>LaTeX workflow</NavHeading>
-          <NavItem href={`${base}/booklet-solutions`} icon={FileCode2} label="Booklet solutions" active={pathname === `${base}/booklet-solutions`} collapsed={collapsed} />
+          <NavItem href={`${base}/tags`} icon={Tag} label="Syllabus tags" active={pathname === `${base}/tags`} collapsed={collapsed} />
+          <NavItem href={`${base}/calendar`} icon={CalendarRange} label="Teaching calendar" active={pathname === `${base}/calendar`} collapsed={collapsed} />
         </>
+      )}
+      {announcements && (
+        <NavItem href={`${base}/announcements`} icon={Megaphone} label="Announcements" active={pathname === `${base}/announcements`} collapsed={collapsed} />
       )}
     </>
   )
@@ -637,7 +647,6 @@ export default function AppShell({ children }) {
           {slug && hub && (
             <>
               <NavItem href={subjectBase} icon={LayoutGrid} label="Overview" active={pathname === subjectBase} collapsed={collapsed} />
-              <NavItem href={`${subjectBase}/announcements`} icon={Megaphone} label="Announcements" active={pathname === `${subjectBase}/announcements`} collapsed={collapsed} />
               <NavItem href={`${subjectBase}/testing`} icon={SquareCheckBig} label="Practice" active={pathname === `${subjectBase}/testing`} collapsed={collapsed} />
               <NavItem href={`${subjectBase}/test-log`} icon={ClipboardCheck} label="Test log" active={pathname === `${subjectBase}/test-log`} collapsed={collapsed} />
               {hasEssayBank(slug) && <NavItem href={`${subjectBase}/essays`} icon={ScrollText} label="Essays" active={pathname === `${subjectBase}/essays`} collapsed={collapsed} />}
@@ -655,7 +664,22 @@ export default function AppShell({ children }) {
           )}
 
           {slug && canUseQuestionBank && (
-            <SubjectAdminNav base={subjectBase} slug={slug} pathname={pathname} collapsed={collapsed} canModerate={canModerate} />
+            <SubjectAuthoringNav base={subjectBase} slug={slug} pathname={pathname} collapsed={collapsed} canModerate={canModerate} />
+          )}
+          {slug && (hub || canUseQuestionBank) && (
+            <SubjectAdminNav
+              base={subjectBase}
+              pathname={pathname}
+              collapsed={collapsed}
+              announcements={Boolean(hub)}
+              syllabus={canUseQuestionBank}
+            />
+          )}
+          {slug && canUseQuestionBank && hasBookletSolutions(slug) && (
+            <>
+              <NavHeading collapsed={collapsed}>LaTeX workflow</NavHeading>
+              <NavItem href={`${subjectBase}/booklet-solutions`} icon={FileCode2} label="Booklet solutions" active={pathname === `${subjectBase}/booklet-solutions`} collapsed={collapsed} />
+            </>
           )}
 
           {place.kind === "home" && (
