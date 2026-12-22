@@ -69,6 +69,46 @@ const MATH = new RegExp(
   "g"
 )
 
+/**
+ * Escaped dollars inside maths ("costs $\$14$") become {\char36}, which KaTeX draws as $.
+ * remark-math does not skip \$ inside $...$: it ends the maths at that dollar, and the rest of the
+ * sentence turns into italic maths. The question editor's preview has its own parser, so it looked
+ * right there but not in practice, the question bank or moderation. \$ outside maths is left alone
+ * (Markdown shows it as $).
+ */
+export function protectMathDollars(value) {
+  const source = String(value ?? "")
+  if (!source.includes("\\$")) return source
+  let out = ""
+  let i = 0
+  while (i < source.length) {
+    const ch = source[i]
+    if (ch === "\\") {
+      out += source.slice(i, i + 2)
+      i += 2
+      continue
+    }
+    if (ch === "$") {
+      const size = source[i + 1] === "$" ? 2 : 1
+      let j = i + size
+      while (j < source.length) {
+        if (source[j] === "\\") j += 2
+        else if (source[j] === "$" && (size === 1 || source[j + 1] === "$")) break
+        else j += 1
+      }
+      if (j < source.length) {
+        const body = source.slice(i + size, j).replace(/\\[\s\S]/g, (pair) => (pair === "\\$" ? "{\\char36}" : pair))
+        out += source.slice(i, i + size) + body + source.slice(j, j + size)
+        i = j + size
+        continue
+      }
+    }
+    out += ch
+    i += 1
+  }
+  return out
+}
+
 /** [{math: bool, text}] in order. An escaped \$ never opens maths. */
 export function splitMath(value) {
   const source = String(value || "")

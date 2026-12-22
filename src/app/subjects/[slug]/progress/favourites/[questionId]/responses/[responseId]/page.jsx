@@ -10,7 +10,7 @@ import rehypeKatex from "rehype-katex"
 import SavedAnswer from "@/components/favourites/SavedAnswer"
 import fetcher from "@/lib/fetcher"
 import { isMarkedAnswer } from "@/lib/markedAnswer"
-import { optionsGridClass, partLabel, partVisuals } from "@/lib/questionText"
+import { optionsGridClass, partLabel, partVisuals, protectMathDollars } from "@/lib/questionText"
 import { MarkdownMath } from "@/components/MarkdownMath"
 import { McqOptionDiagrams } from "@/components/McqOptionDiagrams"
 import { cn } from "@/lib/utils"
@@ -56,7 +56,7 @@ function TagWithLatex({ name, className }) {
           p: ({ children }) => <span>{children}</span>,
         }}
       >
-        {prepared}
+        {protectMathDollars(prepared)}
       </ReactMarkdown>
     </span>
   )

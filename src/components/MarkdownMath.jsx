@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown"
 import rehypeKatex from "rehype-katex"
 import remarkMath from "remark-math"
 
-import { BOOKLET_MACROS, formatQuestionText } from "@/lib/questionText"
+import { BOOKLET_MACROS, formatQuestionText, protectMathDollars } from "@/lib/questionText"
 import { cn } from "@/lib/utils"
 
 function prepareMarkdown(value) {
@@ -37,7 +37,7 @@ function latexFirstPrepare(value) {
 }
 
 export function MarkdownMath({ children, className }) {
-  const markdown = prepareMarkdown(latexFirstPrepare(formatQuestionText(children, { markdown: true })))
+  const markdown = protectMathDollars(prepareMarkdown(latexFirstPrepare(formatQuestionText(children, { markdown: true }))))
 
   return (
     <div className={cn("atlas-question-math prose prose-invert max-w-none text-[#ECE8DF]", className)}>

@@ -18,6 +18,8 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import ReactMarkdown from "react-markdown"
 import rehypeKatex from "rehype-katex"
 import remarkMath from "remark-math"
+
+import { protectMathDollars } from "@/lib/questionText"
 import useSWR from "swr"
 
 const QUESTIONS_API_URL = "/api/questions/"
@@ -84,7 +86,7 @@ function InlineMathPreview({ children }) {
           p: ({ children: nodeChildren }) => <span>{nodeChildren}</span>,
         }}
       >
-        {preview}
+        {protectMathDollars(preview)}
       </ReactMarkdown>
     </span>
   )

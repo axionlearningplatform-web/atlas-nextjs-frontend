@@ -5,7 +5,11 @@ import katex from "katex"
 
 import { KATEX_RENDER_OPTIONS } from "../questionFieldLatex.js"
 import { parseLatexPreviewSegments } from "../latexSegmentParser.js"
-import { BOOKLET_MACROS, formatQuestionText, optionHasContent, optionsGridClass, partLabel, partVisuals, splitMath } from "../questionText.js"
+import { fromMarkdown } from "mdast-util-from-markdown"
+import { mathFromMarkdown } from "mdast-util-math"
+import { math } from "micromark-extension-math"
+
+import { BOOKLET_MACROS, formatQuestionText, optionHasContent, optionsGridClass, partLabel, partVisuals, protectMathDollars, splitMath } from "../questionText.js"
 
 test("part labels", () => {
   assert.equal(partLabel("a"), "(a)")
@@ -66,4 +70,35 @@ test("booklet macros render", () => {
   for (const name of Object.keys(BOOKLET_MACROS)) {
     katex.renderToString(`${name}${"{a}".repeat(uses[name] || 0)}`, { ...KATEX_RENDER_OPTIONS, throwOnError: true })
   }
+})
+
+// How remark-math (practice, question bank, moderation) splits a line into text and maths.
+function remarkPieces(markdown) {
+  const tree = fromMarkdown(markdown, { extensions: [math()], mdastExtensions: [mathFromMarkdown()] })
+  return tree.children[0].children.map((node) => [node.type, node.value])
+}
+
+test("an escaped dollar inside maths no longer ends the maths", () => {
+  const question =
+    "One of each costs $\\$14$. Two notebooks, one pen, one ruler and one eraser cost $\\$19$. Find the price of each item."
+  // Before: remark-math closed the maths at \$ and turned the sentence into italic maths.
+  assert.deepEqual(remarkPieces(question).slice(0, 3), [["text", "One of each costs "], ["inlineMath", "\\"], ["text", "14"]])
+  const pieces = remarkPieces(protectMathDollars(question))
+  assert.deepEqual(pieces, [
+    ["text", "One of each costs "],
+    ["inlineMath", "{\\char36}14"],
+    ["text", ". Two notebooks, one pen, one ruler and one eraser cost "],
+    ["inlineMath", "{\\char36}19"],
+    ["text", ". Find the price of each item."],
+  ])
+  const html = katex.renderToString("{\\char36}14", { throwOnError: true })
+  assert.match(html.replace(/<annotation[\s\S]*?<\/annotation>/, "").replace(/<[^>]+>/g, ""), /^\$14/)
+})
+
+test("dollars outside maths, display maths and unfinished maths", () => {
+  assert.equal(protectMathDollars("It costs \\$5 and $x$ is $\\$3$."), "It costs \\$5 and $x$ is ${\\char36}3$.")
+  assert.equal(protectMathDollars("$$\\$1 + \\$2$$"), "$${\\char36}1 + {\\char36}2$$")
+  assert.equal(protectMathDollars("$\\frac{1}{2}\\\\$ and \\$"), "$\\frac{1}{2}\\\\$ and \\$")
+  assert.equal(protectMathDollars("open $\\$4 never closed"), "open $\\$4 never closed")
+  assert.equal(protectMathDollars("no dollars at all"), "no dollars at all")
 })

@@ -4,6 +4,8 @@ import { useMemo, useState } from "react"
 import { useParams } from "next/navigation"
 import ReactMarkdown from "react-markdown"
 import remarkMath from "remark-math"
+
+import { protectMathDollars } from "@/lib/questionText"
 import rehypeKatex from "rehype-katex"
 import useSWR from "swr"
 import { ChevronRight, Loader2, Plus, Trash2 } from "lucide-react"
@@ -45,7 +47,7 @@ function MarkdownInline({ value, fallback = "" }) {
           em: ({ children }) => <em className="italic">{children}</em>,
         }}
       >
-        {content}
+        {protectMathDollars(content)}
       </ReactMarkdown>
     </span>
   )
