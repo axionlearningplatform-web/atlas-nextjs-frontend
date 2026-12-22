@@ -12,6 +12,7 @@
 import { useMemo, useState } from "react"
 import { Check, ChevronRight, Plus, Search, X } from "lucide-react"
 
+import MathText from "@/components/MathText"
 import { partLabel } from "@/lib/questionText"
 import { cn } from "@/lib/utils"
 
@@ -475,7 +476,7 @@ export function TaggingWorkspace({
                 )}
               >
                 {selected ? <Check className="size-3" /> : suggestion ? <span className="size-1.5 rounded-full bg-[#8D9AC4]" aria-hidden /> : null}
-                {skill.name}
+                <MathText>{skill.name}</MathText>
                 {skill.subject_id == null && <span className="text-[11.5px] text-[#8C877A]">shared</span>}
                 {suggestion && <span className="text-[11.5px] opacity-70">AI {Math.round((suggestion.confidence || 0) * 100)}%</span>}
               </button>

@@ -7,7 +7,9 @@ import { useState } from "react"
 import useSWR from "swr"
 import { Loader2, Pencil, Plus, Trash2 } from "lucide-react"
 
+import MathText from "@/components/MathText"
 import fetcher from "@/lib/fetcher"
+import { hasInlineMath } from "@/lib/inlineMath"
 
 const API = "/api/questions/micro-skills/"
 
@@ -84,6 +86,7 @@ export function MicroSkillManager({ subject }) {
           <Plus className="size-4" /> Add
         </button>
       </form>
+      <MathPreview name={name} description={description} />
       {message && <p className="mt-2 text-xs text-[#EDBDB5]">{message}</p>}
 
       <ul className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
@@ -109,6 +112,7 @@ export function MicroSkillManager({ subject }) {
                 rows={2}
                 className="rounded-xl border border-[#2E2C26]/55 bg-white/[0.035] px-3 py-2 text-sm text-[#ECE8DF] outline-none"
               />
+              <MathPreview name={editing.name} description={editing.description} />
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -129,10 +133,10 @@ export function MicroSkillManager({ subject }) {
             <li key={skill.id} className="flex items-start gap-2 rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] p-3">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-[#ECE8DF]">
-                  {skill.name}
+                  <MathText>{skill.name}</MathText>
                   {skill.subject_id == null && <span className="ml-2 text-[11.5px] font-normal text-[#8C877A]">shared</span>}
                 </p>
-                {skill.description && <p className="mt-1 text-xs leading-5 text-[#8C877A]">{skill.description}</p>}
+                {skill.description && <p className="mt-1 text-xs leading-5 text-[#8C877A]"><MathText>{skill.description}</MathText></p>}
                 <p className="mt-1 text-[12px] text-[#8C877A]">
                   {skill.question_count} question{skill.question_count === 1 ? "" : "s"}
                 </p>
@@ -167,5 +171,21 @@ export function MicroSkillManager({ subject }) {
         )}
       </ul>
     </article>
+  )
+}
+
+// Shows how $maths$ in a name or description will look, only once there is some.
+function MathPreview({ name, description }) {
+  if (!hasInlineMath(name) && !hasInlineMath(description)) return null
+  return (
+    <div className="mt-2 rounded-xl border border-[#2E2C26]/55 bg-white/[0.02] px-3 py-2 text-xs text-[#8C877A]">
+      <span className="mr-2 text-[11.5px] uppercase tracking-wide">Preview</span>
+      {name && <MathText className="text-sm font-semibold text-[#ECE8DF]">{name}</MathText>}
+      {description && (
+        <p className="mt-1 leading-5">
+          <MathText>{description}</MathText>
+        </p>
+      )}
+    </div>
   )
 }
