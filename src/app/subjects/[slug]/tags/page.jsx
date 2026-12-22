@@ -9,6 +9,7 @@ import useSWR from "swr"
 import { ChevronRight, Loader2, Plus, Trash2 } from "lucide-react"
 
 import { MicroSkillManager } from "@/components/tagging/MicroSkillManager"
+import { TagListImport } from "@/components/tagging/TagListImport"
 import fetcher from "@/lib/fetcher"
 import { cn } from "@/lib/utils"
 
@@ -375,6 +376,8 @@ export default function SubjectTagsPage() {
             Syllabus tags
           </h1>
         </div>
+
+        <TagListImport subject={subject} onCreated={mutate} />
 
         <div className="grid min-w-0 overflow-hidden rounded-2xl border border-[#2E2C26] bg-[#1F1D19] xl:grid-cols-3 xl:divide-x xl:divide-[#2E2C26] max-xl:divide-y max-xl:divide-[#2E2C26]">
           {LAYERS.map((layer) => {
