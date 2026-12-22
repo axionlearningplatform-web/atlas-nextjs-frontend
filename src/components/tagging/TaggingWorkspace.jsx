@@ -7,7 +7,7 @@
 //   Browse           an always-visible tree (expand/collapse, no hover menus) with search.
 //                    Ticking an objective assigns it to the chosen target and brings its
 //                    real parents with it, so every path stays valid.
-//   Micro-skills     a separate, flat section: they are not part of the hierarchy.
+//   Micro-skills     optional flat section, off for questions (micro-skills belong to marking).
 
 import { useMemo, useState } from "react"
 import { Check, ChevronRight, Plus, Search, X } from "lucide-react"
@@ -434,6 +434,9 @@ export function TaggingWorkspace({
       </section>
 
       {/* ---------------------------------------------------- micro-skills */}
+      {/* Only drawn when a caller passes onMicroSkillIdsChange. Questions no longer do: micro-skills
+          belong to marking, not question tagging (they are still managed on the Syllabus tags page). */}
+      {onMicroSkillIdsChange && (
       <section className="rounded-2xl border border-[#2E2C26]/55 bg-[#1F1D19] p-3" aria-label="Micro-skill attributes">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p className="text-[12px] font-medium text-[#8C877A]">
@@ -484,6 +487,7 @@ export function TaggingWorkspace({
           })}
         </div>
       </section>
+      )}
     </div>
   )
 }

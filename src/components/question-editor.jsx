@@ -725,7 +725,6 @@ export function QuestionEditor({
   const [attachments, setAttachments] = useState([])
   const [solutions, setSolutions] = useState([])
   const [tagIds, setTagIds] = useState([])
-  const [microSkillIds, setMicroSkillIds] = useState([])
   const [voiceEnabled, setVoiceEnabled] = useState(false)
   const [voiceGuidance, setVoiceGuidance] = useState("")
   const [aiTagging, setAiTagging] = useState(null)
@@ -750,10 +749,7 @@ export function QuestionEditor({
     ? `/api/questions/tags/?subject_id=${subjectId}`
     : "/api/questions/tags/"
   const { data: tags = [] } = useSWR(tagsUrl, fetcher)
-  const { data: microSkills = [] } = useSWR(
-    taggingMode === "full" && subjectId ? `/api/questions/micro-skills/?subject_id=${subjectId}` : null,
-    fetcher
-  )
+  // Micro-skills are not question tags: they belong to marking (managed on the Syllabus tags page).
   const selectedTags = tags.filter((tag) => tagIds.includes(tag.id))
   const sourcePlaceholder = `e.g. HSC ${subject || lockedSubject?.name || "Chemistry"} 2025`
 
@@ -814,7 +810,6 @@ export function QuestionEditor({
     setAttachments(initialData.attachments || [])
     setSolutions(normalizeSolutionsForState(initialData.solutions || [], initialData.tag_requirements || [], initialData.sample_solution || ""))
     setTagIds(initialData.tag_ids || [])
-    setMicroSkillIds(initialData.micro_skill_ids || [])
     setVoiceEnabled(Boolean(initialData.voice_enabled))
     setVoiceGuidance(initialData.voice_guidance || "")
     setAiTagging(initialData.ai_tagging || null)
@@ -841,11 +836,11 @@ export function QuestionEditor({
 
 
   function hasAnyTags() {
-    return Boolean(tagIds.length || microSkillIds.length || parts.some((part) => (part.tag_ids || []).length))
+    return Boolean(tagIds.length || parts.some((part) => (part.tag_ids || []).length))
   }
 
   function applySuggestions(job) {
-    if (!job?.suggestions?.paths && !job?.suggestions?.micro_skills) return
+    if (!job?.suggestions?.paths) return
     const labels = parts.map((part, index) => part.label || String.fromCharCode(97 + index))
     const selection = selectionFromSuggestions(job, tags, isMcq ? [] : labels)
     setTagIds(selection.questionIds)
@@ -854,7 +849,6 @@ export function QuestionEditor({
       tag_ids: selection.partIds[index] || [],
       tag_requirements: (selection.partIds[index] || []).map((id) => ({ tag_id: id })),
     })))
-    setMicroSkillIds(selection.microSkillIds)
     setSuggestionsApplied(true)
   }
 
@@ -868,7 +862,6 @@ export function QuestionEditor({
     prefilledForRef.current = initialData.id
     const job = initialData.ai_tagging
     const untagged = !(initialData.tag_ids || []).length
-      && !(initialData.micro_skill_ids || []).length
       && !(initialData.parts || []).some((part) => (part.tag_ids || []).length)
     if (untagged && !job?.reviewed_at && (job?.status === "ready" || job?.status === "needs_review")) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -940,7 +933,6 @@ export function QuestionEditor({
       shuffle_options: isMcq ? shuffleOptions : false,
       explanation: isMcq ? explanation : "",
       tag_ids: tagIds,
-      micro_skill_ids: microSkillIds,
       voice_enabled: voiceEnabled,
       voice_guidance: voiceGuidance,
       tag_requirements: isMcq || parts.length ? [] : (tagIds || []).map((id) => ({ tag_id: id })),
@@ -1083,7 +1075,7 @@ export function QuestionEditor({
     lastDraftPayloadRef.current = nextPayloadKey
     onDraftChange(nextPayload)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialData, subject, subjectId, marks, questionType, level, questionText, sampleSolution, tikzCode, diagramSvg, tikzVisuals, importSource, parts, attachments, tagIds, microSkillIds, voiceEnabled, voiceGuidance, solutions, tags, rootMarkingCriteria, solutionVisuals, mcqOptions, correctOption, shuffleOptions, explanation])
+  }, [initialData, subject, subjectId, marks, questionType, level, questionText, sampleSolution, tikzCode, diagramSvg, tikzVisuals, importSource, parts, attachments, tagIds, voiceEnabled, voiceGuidance, solutions, tags, rootMarkingCriteria, solutionVisuals, mcqOptions, correctOption, shuffleOptions, explanation])
 
   return (
     <div className={cn("grid gap-8", !hidePreview && !previewWide && "lg:grid-cols-2")}>
@@ -1679,9 +1671,6 @@ export function QuestionEditor({
                           : item
                       )))
                     }}
-                    microSkills={microSkills}
-                    microSkillIds={microSkillIds}
-                    onMicroSkillIdsChange={setMicroSkillIds}
                     aiTagging={aiTagging}
                   />
                 </Field>
