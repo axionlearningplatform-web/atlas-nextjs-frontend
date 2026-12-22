@@ -481,7 +481,7 @@ function SubjectAdminNav({ base, pathname, collapsed, announcements, syllabus })
       <NavHeading collapsed={collapsed}>Admin</NavHeading>
       {syllabus && (
         <>
-          <NavItem href={`${base}/tags`} icon={Tag} label="Syllabus tags" active={pathname === `${base}/tags`} collapsed={collapsed} />
+          <NavItem href={`${base}/tags`} icon={Tag} label="Syllabus tags" active={pathname.startsWith(`${base}/tags`)} collapsed={collapsed} />
           <NavItem href={`${base}/calendar`} icon={CalendarRange} label="Teaching calendar" active={pathname === `${base}/calendar`} collapsed={collapsed} />
         </>
       )}
@@ -601,6 +601,7 @@ export default function AppShell({ children }) {
       trail.push({ label: SUBJECT_TABS[place.tab] || place.tab, href: rest ? tabHref : null })
       if (rest && place.tab === "questions") trail.push({ label: `Q${rest}` })
       else if (rest && progress) trail.push({ label: "Saved question" })
+      else if (rest === "next" && place.tab === "tags") trail.push({ label: "Next syllabus" })
     }
   } else {
     const page = Object.entries(HOME_PAGES).find(([prefix]) => pathname.startsWith(prefix))

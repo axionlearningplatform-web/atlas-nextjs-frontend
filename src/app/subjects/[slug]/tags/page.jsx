@@ -10,6 +10,7 @@ import rehypeKatex from "rehype-katex"
 import useSWR from "swr"
 import { ChevronRight, Loader2, Plus, Trash2 } from "lucide-react"
 
+import NextSyllabusBanner from "@/components/syllabus/NextSyllabusBanner"
 import { MicroSkillManager } from "@/components/tagging/MicroSkillManager"
 import { TagListImport } from "@/components/tagging/TagListImport"
 import fetcher from "@/lib/fetcher"
@@ -378,6 +379,8 @@ export default function SubjectTagsPage() {
             Syllabus tags
           </h1>
         </div>
+
+        <NextSyllabusBanner subject={subject} />
 
         <TagListImport subject={subject} onCreated={mutate} />
 
