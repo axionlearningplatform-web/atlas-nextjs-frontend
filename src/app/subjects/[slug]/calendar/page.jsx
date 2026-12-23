@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { useCallback, useState } from "react"
 import { useParams } from "next/navigation"
 import useSWR from "swr"
@@ -35,7 +34,7 @@ export default function TeachingCalendarPage() {
             </h1>
             <p className="mt-3 text-[15px] leading-relaxed text-ax-text-2">
               When each concept is taught, week by week. Terms are the course&apos;s own, so Standard and Accelerated
-              classes share this calendar{data ? <> &mdash; {data.terms} terms of 10 weeks, with exams in week {data.exam_week}.</> : "."}
+              classes share this calendar{data ? <> &mdash; {data.terms} terms of {data.weeks} weeks, with exams in week {data.exam_week}.</> : "."}
             </p>
           </div>
           {yearLabel && <p className="text-[13px] text-ax-muted">{yearLabel}</p>}
@@ -48,19 +47,8 @@ export default function TeachingCalendarPage() {
           <div className="mt-16 flex items-center gap-2 text-[14px] text-ax-muted">
             <Loader2 className="size-4 animate-spin" /> Loading the calendar
           </div>
-        ) : !data.concepts.length ? (
-          <div className="mt-10 rounded-2xl border border-dashed border-ax-line p-10 text-center">
-            <p className="text-[15px] text-ax-text">No concepts yet</p>
-            <p className="mt-2 text-[14px] text-ax-muted">
-              The calendar is filled with Layer 3 tags. Add them in{" "}
-              <Link href={`/subjects/${slug}/tags`} className="text-ax-peri-soft hover:text-ax-peri-4">
-                Syllabus tags
-              </Link>
-              .
-            </p>
-          </div>
         ) : (
-          <TeachingCalendar key={version} data={data} subjectId={subject.id} onSaveFailed={reload} />
+          <TeachingCalendar key={`${subject.id}-${version}`} data={data} subjectId={subject.id} onSaveFailed={reload} />
         )}
       </section>
     </main>
