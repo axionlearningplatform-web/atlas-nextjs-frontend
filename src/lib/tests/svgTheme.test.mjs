@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { lightColour, lightSvg, themedSvg } from "../svgTheme.js"
+import { lightColour, lightSvg, sizedSvg, themedSvg } from "../svgTheme.js"
 
 test("the ACE graph colours have fixed light partners", () => {
   assert.equal(lightColour("#8D9AC4"), "#304b9c") // aceblue → ACE blue
@@ -36,4 +36,12 @@ test("the dark theme shows the SVG exactly as saved", () => {
   assert.equal(themedSvg(svg, true), svg)
   assert.equal(themedSvg(svg, false), `<svg><path fill="#1f1d19"/></svg>`)
   assert.equal(themedSvg("", false), "")
+})
+
+test("an SVG with only a viewBox gets its size from it", () => {
+  assert.equal(sizedSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img"><g/></svg>'),
+    '<svg width="600" height="450" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img"><g/></svg>')
+  const sized = '<svg viewBox="0 0 10 10" width="10" height="10"></svg>'
+  assert.equal(sizedSvg(sized), sized)
+  assert.match(themedSvg('<svg viewBox="0 0 8 4"></svg>', true), /width="8" height="4"/)
 })
