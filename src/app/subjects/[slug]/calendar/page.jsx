@@ -24,8 +24,8 @@ export default function TeachingCalendarPage() {
   const yearLabel = data?.course?.year_level ? `Year ${data.course.year_level}` : null
 
   return (
-    <main className="min-h-[calc(100vh-64px)] bg-ax-page px-6 pb-24 pt-12 text-ax-text md:px-12 lg:px-16">
-      <section className="ax-rise mx-auto w-full max-w-[1500px]">
+    <main className="min-h-[calc(100vh-64px)] bg-ax-page px-6 pb-24 pt-12 text-ax-text md:px-8 lg:px-10">
+      <section className="ax-rise mx-auto w-full max-w-[1800px]">
         <p className="font-mono text-[12.5px] text-ax-muted">{(subject?.title || subject?.name || "Course")} · Syllabus</p>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <div className="max-w-2xl">
