@@ -102,3 +102,21 @@ test("dollars outside maths, display maths and unfinished maths", () => {
   assert.equal(protectMathDollars("open $\\$4 never closed"), "open $\\$4 never closed")
   assert.equal(protectMathDollars("no dollars at all"), "no dollars at all")
 })
+
+test("a diagram placed in question text sits where its line is", async () => {
+  const { textWithDiagrams, unplacedVisuals, placeDiagramInText, unplaceDiagram, partVisuals: visualsOfPart, optionTextFromCells } = await import("../questionText.js")
+  const visuals = [{ id: "q5-d1", svg: "<svg/>" }, { id: "q5-d2", svg: "<svg/>" }]
+  const text = "The graph shows AS.\n\n[[diagram:q5-d1]]\n\nWhich row is correct?"
+  assert.deepEqual(textWithDiagrams(text, visuals), [{ text: "The graph shows AS." }, { visual: visuals[0] }, { text: "Which row is correct?" }])
+  assert.deepEqual(unplacedVisuals(visuals, text), [visuals[1]])
+  assert.deepEqual(textWithDiagrams("Plain text", visuals), [{ text: "Plain text" }])
+  // A line naming a missing diagram shows nothing.
+  assert.deepEqual(textWithDiagrams("A [[diagram:gone]] B", visuals), [{ text: "A" }, { text: "B" }])
+  // Placing at the cursor, and moving a line instead of copying it.
+  assert.equal(placeDiagramInText("First. Second.", "q5-d1", 6), "First.\n\n[[diagram:q5-d1]]\n\nSecond.")
+  assert.equal(placeDiagramInText(text, "q5-d1"), "The graph shows AS.\n\nWhich row is correct?\n\n[[diagram:q5-d1]]")
+  assert.equal(unplaceDiagram(text, "q5-d1"), "The graph shows AS.\n\nWhich row is correct?")
+  assert.deepEqual(visualsOfPart({ text: "[[diagram:a]] Explain.", tikz_visuals: [{ id: "a" }, { id: "b" }] }).own, [{ id: "b" }])
+  assert.equal(optionTextFromCells(["Cause", "Effect"], ["Higher wages", "Lower AS"]), "Cause: Higher wages; Effect: Lower AS")
+  assert.equal(optionHasContent({ text: "", cells: ["", "x"] }), true)
+})

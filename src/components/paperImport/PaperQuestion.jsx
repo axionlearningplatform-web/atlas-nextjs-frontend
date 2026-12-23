@@ -5,11 +5,13 @@ import Link from "next/link"
 import { BookOpen, Check, ChevronDown, ImagePlus, Pencil, Plus, Send, Shapes, X } from "lucide-react"
 
 import { MarkdownMath } from "@/components/MarkdownMath"
+import { McqTable, PlacedText } from "@/components/QuestionContent"
 import { ScrapeSubject, SolutionPanel } from "@/components/bookletImport/SolutionPanel"
 import { Guidelines } from "@/components/paperImport/Guidelines"
 import { PaperVisual } from "@/components/paperImport/PaperVisual"
 import { answerLabel, isSettled, plural } from "@/lib/bookletImport"
 import { hasGuide, isEssayRoute, PAPER_DECISIONS, pictureData, STARTER_SCENE } from "@/lib/paperImport"
+import { optionTextFromCells, placeDiagramInText, placedDiagramIds, unplaceDiagram, unplacedVisuals, withoutDiagramLines } from "@/lib/questionText"
 import { cn } from "@/lib/utils"
 
 const STATE = {
@@ -47,25 +49,60 @@ function nextLabel(parts) {
   return [...PART_LABELS].find((letter) => !used.has(letter)) || ""
 }
 
+/** "q5-d2" -> "Diagram 2", as the diagram is named when the question is sent. */
+const diagramName = (visual) => `Diagram ${String(visual.id).split("-d").pop()}`
+
+/** Buttons that put a diagram's line where the cursor is in the text above, or take it out again. */
+function Placement({ text, visuals, cursor, onChange }) {
+  if (!visuals?.length) return null
+  const placed = new Set(placedDiagramIds(text))
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      {visuals.map((visual) => (placed.has(visual.id) ? (
+        <button className={LINK} key={visual.id} type="button" onClick={() => onChange(unplaceDiagram(text, visual.id))}>Show {diagramName(visual)} after the text</button>
+      ) : (
+        <button className={LINK} key={visual.id} type="button" onClick={() => onChange(placeDiagramInText(text, visual.id, cursor))}>Put {diagramName(visual)} at the cursor</button>
+      )))}
+    </div>
+  )
+}
+
 function Editor({ question, essay, busy, onSave, onCancel }) {
   const [text, setText] = useState(question.stem.text)
-  const [parts, setParts] = useState(question.parts.map((part) => ({ label: part.label, lead: part.lead || "", text: part.text, marks: part.marks ?? "" })))
+  const [parts, setParts] = useState(question.parts.map((part) => ({ label: part.label, lead: part.lead || "", text: part.text, marks: part.marks ?? "", visuals: part.visuals || [] })))
   const [removed, setRemoved] = useState([])
-  const [options, setOptions] = useState(question.options.map((option) => ({ letter: option.letter, text: option.text })))
+  const [columns, setColumns] = useState(question.columns?.length >= 2 ? question.columns : [])
+  const [options, setOptions] = useState(question.options.map((option) => ({ letter: option.letter, text: option.text, cells: option.cells || [] })))
+  const [cursors, setCursors] = useState({})
+  const track = (key) => (event) => setCursors((current) => ({ ...current, [key]: event.target.selectionStart }))
+  const table = columns.length >= 2
   const [stimulus, setStimulus] = useState((question.blocks || []).find((block) => block.added)?.text || "")
   const canHaveParts = question.type !== "mcq" && !essay
   const hasParts = parts.length > 0 || removed.length > 0
   const label = nextLabel(parts)
+
+  function setTable(on) {
+    if (on) {
+      setColumns(["", ""])
+      setOptions(options.map((option) => ({ ...option, cells: [option.text, ""] })))
+    } else {
+      setOptions(options.map((option) => ({ ...option, text: optionTextFromCells(columns, option.cells) })))
+      setColumns([])
+    }
+  }
 
   function save() {
     const changes = { text }
     if (hasParts) {
       changes.parts = [
         ...removed.map((partLabel) => ({ label: partLabel, remove: true })),
-        ...parts.map(({ isNew, ...part }) => ({ ...part, ...(isNew ? { add: true } : {}), marks: part.marks === "" ? null : Number(part.marks) })),
+        ...parts.map(({ isNew, visuals, ...part }) => ({ ...part, ...(isNew ? { add: true } : {}), marks: part.marks === "" ? null : Number(part.marks) })),
       ]
     }
-    if (question.type === "mcq") changes.options = options
+    if (question.type === "mcq") {
+      changes.columns = columns
+      changes.options = options.map((option) => (table ? { letter: option.letter, cells: columns.map((_, i) => option.cells?.[i] || "") } : { letter: option.letter, text: option.text }))
+    }
     if (essay) changes.stimulus = stimulus
     onSave(changes)
   }
@@ -80,9 +117,12 @@ function Editor({ question, essay, busy, onSave, onCancel }) {
     <div className="grid gap-4">
       <label className="grid gap-1.5">
         <span className="text-[12.5px] text-ax-text-2">{parts.length ? "Stimulus and question text" : "Question"}</span>
-        <textarea className={cn(FIELD, "min-h-[140px]")} value={text} onChange={(event) => setText(event.target.value)} />
-        <span className="text-[11.5px] text-ax-muted">LaTeX. Money is written \$, tables as \begin{"{tabular}"}.</span>
+        <textarea className={cn(FIELD, "min-h-[140px]")} value={text} onChange={(event) => setText(event.target.value)} onClick={track("stem")} onKeyUp={track("stem")} onSelect={track("stem")} />
+        <span className="text-[11.5px] text-ax-muted">
+          LaTeX. Money is written \$, tables as \begin{"{tabular}"}. A line [[diagram:…]] shows that diagram there; diagrams without one show after the text.
+        </span>
       </label>
+      {!essay && <Placement cursor={cursors.stem} text={text} visuals={question.stem.visuals} onChange={setText} />}
       {parts.map((part, index) => (
         <div className="grid gap-1.5" key={part.label}>
           <div className="flex items-center gap-3">
@@ -93,7 +133,8 @@ function Editor({ question, essay, busy, onSave, onCancel }) {
             </label>
             <button aria-label={`Remove part (${part.label})`} className="flex size-8 items-center justify-center rounded-[6px] text-ax-muted hover:text-ax-bad-soft" type="button" onClick={() => removePart(index)}><X className="size-4" /></button>
           </div>
-          <textarea className={cn(FIELD, "min-h-[70px]")} value={part.text} onChange={(event) => setParts(parts.map((p, i) => (i === index ? { ...p, text: event.target.value } : p)))} />
+          <textarea className={cn(FIELD, "min-h-[70px]")} value={part.text} onChange={(event) => setParts(parts.map((p, i) => (i === index ? { ...p, text: event.target.value } : p)))} onClick={track(part.label)} onKeyUp={track(part.label)} onSelect={track(part.label)} />
+          <Placement cursor={cursors[part.label]} text={part.text} visuals={part.visuals} onChange={(value) => setParts(parts.map((p, i) => (i === index ? { ...p, text: value } : p)))} />
         </div>
       ))}
       {canHaveParts && label && (
@@ -109,8 +150,32 @@ function Editor({ question, essay, busy, onSave, onCancel }) {
       )}
       {options.length > 0 && (
         <div className="grid gap-2">
-          <span className="text-[12.5px] text-ax-text-2">Options</span>
-          {options.map((option, index) => (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="text-[12.5px] text-ax-text-2">Options</span>
+            <label className="inline-flex items-center gap-2 text-[12.5px] text-ax-muted">
+              <input checked={table} className="size-3.5 accent-ax-peri" type="checkbox" onChange={(event) => setTable(event.target.checked)} />
+              Rows of a table
+            </label>
+            {table && columns.length < 6 && <button className={LINK} type="button" onClick={() => setColumns([...columns, ""])}>Add a column</button>}
+            {table && columns.length > 2 && <button className={LINK} type="button" onClick={() => setColumns(columns.slice(0, -1))}>Remove the last column</button>}
+          </div>
+          {table && (
+            <div className="grid items-center gap-2" style={{ gridTemplateColumns: `1.25rem repeat(${columns.length}, minmax(0, 1fr))` }}>
+              <span />
+              {columns.map((heading, i) => (
+                <input aria-label={`Heading of column ${i + 1}`} className={cn(FIELD, "h-9 py-0 font-semibold")} key={i} placeholder={`Heading ${i + 1}`} value={heading} onChange={(event) => setColumns(columns.map((h, j) => (j === i ? event.target.value : h)))} />
+              ))}
+              {options.map((option, index) => (
+                <div className="contents" key={option.letter}>
+                  <span className="text-[14px] font-semibold text-ax-text-d">{option.letter}</span>
+                  {columns.map((_, i) => (
+                    <input aria-label={`Option ${option.letter}, column ${i + 1}`} className={cn(FIELD, "h-10 py-0")} key={i} value={option.cells?.[i] || ""} onChange={(event) => setOptions(options.map((o, j) => (j === index ? { ...o, cells: columns.map((__, k) => (k === i ? event.target.value : o.cells?.[k] || "")) } : o)))} />
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+          {!table && options.map((option, index) => (
             <label className="flex items-center gap-3" key={option.letter}>
               <span className="w-5 text-[14px] font-semibold text-ax-text-d">{option.letter}</span>
               <input className={cn(FIELD, "h-10 py-0")} value={option.text} onChange={(event) => setOptions(options.map((o, i) => (i === index ? { ...o, text: event.target.value } : o)))} />
@@ -189,9 +254,20 @@ function EssayBody({ question, batchId, subjectId, locked, onVisual }) {
 
 function Options({ question, locked, onAnswer }) {
   const answer = question.answer?.letter
+  const table = question.columns?.length >= 2
   return (
     <div className="mt-3 grid gap-1.5">
-      {question.options.map((option) => {
+      {table && (
+        <McqTable
+          columns={question.columns}
+          disabled={locked}
+          letterOf={(option) => option.letter}
+          options={question.options}
+          tone={(option) => (option.letter === answer ? "correct" : "")}
+          onSelect={(option) => onAnswer(option.letter === answer ? "" : option.letter)}
+        />
+      )}
+      {!table && question.options.map((option) => {
         const right = option.letter === answer
         return (
           <div className={cn("flex items-start gap-3 rounded-[8px] border px-3 py-2", right ? "border-ax-good/40 bg-ax-good/[0.07]" : "border-ax-line/55")} key={option.letter}>
@@ -212,7 +288,7 @@ function Options({ question, locked, onAnswer }) {
       <p className="text-[12px] text-ax-muted">
         {answer
           ? `Correct answer ${answer}, ${question.answer.how}.`
-          : "The answers did not say which option is correct. Click the correct one, or let the AI work it out with the explanation."}
+          : `The answers did not say which option is correct. Click the correct ${table ? "row" : "one"}, or let the AI work it out with the explanation.`}
       </p>
     </div>
   )
@@ -268,7 +344,7 @@ function PaperQuestionCard({ batchId, question, decisions = PAPER_DECISIONS, pic
           <span className={cn("shrink-0 rounded-full border px-2 py-0.5 text-[11px]", essay ? "border-ax-gold/35 text-ax-cream" : "border-ax-line-3 text-ax-text-2")}>
             {essay ? "Essay bank" : "Moderation"}
           </span>
-          {!open && <span className="min-w-0 flex-1 truncate text-[13px] text-ax-muted">{question.stem.text.replace(/\s+/g, " ").slice(0, 140) || question.parts[0]?.text}</span>}
+          {!open && <span className="min-w-0 flex-1 truncate text-[13px] text-ax-muted">{withoutDiagramLines(question.stem.text).replace(/\s+/g, " ").trim().slice(0, 140) || question.parts[0]?.text}</span>}
           <span className={cn("ml-auto shrink-0 text-[12px]", tone)}>{label}</span>
           {!essay && !sent && answer && <span className={cn("hidden shrink-0 text-[11px] md:inline", ANSWER_TONE[answer])}>{answerLabel(question, answer)}</span>}
           <ChevronDown className={cn("size-4 shrink-0 text-ax-muted transition-transform", open && "rotate-180")} />
@@ -300,21 +376,21 @@ function PaperQuestionCard({ batchId, question, decisions = PAPER_DECISIONS, pic
             </>
           ) : (
             <>
-              <Text value={question.stem.text} />
-              {visualsFor(question.stem.visuals)}
+              <PlacedText renderText={(value) => <Text value={value} />} renderVisual={(visual) => visualsFor([visual])} text={question.stem.text} visuals={question.stem.visuals} />
+              {visualsFor(unplacedVisuals(question.stem.visuals, question.stem.text))}
               {addTo("stem")}
               {question.type === "mcq" && <Options locked={locked || Boolean(sent) || busy} question={question} onAnswer={(letter) => change({ answer: letter })} />}
               {question.parts.map((part) => (
                 <div className="grid gap-1 border-t border-ax-line/40 pt-3" key={part.label}>
-                  {part.lead && <Text value={part.lead} />}
+                  {part.lead && <PlacedText renderText={(value) => <Text value={value} />} renderVisual={(visual) => visualsFor([visual])} text={part.lead} visuals={part.visuals} />}
                   <div className="flex items-start gap-3">
                     <span className="pt-1 text-[14px] font-semibold text-ax-text-d">({part.label})</span>
-                    <div className="min-w-0 flex-1"><Text value={part.text} /></div>
+                    <div className="min-w-0 flex-1"><PlacedText renderText={(value) => <Text value={value} />} renderVisual={(visual) => visualsFor([visual])} text={part.text} visuals={part.visuals} /></div>
                     <span className={cn("shrink-0 pt-1 text-[12px]", part.marks ? "text-ax-muted" : "text-ax-cream")}>
                       {part.marks ? `${plural(part.marks, "mark")}${part.marks_from ? " (from the guidelines)" : ""}` : "No marks: edit to add them"}
                     </span>
                   </div>
-                  {visualsFor(part.visuals)}
+                  {visualsFor(unplacedVisuals(part.visuals, part.lead, part.text))}
                   {addTo(part.label)}
                   <OfficialGuide guide={part.official} />
                 </div>

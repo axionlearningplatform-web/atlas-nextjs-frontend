@@ -4,7 +4,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { ChevronDown, Plus, Trash2 } from "lucide-react"
 import useSWR from "swr"
 
-import { optionHasContent } from "@/lib/questionText"
+import { optionHasContent, optionTextFromCells } from "@/lib/questionText"
+import { DiagramPlacement } from "@/components/questionEditor/DiagramPlacement"
 import { errorLines } from "@/lib/formErrors"
 import { answersMissing, criteriaPayload, criteriaStatus, diagramsFor, editorAnswer, isBlankSolution, preferredSolutionText, syncCriteria } from "@/lib/solutions"
 import { cn, createId } from "@/lib/utils"
@@ -63,6 +64,30 @@ const emptyMcqOption = (index = 0) => ({
 })
 
 const defaultMcqOptions = () => [0, 1, 2, 3].map(emptyMcqOption)
+
+/** Options of a table carry their cells, and their text is the cells joined, as the server stores it. */
+function tableOptions(options, columns) {
+  if ((columns || []).length < 2) return options.map(({ cells, ...option }) => option)
+  return options.map((option) => {
+    const cells = columns.map((_, index) => option.cells?.[index] || "")
+    return { ...option, cells, text: optionTextFromCells(columns, cells) }
+  })
+}
+
+/** "Cause: x; Effect: y" -> {columns, cells} when every option has the same headings: a table typed as text. */
+function tableFromText(options) {
+  let headings = null
+  const rows = []
+  for (const option of options) {
+    const pieces = String(option.text || "").split(";").map((piece) => piece.trim().match(/^([^:;]{1,40}):\s*(.*)$/))
+    if (pieces.length < 2 || pieces.some((piece) => !piece)) return null
+    const found = pieces.map((piece) => piece[1].trim())
+    if (headings && found.join("|") !== headings.join("|")) return null
+    headings = found
+    rows.push(pieces.map((piece) => piece[2].trim()))
+  }
+  return headings ? { columns: headings, cells: rows } : null
+}
 
 const levelOptions = [
   { value: "foundational", label: "Foundational" },
@@ -550,6 +575,8 @@ function normalizeOptionLetters(options = []) {
 }
 
 function McqOptionsEditor({
+  columns = [],
+  onColumnsChange = () => {},
   options,
   correctOption,
   onOptionsChange,
@@ -582,9 +609,66 @@ function McqOptionsEditor({
   }
 
   const answered = normalized.some((option) => option.letter === correctOption)
+  const table = columns.length >= 2
+
+  function setTable(on) {
+    if (on) {
+      // Text typed as "Cause: x; Effect: y" on every option becomes the table; anything else starts in the first column.
+      const found = tableFromText(normalized)
+      const headings = found?.columns || ["", ""]
+      onColumnsChange(headings)
+      onOptionsChange(normalized.map((option, index) => ({ ...option, cells: found ? found.cells[index] : [option.text || "", ""] })))
+    } else {
+      onOptionsChange(normalized.map(({ cells, ...option }) => ({ ...option, text: optionTextFromCells(columns, cells) })))
+      onColumnsChange([])
+    }
+  }
+
+  function setColumns(next) {
+    onColumnsChange(next)
+    onOptionsChange(normalized.map((option) => ({ ...option, cells: next.map((_, index) => option.cells?.[index] || "") })))
+  }
+
+  function updateCell(index, cellIndex, value) {
+    const cells = columns.map((_, i) => normalized[index].cells?.[i] || "")
+    cells[cellIndex] = value
+    updateOption(index, { cells })
+  }
 
   return (
     <div className="grid gap-4">
+      <label className="inline-flex items-center gap-2 text-[13px] text-ax-muted">
+        <input checked={table} className="size-4 accent-ax-peri" type="checkbox" onChange={(event) => setTable(event.target.checked)} />
+        The options are rows of a table (for example Cause and Effect columns)
+      </label>
+      {table && (
+        <div className="grid gap-2 rounded-[8px] border border-ax-line/55 p-3">
+          <span className="text-[12.5px] text-ax-text-2">Column headings</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {columns.map((heading, index) => (
+              <div className="flex items-center gap-1" key={index}>
+                <Input
+                  aria-label={`Heading of column ${index + 1}`}
+                  className="h-9 w-44"
+                  placeholder={`Column ${index + 1}`}
+                  value={heading}
+                  onChange={(event) => setColumns(columns.map((value, i) => (i === index ? event.target.value : value)))}
+                />
+                {columns.length > 2 && (
+                  <Button aria-label={`Remove column ${index + 1}`} className="size-8 rounded-full p-0" type="button" variant="ghost" onClick={() => setColumns(columns.filter((_, i) => i !== index))}>
+                    <Trash2 className="size-3.5" />
+                  </Button>
+                )}
+              </div>
+            ))}
+            {columns.length < 6 && (
+              <Button className="h-8 rounded-[6px] px-2 text-[12.5px]" type="button" variant="ghost" onClick={() => setColumns([...columns, ""])}>
+                <Plus className="size-3.5" />Add a column
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
       <p
         className={cn("rounded-[6px] border px-3 py-2 text-[13px]", answered ? "border-ax-good/25 text-ax-good-soft" : "border-ax-line-strong text-ax-cream")}
         role="status"
@@ -626,13 +710,28 @@ function McqOptionsEditor({
                   <Trash2 className="size-4" />
                 </Button>
               </div>
-              <RichTextArea
-                className="min-h-[58px] p-3 text-sm text-ax-text-b"
-                toolbarHint={`Option ${option.letter}`}
-                value={option.text || ""}
-                onValueChange={(value) => updateOption(index, { text: value })}
-                placeholder={visuals.length ? `Text for option ${option.letter} (optional)` : `Option ${option.letter}`}
-              />
+              {table ? (
+                <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}>
+                  {columns.map((heading, cellIndex) => (
+                    <Input
+                      aria-label={`Option ${option.letter}, ${heading || `column ${cellIndex + 1}`}`}
+                      className="h-10"
+                      key={cellIndex}
+                      placeholder={heading || `Column ${cellIndex + 1}`}
+                      value={option.cells?.[cellIndex] || ""}
+                      onChange={(event) => updateCell(index, cellIndex, event.target.value)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <RichTextArea
+                  className="min-h-[58px] p-3 text-sm text-ax-text-b"
+                  toolbarHint={`Option ${option.letter}`}
+                  value={option.text || ""}
+                  onValueChange={(value) => updateOption(index, { text: value })}
+                  placeholder={visuals.length ? `Text for option ${option.letter} (optional)` : `Option ${option.letter}`}
+                />
+              )}
               <div className="grid min-w-0 gap-3">
                 <button
                   aria-expanded={diagramsOpen}
@@ -669,7 +768,7 @@ function McqOptionsEditor({
           className="h-8 w-fit rounded-[6px] border border-ax-line/55 bg-transparent px-3 text-[13px] text-ax-muted hover:border-ax-line-3/70 hover:text-ax-peri-soft"
           type="button"
           variant="outline"
-          onClick={() => onOptionsChange(normalizeOptionLetters([...normalized, emptyMcqOption(normalized.length)]))}
+          onClick={() => onOptionsChange(normalizeOptionLetters([...normalized, { ...emptyMcqOption(normalized.length), ...(table ? { cells: columns.map(() => "") } : {}) }]))}
         >
           <Plus className="size-4" />
           Add option
@@ -732,6 +831,7 @@ export function QuestionEditor({
   const [rootMarkingCriteria, setRootMarkingCriteria] = useState(() => syncCriteria(1))
   const [solutionVisuals, setSolutionVisuals] = useState([])
   const [mcqOptions, setMcqOptions] = useState(defaultMcqOptions)
+  const [mcqColumns, setMcqColumns] = useState([])
   const [correctOption, setCorrectOption] = useState("")
   const [shuffleOptions, setShuffleOptions] = useState(false)
   const [explanation, setExplanation] = useState("")
@@ -821,6 +921,7 @@ export function QuestionEditor({
         ? normalizeOptionLetters(initialData.mcq_options)
         : defaultMcqOptions()
     )
+    setMcqColumns(initialData.mcq_columns?.length >= 2 ? initialData.mcq_columns : [])
     setCorrectOption(initialData.correct_option || "")
     setShuffleOptions(Boolean(initialData.shuffle_options))
     setExplanation(initialData.explanation || "")
@@ -928,7 +1029,8 @@ export function QuestionEditor({
       solution_visuals: !isMcq && parts.length ? [] : solutionVisuals,
       sample_solution: isMcq || parts.length ? "" : includeSolutionPathways ? preferredRootSolution?.sample_solution || "" : sampleSolution,
       marking_enabled: !isMcq,
-      mcq_options: isMcq ? normalizeOptionLetters(mcqOptions) : [],
+      mcq_options: isMcq ? tableOptions(normalizeOptionLetters(mcqOptions), mcqColumns) : [],
+      mcq_columns: isMcq ? mcqColumns : [],
       correct_option: isMcq ? correctOption : "",
       shuffle_options: isMcq ? shuffleOptions : false,
       explanation: isMcq ? explanation : "",
@@ -1075,7 +1177,7 @@ export function QuestionEditor({
     lastDraftPayloadRef.current = nextPayloadKey
     onDraftChange(nextPayload)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialData, subject, subjectId, marks, questionType, level, questionText, sampleSolution, tikzCode, diagramSvg, tikzVisuals, importSource, parts, attachments, tagIds, voiceEnabled, voiceGuidance, solutions, tags, rootMarkingCriteria, solutionVisuals, mcqOptions, correctOption, shuffleOptions, explanation])
+  }, [initialData, subject, subjectId, marks, questionType, level, questionText, sampleSolution, tikzCode, diagramSvg, tikzVisuals, importSource, parts, attachments, tagIds, voiceEnabled, voiceGuidance, solutions, tags, rootMarkingCriteria, solutionVisuals, mcqOptions, mcqColumns, correctOption, shuffleOptions, explanation])
 
   return (
     <div className={cn("grid gap-8", !hidePreview && !previewWide && "lg:grid-cols-2")}>
@@ -1276,12 +1378,15 @@ export function QuestionEditor({
                   title="Visuals (TikZ & SVG)"
                   summary={`${tikzVisuals.filter(visualHasContent).length} added`}
                 >
-                  <TikzVisualsEditor
-                    visuals={tikzVisuals}
-                    onChange={setTikzVisuals}
-                    subjectId={subjectId ? Number(subjectId) : null}
-                    questionId={initialData?.id || null}
-                  />
+                  <div className="grid gap-3">
+                    <TikzVisualsEditor
+                      visuals={tikzVisuals}
+                      onChange={setTikzVisuals}
+                      subjectId={subjectId ? Number(subjectId) : null}
+                      questionId={initialData?.id || null}
+                    />
+                    <DiagramPlacement text={questionText} visuals={tikzVisuals} onTextChange={setQuestionText} />
+                  </div>
                 </DropdownSection>
 
                 {isMcq && (
@@ -1292,6 +1397,8 @@ export function QuestionEditor({
                       defaultOpen
                     >
                       <McqOptionsEditor
+                        columns={mcqColumns}
+                        onColumnsChange={setMcqColumns}
                         options={mcqOptions}
                         correctOption={correctOption}
                         onOptionsChange={(value) => {
@@ -1469,16 +1576,27 @@ export function QuestionEditor({
                           title="Visuals (TikZ & SVG)"
                           summary={`${part.tikz_visuals?.filter(visualHasContent)?.length || 0} added`}
                         >
-                          <TikzVisualsEditor
-                            subjectId={subjectId ? Number(subjectId) : null}
-                            questionId={initialData?.id || null}
-                            visuals={part.tikz_visuals || []}
-                            onChange={(value) => {
-                              const next = [...parts]
-                              next[index] = { ...part, tikz_visuals: value }
-                              setParts(next)
-                            }}
-                          />
+                          <div className="grid gap-3">
+                            <TikzVisualsEditor
+                              subjectId={subjectId ? Number(subjectId) : null}
+                              questionId={initialData?.id || null}
+                              visuals={part.tikz_visuals || []}
+                              onChange={(value) => {
+                                const next = [...parts]
+                                next[index] = { ...part, tikz_visuals: value }
+                                setParts(next)
+                              }}
+                            />
+                            <DiagramPlacement
+                              text={part.text}
+                              visuals={part.tikz_visuals}
+                              onTextChange={(value) => {
+                                const next = [...parts]
+                                next[index] = { ...part, text: value }
+                                setParts(next)
+                              }}
+                            />
+                          </div>
                         </DropdownSection>
 
                         <DropdownSection
@@ -1748,7 +1866,8 @@ export function QuestionEditor({
           tikzVisuals={tikzVisuals}
           stemTikzVisuals={tikzVisuals}
           questionType={questionType}
-          mcqOptions={normalizeOptionLetters(mcqOptions)}
+          mcqOptions={tableOptions(normalizeOptionLetters(mcqOptions), mcqColumns)}
+          mcqColumns={mcqColumns}
           correctOption={correctOption}
         />
         <AnswerPreview getQuestion={payload} />

@@ -38,8 +38,9 @@ import SaveAttemptModal from "@/components/favourites/SaveAttemptModal"
 import fetcher from "@/lib/fetcher"
 import { forStorage, isMarkedAnswer, isRefusal } from "@/lib/markedAnswer"
 import { cn, createId as createUploadId } from "@/lib/utils"
-import { optionsGridClass, partLabel, partVisuals } from "@/lib/questionText"
+import { optionColumns, optionsGridClass, partLabel, partVisuals, unplacedVisuals } from "@/lib/questionText"
 import { McqOptionDiagrams } from "@/components/McqOptionDiagrams"
+import { McqTable, PlacedText } from "@/components/QuestionContent"
 import { uniqueSvgIds } from "@/lib/svgIds"
 import { themedSvg, useDarkTheme } from "@/lib/theme"
 import { diagramsFor, isBlankSolution, relabelOptions } from "@/lib/solutions"
@@ -568,7 +569,12 @@ export function PartLead({ part }) {
   return (
     <div className="mb-5">
       {part.lead_text && (
-        <MarkdownMath className="text-[16px] leading-[1.7] md:text-[16px]">{part.lead_text}</MarkdownMath>
+        <PlacedText
+          renderText={(text) => <MarkdownMath className="text-[16px] leading-[1.7] md:text-[16px]">{text}</MarkdownMath>}
+          renderVisual={(visual) => <DiagramSvg svg={visual.svg} />}
+          text={part.lead_text}
+          visuals={part.tikz_visuals}
+        />
       )}
       {diagrams.map((visual, index) => (
         <DiagramSvg svg={visual.svg} key={visual.id || index} />
@@ -1561,9 +1567,14 @@ function QuestionView({
         <article className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_220px]">
           <div className="min-w-0">
             <div className="flex items-start gap-4">
-              <MarkdownMath className="text-[17px] leading-[1.7] text-ax-text md:text-[18px]">
-                {displayQuestionText}
-              </MarkdownMath>
+              <div className="min-w-0 flex-1">
+                <PlacedText
+                  renderText={(text) => <MarkdownMath className="text-[17px] leading-[1.7] text-ax-text md:text-[18px]">{text}</MarkdownMath>}
+                  renderVisual={(visual) => <DiagramSvg svg={visual.svg} />}
+                  text={displayQuestionText}
+                  visuals={question.tikz_visuals}
+                />
+              </div>
               {hasHint && (
                 <span className="mt-2 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ax-line px-2.5 py-1 font-sans text-[12px] text-ax-muted">
                   <Lightbulb className="size-3.5" />
@@ -1576,11 +1587,35 @@ function QuestionView({
             ))}
 
             <DiagramSvg svg={question.diagram_svg} />
-            {(question.tikz_visuals || []).map((visual, index) => (
+            {unplacedVisuals(question.tikz_visuals, question.question_text).map((visual, index) => (
               <DiagramSvg svg={visual.svg} key={visual.id || index} />
             ))}
 
-            {isMcq && (
+            {isMcq && optionColumns(question).length > 0 && (
+              <div className="mt-10 grid gap-3">
+                <McqTable
+                  columns={optionColumns(question)}
+                  disabled={Boolean(markingResult)}
+                  letterOf={(option, index) => option.display_letter || String.fromCharCode(65 + index)}
+                  options={question.mcq_options || []}
+                  tone={(option) => {
+                    const letter = option.answer_letter || option.letter
+                    if (!markingResult) return selectedMcqOption === letter ? "selected" : ""
+                    if (markingResult.correct_option === letter) return "correct"
+                    return markingResult.selected_option === letter && !markingResult.correct ? "wrong" : "muted"
+                  }}
+                  onSelect={(option) => onSelectMcqOption(option.answer_letter || option.letter)}
+                />
+                <div className="empty:hidden"><McqResultCard options={question.mcq_options} result={markingResult} /></div>
+                {markingError && (
+                  <p className="rounded-xl border border-ax-line bg-ax-surface px-4 py-3 font-sans text-[14px] text-ax-bad">
+                    {markingError}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {isMcq && !optionColumns(question).length && (
               <div className={cn("mt-10 grid gap-3", optionsGridClass(question.mcq_options))}>
                 {(question.mcq_options || []).map((option, index) => {
                   const answerLetter = option.answer_letter || option.letter || String.fromCharCode(65 + index)
@@ -1649,9 +1684,12 @@ function QuestionView({
                   </span>
                   <div>
                     <PartLead part={part} />
-                    <MarkdownMath className="text-[16px] leading-[1.7] md:text-[17px]">
-                      {part.text}
-                    </MarkdownMath>
+                    <PlacedText
+                      renderText={(text) => <MarkdownMath className="text-[16px] leading-[1.7] md:text-[17px]">{text}</MarkdownMath>}
+                      renderVisual={(visual) => <DiagramSvg svg={visual.svg} />}
+                      text={part.text}
+                      visuals={part.tikz_visuals}
+                    />
                     <p className="mt-2 font-sans text-[12.5px] text-ax-muted">{part.marks || 1} {Number(part.marks || 1) === 1 ? "mark" : "marks"}</p>
                     {(part.attachments || []).map((attachment) => (
                       <Attachment key={attachment.id || attachment.name} attachment={attachment} />

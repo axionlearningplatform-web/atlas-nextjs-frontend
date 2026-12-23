@@ -8,9 +8,10 @@ import { ArrowLeft, Keyboard, Loader2, Pencil, RotateCcw, Sigma } from "lucide-r
 import HandwritingCanvas from "@/components/answering/HandwritingCanvas"
 import SaveQuestionModal from "@/components/favourites/SaveQuestionModal"
 import fetcher from "@/lib/fetcher"
-import { optionsGridClass, partLabel, partVisuals } from "@/lib/questionText"
+import { optionColumns, optionsGridClass, partLabel, partVisuals, unplacedVisuals } from "@/lib/questionText"
 import { MarkdownMath } from "@/components/MarkdownMath"
 import { McqOptionDiagrams } from "@/components/McqOptionDiagrams"
+import { McqTable, PlacedText } from "@/components/QuestionContent"
 import { cn } from "@/lib/utils"
 import {
   Attachment,
@@ -270,19 +271,31 @@ export default function FavouriteQuestionPage() {
       <section className="px-6 py-16 md:px-12">
         <article className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_220px]">
           <div className="min-w-0">
-            <MarkdownMath className="text-[16px] leading-[1.75] md:text-[17px]">
-              {displayQuestionText}
-            </MarkdownMath>
+            <PlacedText
+              renderText={(text) => <MarkdownMath className="text-[16px] leading-[1.75] md:text-[17px]">{text}</MarkdownMath>}
+              renderVisual={(visual) => <DiagramSvg svg={visual.svg} />}
+              text={displayQuestionText}
+              visuals={question.tikz_visuals}
+            />
             {(question.attachments || []).map((attachment) => (
               <Attachment key={attachment.id || attachment.name} attachment={attachment} />
             ))}
 
             <DiagramSvg svg={question.diagram_svg} />
-            {(question.tikz_visuals || []).map((visual, index) => (
+            {unplacedVisuals(question.tikz_visuals, question.question_text).map((visual, index) => (
               <DiagramSvg svg={visual.svg} key={visual.id || index} />
             ))}
 
-            {isMcq && (
+            {isMcq && optionColumns(question).length > 0 && (
+              <McqTable
+                className="mt-10"
+                columns={optionColumns(question)}
+                letterOf={(option, index) => option.letter || String.fromCharCode(65 + index)}
+                options={question.mcq_options || []}
+                tone={() => ""}
+              />
+            )}
+            {isMcq && !optionColumns(question).length && (
               <div className={cn("mt-10 grid gap-3", optionsGridClass(question.mcq_options))}>
                 {(question.mcq_options || []).map((option, index) => {
                   const letter = option.letter || String.fromCharCode(65 + index)
@@ -320,9 +333,12 @@ export default function FavouriteQuestionPage() {
                     </span>
                     <div>
                       <PartLead part={part} />
-                      <MarkdownMath className="text-[16px] leading-[1.7] md:text-[16px]">
-                        {part.text}
-                      </MarkdownMath>
+                      <PlacedText
+                        renderText={(text) => <MarkdownMath className="text-[16px] leading-[1.7] md:text-[16px]">{text}</MarkdownMath>}
+                        renderVisual={(visual) => <DiagramSvg svg={visual.svg} />}
+                        text={part.text}
+                        visuals={part.tikz_visuals}
+                      />
                       <p className="mt-2 text-[12px] text-ax-muted">{part.marks || 1} marks</p>
                       {(part.attachments || []).map((attachment) => (
                         <Attachment key={attachment.id || attachment.name} attachment={attachment} />
