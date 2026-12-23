@@ -65,8 +65,29 @@ function useEdits(batch, mutate) {
     return job
   }, [batch.id, mutate])
 
+  // split / join: the server answers with the whole import, and which questions replaced which.
+  const reshape = useCallback((action, body) => {
+    setSaving((count) => count + 1)
+    const job = queue.current.then(async () => {
+      try {
+        const { replaced, ...data } = await call(`/api/questions/papers/${batch.id}/${action}/`, { revision: revision.current, ...body })
+        revision.current = data.revision
+        await mutate(data, { revalidate: false })
+        return replaced || {}
+      } catch (failure) {
+        const fresh = await mutate().catch(() => null)
+        if (fresh) revision.current = fresh.revision || 0
+        throw failure
+      } finally {
+        setSaving((count) => count - 1)
+      }
+    })
+    queue.current = job.then(() => true, () => true)
+    return job
+  }, [batch.id, mutate])
+
   const settled = useCallback(() => queue.current, [])
-  return { edit, settled, saving: saving > 0, setRevision: (value) => { revision.current = value } }
+  return { edit, reshape, settled, saving: saving > 0, setRevision: (value) => { revision.current = value } }
 }
 
 function SourceLine({ batch, mutate, onRevision, locked }) {
@@ -174,7 +195,7 @@ export function PaperPreview({ batch, slug, mutate }) {
   const [starting, setStarting] = useState(false)
   const [startError, setStartError] = useState("")
   const stopRef = useRef(false)
-  const { edit, settled, saving, setRevision } = useEdits(batch, mutate)
+  const { edit, reshape, settled, saving, setRevision } = useEdits(batch, mutate)
   const { data: answers, mutate: refreshAnswers } = useSWR(`/api/questions/imports/${batch.id}/solutions/`, fetcher, {
     refreshInterval: (latest) => (Object.values(latest?.jobs || {}).some(isPending) ? 4000 : 0),
   })
@@ -184,6 +205,20 @@ export function PaperPreview({ batch, slug, mutate }) {
   const onDecide = useCallback((id, change) => setDecisions((current) => ({ ...current, [id]: { ...PAPER_DECISIONS, ...current[id], ...change } })), [])
   const onEdit = useCallback((id, changes) => { setTouched(true); return edit(id, changes) }, [edit])
   const onAnswered = useCallback(() => { setTouched(true); return refreshAnswers() }, [refreshAnswers])
+  // The new questions start with the ticks and decisions of the question they came from.
+  const onSplit = useCallback(async (questionId, groups) => {
+    setTouched(true)
+    const ids = (await reshape("split", { question_id: questionId, groups }))[questionId] || []
+    const copy = (value) => (current) => (current[questionId] ? { ...current, ...Object.fromEntries(ids.map((id) => [id, value(current[questionId])])) } : current)
+    setDecisions(copy((decided) => decided))
+    setPicks(copy(() => true))
+    await refreshAnswers()
+  }, [reshape, refreshAnswers])
+  const onJoin = useCallback(async (questionId) => {
+    setTouched(true)
+    await reshape("join", { question_id: questionId })
+    await refreshAnswers()
+  }, [reshape, refreshAnswers])
 
   const rows = useMemo(() => batch.questions.map((question) => {
     const result = results[question.id]
@@ -293,6 +328,7 @@ export function PaperPreview({ batch, slug, mutate }) {
                 answer={row.answer}
                 batchId={batch.id}
                 decisions={decisions[row.question.id]}
+                economics={Boolean(batch.economics)}
                 job={jobs?.[row.question.id]}
                 key={row.question.id}
                 locked={locked}
@@ -306,7 +342,9 @@ export function PaperPreview({ batch, slug, mutate }) {
                 onAnswered={onAnswered}
                 onDecide={onDecide}
                 onEdit={onEdit}
+                onJoin={onJoin}
                 onPick={onPick}
+                onSplit={onSplit}
               />
             ))}
           </section>

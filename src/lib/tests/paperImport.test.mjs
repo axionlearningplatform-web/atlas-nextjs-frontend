@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { groupEssays, paperState, readSource, withDrawings } from "../paperImport.js"
+import { defaultStarts, groupEssays, paperState, readSource, splitGroups, splitName, withDrawings } from "../paperImport.js"
 
 test("the source names the paper and its year; HSC means the official paper", () => {
   assert.deepEqual(readSource("HSC 2025"), { name: "HSC", year: 2025, official: true, label: "HSC 2025", hint: "" })
@@ -38,4 +38,15 @@ test("diagrams are drawn from their scenes when a question is sent", () => {
   const { svgs } = withDrawings(question, { acknowledged: ["x"] })
   assert.deepEqual(Object.keys(svgs), ["q5-d1"])
   assert.match(svgs["q5-d1"], /^<svg/)
+})
+
+test("a split starts a new question at each letter and names it as the server does", () => {
+  const parts = [{ label: "a", marks: 3 }, { label: "b(i)", marks: 2 }, { label: "b(ii)", marks: 4 }, { label: "c", marks: 1 }]
+  const starts = defaultStarts(parts)
+  assert.deepEqual(starts, [true, true, false, true])
+  assert.deepEqual(splitGroups(parts, starts), [
+    { labels: ["a"], marks: 3, name: "(a)" }, { labels: ["b(i)", "b(ii)"], marks: 6, name: "(b)" }, { labels: ["c"], marks: 1, name: "(c)" },
+  ])
+  assert.deepEqual(splitGroups(parts, [true, false, false, false]).map((group) => group.name), ["(a)–(c)"])
+  assert.equal(splitName(["b(ii)"]), "(b)(ii)")
 })
