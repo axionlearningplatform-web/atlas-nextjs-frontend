@@ -33,13 +33,97 @@ export function partLabel(label, index = 0) {
   return open > 0 ? `(${text.slice(0, open)})${text.slice(open)}` : `(${text})`
 }
 
-/** Diagrams that belong to a part's lead text, and those of the part itself. */
+// ── diagrams placed in question text ─────────────────────────────────────────
+// A question's own diagram can sit between two sentences of its text: a line [[diagram:ID]] naming one of
+// the diagrams stored with that text (the question's stem_tikz_visuals, a part's tikz_visuals), as worked
+// solutions do (lib/solutions.js). A diagram that no line places is shown after the text, as before.
+
+const DIAGRAM_LINE = /[ \t]*\[\[diagram:([A-Za-z0-9_-]{1,80})\]\][ \t]*/g
+
+export const diagramLine = (id) => `[[diagram:${id}]]`
+
+/** The ids the texts place, in order. */
+export function placedDiagramIds(...texts) {
+  return texts.flatMap((text) => [...String(text || "").matchAll(DIAGRAM_LINE)].map((match) => match[1]))
+}
+
+/** The diagrams none of the texts place: shown after the text, where diagrams always were. */
+export function unplacedVisuals(visuals, ...texts) {
+  const placed = new Set(placedDiagramIds(...texts))
+  return (visuals || []).filter((visual) => !placed.has(String(visual?.id)))
+}
+
+/** The text without its diagram lines (a one-line summary, a search). */
+export function withoutDiagramLines(text) {
+  return String(text || "").replace(DIAGRAM_LINE, " ").replace(/\n{3,}/g, "\n\n")
+}
+
+/** [{text} | {visual}] in reading order. A line naming a diagram that does not exist is left out. */
+export function textWithDiagrams(text, visuals = []) {
+  const source = String(text || "")
+  if (!source.includes("[[diagram:")) return source.trim() ? [{ text: source }] : []
+  const byId = new Map((visuals || []).map((visual) => [String(visual?.id), visual]))
+  const blocks = []
+  let position = 0
+  const pushText = (value) => {
+    if (value.trim()) blocks.push({ text: value.replace(/^\n+|\n+$/g, "") })
+  }
+  for (const match of source.matchAll(DIAGRAM_LINE)) {
+    pushText(source.slice(position, match.index))
+    const visual = byId.get(match[1])
+    if (visual) blocks.push({ visual })
+    position = match.index + match[0].length
+  }
+  pushText(source.slice(position))
+  return blocks
+}
+
+/**
+ * The text with the diagram's line at `at` (a cursor position), on a line of its own. A line the diagram
+ * already had is moved, never copied. Without `at` the line goes at the end.
+ */
+export function placeDiagramInText(text, id, at = null) {
+  const marker = diagramLine(id)
+  let source = String(text || "")
+  let cursor = at ?? source.length
+  const existing = source.indexOf(marker)
+  if (existing >= 0) {
+    if (cursor > existing) cursor = Math.max(existing, cursor - marker.length)
+    source = source.slice(0, existing) + source.slice(existing + marker.length)
+  }
+  const before = source.slice(0, cursor).replace(/[ \t\n]+$/, "")
+  const after = source.slice(cursor).replace(/^[ \t\n]+/, "")
+  return [before, marker, after].filter(Boolean).join("\n\n").replace(/\n{3,}/g, "\n\n")
+}
+
+/** The text without this diagram's line: it is shown after the text again. */
+export function unplaceDiagram(text, id) {
+  return String(text || "").replace(DIAGRAM_LINE, (line, found) => (found === id ? "\n\n" : line)).replace(/\n{3,}/g, "\n\n").trim()
+}
+
+/** Diagrams that belong to a part's lead text, and those of the part itself; neither has those its text places. */
 export function partVisuals(part) {
-  const visuals = part?.tikz_visuals || []
+  const visuals = unplacedVisuals(part?.tikz_visuals || [], part?.lead_text, part?.text)
   return {
     lead: visuals.filter((visual) => visual?.placement === "lead"),
     own: visuals.filter((visual) => visual?.placement !== "lead"),
   }
+}
+
+// ── multiple choice options as rows of a table ────────────────────────────────
+
+/** The column headings when the options are rows of a table, else []. */
+export function optionColumns(question) {
+  const columns = question?.mcq_columns || question?.columns || []
+  return columns.length >= 2 ? columns : []
+}
+
+/** "Cause: ...; Effect: ...": the option's text for everything that reads options as text. As the server stores it. */
+export function optionTextFromCells(columns, cells) {
+  return (columns || []).map((heading, index) => [heading, String(cells?.[index] || "").trim()])
+    .filter(([, cell]) => cell)
+    .map(([heading, cell]) => (heading ? `${heading}: ${cell}` : cell))
+    .join("; ")
 }
 
 /** A diagram with something to show: TikZ code, or a generated SVG. */
@@ -47,9 +131,9 @@ export function hasVisualContent(visual) {
   return Boolean(String(visual?.code || "").trim() || visual?.svg)
 }
 
-/** A multiple choice option may be text, a diagram, or both. */
+/** A multiple choice option may be text (or a table row), a diagram, or both. */
 export function optionHasContent(option) {
-  return Boolean(String(option?.text || "").trim()) || (option?.tikz_visuals || []).some(hasVisualContent)
+  return Boolean(String(option?.text || "").trim()) || (option?.cells || []).some((cell) => String(cell || "").trim()) || (option?.tikz_visuals || []).some(hasVisualContent)
 }
 
 /** Diagram options sit two to a row on wide screens: A, B over C, D. */

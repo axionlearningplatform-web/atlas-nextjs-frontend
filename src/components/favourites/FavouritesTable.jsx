@@ -17,7 +17,7 @@ import ReactMarkdown from "react-markdown"
 import rehypeKatex from "rehype-katex"
 import remarkMath from "remark-math"
 
-import { protectMathDollars } from "@/lib/questionText"
+import { protectMathDollars, withoutDiagramLines } from "@/lib/questionText"
 import useSWR from "swr"
 
 import SaveQuestionModal from "@/components/favourites/SaveQuestionModal"
@@ -568,7 +568,7 @@ export default function FavouritesTable({ subject }) {
               <TableBody>
                 {favourites.map((favourite) => {
                   const item = favourite.question || {}
-                  const preview = item.question_preview ?? item.question_text ?? ""
+                  const preview = withoutDiagramLines(item.question_preview ?? item.question_text ?? "")
                   const tags = item.tags || []
                   const responses = favourite.responses || []
                   const isExpanded = expandedIds.has(favourite.id)

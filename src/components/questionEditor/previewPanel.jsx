@@ -8,7 +8,8 @@ import {
   Card,
   CardContent,
 } from "@/components/ui/card"
-import { hasVisualContent, optionsGridClass, partLabel, partVisuals } from "@/lib/questionText"
+import { McqTable, PlacedText } from "@/components/QuestionContent"
+import { hasVisualContent, optionsGridClass, partLabel, partVisuals, unplacedVisuals } from "@/lib/questionText"
 import { uniqueSvgIds } from "@/lib/svgIds"
 import { themedSvg, useDarkTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
@@ -227,6 +228,7 @@ function PreviewPanelBase({
   stemTikzVisuals = null,
   questionType = "saq",
   mcqOptions = [],
+  mcqColumns = [],
   correctOption = "",
 }) {
   const rootAttachments = useMemo(() => omitDeleted(attachments), [attachments])
@@ -290,7 +292,12 @@ function PreviewPanelBase({
             {displayQuestionText ? (
               <div className="flex items-start gap-4">
                 <div className="min-w-0 flex-1">
-                  <MarkdownBlock>{displayQuestionText}</MarkdownBlock>
+                  <PlacedText
+                    renderText={(text) => <MarkdownBlock>{text}</MarkdownBlock>}
+                    renderVisual={(visual) => <Visuals visuals={[visual]} />}
+                    text={displayQuestionText}
+                    visuals={stemVisuals}
+                  />
                 </div>
                 {hasHint && (
                   <span className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ax-line-2 bg-ax-sidebar px-2.5 py-1 text-[11.5px] font-medium text-ax-muted">
@@ -316,9 +323,19 @@ function PreviewPanelBase({
 
             <DiagramSvg svg={diagramSvg} />
             {!diagramSvg && <TikzInlinePreview code={tikzCode} />}
-            <Visuals visuals={stemVisuals} />
+            <Visuals visuals={unplacedVisuals(stemVisuals, questionText)} />
 
-            {isMcq && (
+            {isMcq && (mcqColumns || []).length >= 2 && (
+              <McqTable
+                className="mt-7"
+                columns={mcqColumns}
+                letterOf={(option, index) => option.letter || String.fromCharCode(65 + index)}
+                options={mcqOptions || []}
+                tone={(option) => (correctOption && option.letter === correctOption ? "correct" : "")}
+              />
+            )}
+
+            {isMcq && (mcqColumns || []).length < 2 && (
               <div className={cn("mt-7 grid gap-2", optionsGridClass(mcqOptions))}>
                 {(mcqOptions || []).map((option, index) => {
                   const letter = option.letter || String.fromCharCode(65 + index)
@@ -366,9 +383,13 @@ function PreviewPanelBase({
                       {partLabel(part.label, index)}
                     </span>
                     <div>
-                      {part.lead_text && <div className="mb-4"><MarkdownBlock>{part.lead_text}</MarkdownBlock></div>}
+                      {part.lead_text && (
+                        <div className="mb-4">
+                          <PlacedText renderText={(text) => <MarkdownBlock>{text}</MarkdownBlock>} renderVisual={(visual) => <Visuals visuals={[visual]} />} text={part.lead_text} visuals={part.tikz_visuals} />
+                        </div>
+                      )}
                       <Visuals visuals={partVisuals(part).lead} />
-                      <MarkdownBlock>{part.text}</MarkdownBlock>
+                      <PlacedText renderText={(text) => <MarkdownBlock>{text}</MarkdownBlock>} renderVisual={(visual) => <Visuals visuals={[visual]} />} text={part.text} visuals={part.tikz_visuals} />
                       <p className="mt-1.5 text-[13px] text-ax-muted">
                         {part.marks || 1} {Number(part.marks || 1) === 1 ? "mark" : "marks"}
                       </p>

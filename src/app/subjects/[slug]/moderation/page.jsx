@@ -24,6 +24,7 @@ import fetcher from "@/lib/fetcher"
 import { errorLines } from "@/lib/formErrors"
 import { answersMissing } from "@/lib/solutions"
 import { cn } from "@/lib/utils"
+import { withoutDiagramLines } from "@/lib/questionText"
 
 const QUESTIONS_API_URL = "/api/questions/"
 const SUBJECTS_API_URL = "/api/subjects/"
@@ -421,7 +422,7 @@ export default function SubjectModerationPage() {
                       </span>
                     </span>
                     <MarkdownMath className="mt-2 max-h-[2.9em] overflow-hidden text-[13px] leading-[1.45] text-ax-text-2 [&_.katex-display]:my-0 [&_.katex-display]:inline [&_p]:my-0 [&_p]:inline">
-                      {String(item.question_preview || item.question_text || "").replace(/^Q\)\.\s*/i, "").slice(0, 200)}
+                      {withoutDiagramLines(item.question_preview || item.question_text || "").replace(/^Q\)\.\s*/i, "").slice(0, 200)}
                     </MarkdownMath>
                     {AI_TAGGING_LABEL[item.ai_tagging_status] && (
                       <span
@@ -585,6 +586,7 @@ export default function SubjectModerationPage() {
                   stemTikzVisuals={draft?.stem_tikz_visuals || draft?.tikz_visuals || editorData?.stem_tikz_visuals || editorData?.tikz_visuals || []}
                   questionType={draft?.question_type || editorData?.question_type || "saq"}
                   mcqOptions={draft?.mcq_options || editorData?.mcq_options || []}
+                  mcqColumns={draft?.mcq_columns || editorData?.mcq_columns || []}
                   correctOption={draft?.correct_option || editorData?.correct_option || ""}
                   headerAction={<PreviewExpandButton expanded={previewExpanded} onToggle={() => setPreviewExpanded((expanded) => !expanded)} />}
                 />

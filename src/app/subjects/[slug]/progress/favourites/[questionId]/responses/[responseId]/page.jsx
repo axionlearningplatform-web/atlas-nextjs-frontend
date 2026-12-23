@@ -10,9 +10,10 @@ import rehypeKatex from "rehype-katex"
 import SavedAnswer from "@/components/favourites/SavedAnswer"
 import fetcher from "@/lib/fetcher"
 import { isMarkedAnswer } from "@/lib/markedAnswer"
-import { optionsGridClass, partLabel, partVisuals, protectMathDollars } from "@/lib/questionText"
+import { optionColumns, optionsGridClass, partLabel, partVisuals, protectMathDollars, unplacedVisuals } from "@/lib/questionText"
 import { MarkdownMath } from "@/components/MarkdownMath"
 import { McqOptionDiagrams } from "@/components/McqOptionDiagrams"
+import { McqTable, PlacedText } from "@/components/QuestionContent"
 import { cn } from "@/lib/utils"
 import {
   Attachment,
@@ -337,17 +338,37 @@ function QuestionDisplay({ question, response }) {
     <section className="px-6 py-16 md:px-12">
       <article className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_220px]">
         <div className="min-w-0">
-          <MarkdownMath className="text-[16px] leading-[1.75] md:text-[17px]">
-            {displayQuestionText}
-          </MarkdownMath>
+          <PlacedText
+            renderText={(text) => <MarkdownMath className="text-[16px] leading-[1.75] md:text-[17px]">{text}</MarkdownMath>}
+            renderVisual={(visual) => <DiagramSvg svg={visual.svg} />}
+            text={displayQuestionText}
+            visuals={question.tikz_visuals}
+          />
           {(question.attachments || []).map((attachment) => (
             <Attachment key={attachment.id || attachment.name} attachment={attachment} />
           ))}
           <DiagramSvg svg={question.diagram_svg} />
-          {(question.tikz_visuals || []).map((visual, index) => (
+          {unplacedVisuals(question.tikz_visuals, question.question_text).map((visual, index) => (
             <DiagramSvg svg={visual.svg} key={visual.id || index} />
           ))}
-          {isMcq && (
+          {isMcq && optionColumns(question).length > 0 && (
+            <McqTable
+              className="mt-10"
+              columns={optionColumns(question)}
+              letterOf={(option, index) => option.letter || String.fromCharCode(65 + index)}
+              options={question.mcq_options || []}
+              tone={(option) => {
+
+                const letter = option.letter || option.answer_letter
+
+                if (correctOption && String(correctOption) === String(letter)) return "correct"
+
+                return selectedOption && String(selectedOption) === String(letter) ? "wrong" : ""
+
+              }}
+            />
+          )}
+          {isMcq && !optionColumns(question).length && (
             <div className={cn("mt-10 grid gap-3", optionsGridClass(question.mcq_options))}>
               {(question.mcq_options || []).map((option, index) => {
                 const letter = option.letter || option.answer_letter || String.fromCharCode(65 + index)
@@ -387,9 +408,12 @@ function QuestionDisplay({ question, response }) {
                   </span>
                   <div>
                     <PartLead part={part} />
-                    <MarkdownMath className="text-[16px] leading-[1.7] md:text-[16px]">
-                      {part.text}
-                    </MarkdownMath>
+                    <PlacedText
+                      renderText={(text) => <MarkdownMath className="text-[16px] leading-[1.7] md:text-[16px]">{text}</MarkdownMath>}
+                      renderVisual={(visual) => <DiagramSvg svg={visual.svg} />}
+                      text={part.text}
+                      visuals={part.tikz_visuals}
+                    />
                     <p className="mt-2 text-[12px] text-ax-muted">{part.marks || 1} marks</p>
                     {(part.attachments || []).map((attachment) => (
                       <Attachment key={attachment.id || attachment.name} attachment={attachment} />

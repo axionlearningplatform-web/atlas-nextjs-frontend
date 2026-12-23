@@ -19,7 +19,7 @@ import ReactMarkdown from "react-markdown"
 import rehypeKatex from "rehype-katex"
 import remarkMath from "remark-math"
 
-import { protectMathDollars } from "@/lib/questionText"
+import { protectMathDollars, withoutDiagramLines } from "@/lib/questionText"
 import useSWR from "swr"
 
 const QUESTIONS_API_URL = "/api/questions/"
@@ -326,7 +326,7 @@ function ModerationLabel({ status }) {
 }
 
 const QuestionRow = memo(function QuestionRow({ item, onRowClick }) {
-  const preview = item.question_preview ?? item.question_text ?? ""
+  const preview = withoutDiagramLines(item.question_preview ?? item.question_text ?? "")
   const tags = item.tags || []
 
   return (
