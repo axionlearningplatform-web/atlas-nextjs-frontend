@@ -165,3 +165,25 @@ export function splitGroups(parts, starts) {
   })
   return groups.map((group) => ({ ...group, name: splitName(group.labels) }))
 }
+
+/**
+ * An essay as the page shows it, in order, for editing: its question, extracts, source lines, tables and
+ * diagrams. An essay typed in by hand has its question only in the text; every diagram has a place.
+ */
+export function essayPieces(question) {
+  const blocks = question.blocks || []
+  const typed = !blocks.some((block) => block.type === "text")
+  const pieces = [...(typed && question.stem.text.trim() ? [{ type: "text", text: question.stem.text }] : []), ...blocks]
+  const placed = new Set(pieces.filter((piece) => piece.type === "visual").map((piece) => piece.id))
+  pieces.push(...question.stem.visuals.filter((visual) => !placed.has(visual.id)).map((visual) => ({ type: "visual", id: visual.id })))
+  return pieces.length ? pieces.map(({ type, text, id }) => (type === "visual" ? { type, id } : { type, text })) : [{ type: "text", text: "" }]
+}
+
+/** Move the piece at `index` by `step` (-1 up, 1 down). */
+export function movePiece(pieces, index, step) {
+  const to = index + step
+  if (to < 0 || to >= pieces.length) return pieces
+  const next = [...pieces]
+  ;[next[index], next[to]] = [next[to], next[index]]
+  return next
+}

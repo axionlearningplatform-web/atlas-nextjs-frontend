@@ -2,7 +2,7 @@
 
 import { memo, useContext, useRef, useState } from "react"
 import Link from "next/link"
-import { BookOpen, Check, ChevronDown, Code2, Combine, ImagePlus, Pencil, Plus, Scissors, Send, Shapes, X } from "lucide-react"
+import { ArrowDown, ArrowUp, BookOpen, Check, ChevronDown, Code2, Combine, ImagePlus, Pencil, Plus, Scissors, Send, Shapes, X } from "lucide-react"
 
 import { MarkdownMath } from "@/components/MarkdownMath"
 import { McqTable, PlacedText } from "@/components/QuestionContent"
@@ -10,7 +10,8 @@ import { ScrapeSubject, SolutionPanel } from "@/components/bookletImport/Solutio
 import { Guidelines } from "@/components/paperImport/Guidelines"
 import { PaperVisual } from "@/components/paperImport/PaperVisual"
 import { answerLabel, isSettled, plural } from "@/lib/bookletImport"
-import { defaultStarts, hasGuide, isEssayRoute, PAPER_DECISIONS, partName, pictureData, splitGroups, STARTER_SCENE } from "@/lib/paperImport"
+import { defaultStarts, drawScene, essayPieces, hasGuide, isDrawn, isEssayRoute, movePiece, PAPER_DECISIONS, partName, pictureData, pictureUrl, splitGroups, STARTER_SCENE } from "@/lib/paperImport"
+import { themedSvg, useDarkTheme } from "@/lib/theme"
 import { optionTextFromCells, placeDiagramInText, placedDiagramIds, unplaceDiagram, unplacedVisuals, withoutDiagramLines } from "@/lib/questionText"
 import { cn } from "@/lib/utils"
 
@@ -185,6 +186,81 @@ function Editor({ question, essay, busy, onSave, onCancel }) {
       )}
       <div className="flex gap-2">
         <button className="h-10 rounded-[6px] bg-ax-text px-4 text-[13px] font-semibold text-ax-on-strong disabled:opacity-50" disabled={busy} type="button" onClick={save}>{busy ? "Saving" : "Save"}</button>
+        <button className="h-10 rounded-[6px] border border-ax-line-3/70 px-4 text-[13px] text-ax-text-2" type="button" onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
+  )
+}
+
+const PIECE_KINDS = [["text", "Question or text"], ["quote", "Extract (boxed)"], ["source", "Source line"], ["table", "Table (LaTeX)"]]
+
+/** A small picture of a diagram, to see which one a piece is. */
+function PieceThumbnail({ batchId, visual }) {
+  const dark = useDarkTheme()
+  const svg = visual.kind === "svg" ? visual.svg : isDrawn(visual) ? drawScene(visual.scene) : ""
+  const src = svg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(themedSvg(svg, dark))}` : pictureUrl(batchId, visual.id)
+  // eslint-disable-next-line @next/next/no-img-element -- our own drawing, or a crop served by our API
+  return <img alt={visual.alt || "Diagram"} className={cn("max-h-32 max-w-[280px] rounded-[4px] object-contain", !svg && "bg-white")} src={src} />
+}
+
+/**
+ * An essay edited as the page shows it: its question and the stimulus around it, piece by piece, in order.
+ * Diagrams move like any piece (so a source line can sit under its graph); they are removed with their own button.
+ */
+let pieceKeys = 0
+const keyed = (piece) => ({ ...piece, key: (pieceKeys += 1) })
+
+function EssayEditor({ question, batchId, busy, onSave, onCancel }) {
+  const [pieces, setPieces] = useState(() => essayPieces(question).map(keyed))
+  const visuals = new Map(question.stem.visuals.map((visual) => [visual.id, visual]))
+  const update = (index, change) => setPieces(pieces.map((piece, i) => (i === index ? { ...piece, ...change } : piece)))
+  const addBelow = (index, type) => setPieces([...pieces.slice(0, index + 1), keyed({ type, text: "" }), ...pieces.slice(index + 1)])
+  const tool = "flex size-8 items-center justify-center rounded-[6px] text-ax-muted hover:text-ax-text disabled:opacity-30"
+
+  return (
+    <div className="grid gap-3">
+      <p className="text-[12.5px] text-ax-text-2">The essay as it will be shown, piece by piece. Move pieces up or down; a source line goes under what it names.</p>
+      {pieces.map((piece, index) => {
+        const visual = piece.type === "visual" ? visuals.get(piece.id) : null
+        return (
+          <div className="grid gap-2 rounded-[8px] border border-ax-line/55 bg-ax-page px-3 py-2.5" key={piece.key}>
+            <div className="flex items-center gap-2">
+              {visual ? (
+                <span className="text-[12.5px] font-semibold text-ax-text-2">{diagramName(visual)}{visual.kind === "svg" ? " (SVG)" : visual.kind === "image" && !isDrawn(visual) ? " (picture)" : ""}</span>
+              ) : (
+                <select aria-label="Kind of piece" className="h-8 rounded-[6px] border border-ax-line/70 bg-ax-page px-2 text-[12.5px] text-ax-text" value={piece.type} onChange={(event) => update(index, { type: event.target.value })}>
+                  {PIECE_KINDS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              )}
+              <span className="ml-auto flex items-center">
+                <button aria-label="Move up" className={tool} disabled={index === 0} type="button" onClick={() => setPieces(movePiece(pieces, index, -1))}><ArrowUp className="size-4" /></button>
+                <button aria-label="Move down" className={tool} disabled={index === pieces.length - 1} type="button" onClick={() => setPieces(movePiece(pieces, index, 1))}><ArrowDown className="size-4" /></button>
+                {!visual && <button aria-label="Remove this piece" className={cn(tool, "hover:text-ax-bad-soft")} type="button" onClick={() => setPieces(pieces.filter((_, i) => i !== index))}><X className="size-4" /></button>}
+              </span>
+            </div>
+            {visual ? (
+              <PieceThumbnail batchId={batchId} visual={visual} />
+            ) : (
+              <textarea
+                aria-label={PIECE_KINDS.find(([value]) => value === piece.type)?.[1]}
+                className={cn(FIELD, piece.type === "source" ? "min-h-[44px] italic" : piece.type === "table" ? "min-h-[110px] font-mono text-[12.5px]" : "min-h-[90px]")}
+                value={piece.text}
+                onChange={(event) => update(index, { text: event.target.value })}
+              />
+            )}
+            <div className="flex flex-wrap items-center gap-x-3 text-[12px] text-ax-muted">
+              Add below:
+              {PIECE_KINDS.slice(0, 3).map(([value, label]) => <button className={LINK} key={value} type="button" onClick={() => addBelow(index, value)}>{label.replace(" (boxed)", "").toLowerCase()}</button>)}
+            </div>
+          </div>
+        )
+      })}
+      <p className="text-[11.5px] text-ax-muted">LaTeX. Money is written \$. Add pictures, SVGs and diagrams below the essay, then move them here.</p>
+      <div className="flex gap-2">
+        <button className="h-10 rounded-[6px] bg-ax-text px-4 text-[13px] font-semibold text-ax-on-strong disabled:opacity-50" disabled={busy} type="button"
+          onClick={() => onSave({ blocks: pieces.map(({ type, text, id }) => (type === "visual" ? { type, id } : { type, text })) })}>
+          {busy ? "Saving" : "Save"}
+        </button>
         <button className="h-10 rounded-[6px] border border-ax-line-3/70 px-4 text-[13px] text-ax-text-2" type="button" onClick={onCancel}>Cancel</button>
       </div>
     </div>
@@ -478,7 +554,9 @@ function PaperQuestionCard({ batchId, question, decisions = PAPER_DECISIONS, pic
           )}
           {splitting && !editing && <SplitPanel busy={busy} question={question} onCancel={() => setSplitting(false)} onSplit={(groups) => reshape(() => onSplit(question.id, groups))} />}
           {editing ? (
-            <Editor busy={busy} essay={essay} question={question} onCancel={() => { setEditing(false); setProblem("") }} onSave={change} />
+            essay
+              ? <EssayEditor batchId={batchId} busy={busy} question={question} onCancel={() => { setEditing(false); setProblem("") }} onSave={change} />
+              : <Editor busy={busy} essay={essay} question={question} onCancel={() => { setEditing(false); setProblem("") }} onSave={change} />
           ) : essay ? (
             <>
               <EssayBody batchId={batchId} locked={locked || Boolean(sent)} question={question} subjectId={subjectId} onVisual={onVisual} />

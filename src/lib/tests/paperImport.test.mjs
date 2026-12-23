@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { defaultStarts, groupEssays, paperState, readSource, splitGroups, splitName, withDrawings } from "../paperImport.js"
+import { defaultStarts, essayPieces, groupEssays, movePiece, paperState, readSource, splitGroups, splitName, withDrawings } from "../paperImport.js"
 
 test("the source names the paper and its year; HSC means the official paper", () => {
   assert.deepEqual(readSource("HSC 2025"), { name: "HSC", year: 2025, official: true, label: "HSC 2025", hint: "" })
@@ -49,4 +49,17 @@ test("a split starts a new question at each letter and names it as the server do
   ])
   assert.deepEqual(splitGroups(parts, [true, false, false, false]).map((group) => group.name), ["(a)–(c)"])
   assert.equal(splitName(["b(ii)"]), "(b)(ii)")
+})
+
+test("an essay is edited piece by piece, in the order it is shown", () => {
+  const paper = {
+    stem: { text: "Discuss.\n\nAn extract.", visuals: [{ id: "q25-d1" }, { id: "q25-d2" }] },
+    blocks: [{ type: "text", text: "Discuss." }, { type: "quote", text: "An extract." }, { type: "visual", id: "q25-d1" }],
+  }
+  assert.deepEqual(essayPieces(paper).map((piece) => piece.id || piece.type), ["text", "quote", "q25-d1", "q25-d2"])
+  const typed = { stem: { text: "Analyse.", visuals: [] }, blocks: [{ type: "quote", text: "Data.", added: true }] }
+  assert.deepEqual(essayPieces(typed), [{ type: "text", text: "Analyse." }, { type: "quote", text: "Data." }])
+  assert.deepEqual(essayPieces({ stem: { text: "", visuals: [] }, blocks: [] }), [{ type: "text", text: "" }])
+  assert.deepEqual(movePiece([1, 2, 3], 2, -1), [1, 3, 2])
+  assert.deepEqual(movePiece([1, 2, 3], 0, -1), [1, 2, 3])
 })
