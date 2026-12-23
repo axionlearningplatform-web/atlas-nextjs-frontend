@@ -6,7 +6,8 @@ import ApiProxy from "../../../../proxy"
 
 // edit: changes one question (text, marks, options, answer, diagrams, essay bank or moderation).
 // source: renames where the paper is from.
-const POSTS = new Set(["edit", "source"])
+// split / join: makes separate questions of a question's parts (economics), or puts them back together.
+const POSTS = new Set(["edit", "source", "split", "join"])
 
 const target = (id, action) => `${DJANGO_API_ENDPOINT}/questions/papers/${encodeURIComponent(id)}/${action}/`
 const notFound = () => NextResponse.json({ detail: "Not found." }, { status: 404 })

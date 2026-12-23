@@ -35,13 +35,15 @@ export function PaperVisual({ batchId, visual, subjectId, locked, onChange }) {
   const timer = useRef(null)
   const pending = useRef(null)
   const drawn = isDrawn(visual)
-  const svg = useMemo(() => (drawn ? drawScene(visual.scene) : ""), [drawn, visual.scene])
+  // An SVG the teacher added is shown as it is: the server made it safe and recoloured it when it was added.
+  const added = visual.kind === "svg"
+  const svg = useMemo(() => (drawn ? drawScene(visual.scene) : added ? visual.svg || "" : ""), [drawn, added, visual.scene, visual.svg])
   const { mutate } = useSWRConfig()
   // AI redraws are counted in this import's AI use: show the new total.
   const refreshUsage = useCallback(() => { mutate(`/api/questions/imports/${batchId}/solutions/`) }, [mutate, batchId])
   const picture = hasPicture(visual)
   const original = picture ? pictureUrl(batchId, visual.id) : ""
-  const what = visual.upload ? "screenshot" : visual.kind === "image" ? "picture" : "diagram"
+  const what = visual.upload ? "screenshot" : visual.kind === "image" ? "picture" : added ? "SVG" : "diagram"
 
   useEffect(() => () => {
     // Leaving with a change not yet saved: save it now.
@@ -87,7 +89,9 @@ export function PaperVisual({ batchId, visual, subjectId, locked, onChange }) {
 
       <div className="flex flex-wrap items-center gap-2">
         <span className="mr-auto text-[11.5px] text-ax-muted">
-          {visual.kind === "scene"
+          {added
+            ? "SVG you added, sent as it is"
+            : visual.kind === "scene"
             ? (picture ? "Drawn from the PDF, editable" : "Diagram you drew, editable")
             : drawn ? `${visual.upload ? "Screenshot" : "Picture"} redrawn as a diagram` : visual.upload ? "Your screenshot, sent as it is" : "Picture from the paper, sent as it is"}
         </span>
@@ -96,7 +100,7 @@ export function PaperVisual({ batchId, visual, subjectId, locked, onChange }) {
             <Eye className="size-3.5" />{comparing ? `Hide the ${visual.upload ? "screenshot" : "paper"}` : `Compare with the ${visual.upload ? "screenshot" : "paper"}`}
           </button>
         )}
-        {!editing && (
+        {!editing && !added && (
           <button className={TOOL} disabled={locked} type="button" onClick={() => setEditing(true)}>
             {drawn ? <><PenLine className="size-3.5" />Edit diagram</> : <><Wand2 className="size-3.5" />Redraw as an editable diagram (AI)</>}
           </button>
@@ -112,6 +116,8 @@ export function PaperVisual({ batchId, visual, subjectId, locked, onChange }) {
           </button>
         )}
       </div>
+
+      {visual.notes?.length > 0 && <p className="text-[11.5px] text-ax-muted">{visual.notes.join(" ")}</p>}
 
       {visual.alt && (
         <details className="text-[12px] text-ax-muted">

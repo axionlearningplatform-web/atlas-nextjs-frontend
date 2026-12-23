@@ -139,3 +139,29 @@ export async function pictureData(file) {
   bitmap.close?.()
   return canvas.toDataURL("image/jpeg", 0.88)
 }
+
+const letterOf = (label) => String(label).split("(")[0]
+
+/** "b(ii)" -> "(b)(ii)", "a" -> "(a)". */
+export const partName = (label) => (label.includes("(") ? `(${letterOf(label)})${label.slice(label.indexOf("("))}` : `(${label})`)
+
+/** As the server names a split question: "(b)" for b(i) and b(ii) together, "(b)(ii)" alone, "(b)–(c)" across letters. */
+export function splitName(labels) {
+  const letters = [...new Set(labels.map(letterOf))]
+  if (labels.length === 1) return partName(labels[0])
+  return letters.length === 1 ? `(${letters[0]})` : `(${letters[0]})–(${letters.at(-1)})`
+}
+
+/** Where a split starts a new question unless the teacher says otherwise: at each new letter, so (b)(i) and (b)(ii) stay together. */
+export const defaultStarts = (parts) => parts.map((part, index) => index === 0 || letterOf(part.label) !== letterOf(parts[index - 1].label))
+
+/** The questions a split makes: [{labels, marks, name}]. */
+export function splitGroups(parts, starts) {
+  const groups = []
+  parts.forEach((part, index) => {
+    if (index === 0 || starts[index]) groups.push({ labels: [], marks: 0 })
+    groups.at(-1).labels.push(part.label)
+    groups.at(-1).marks += Number(part.marks) || 0
+  })
+  return groups.map((group) => ({ ...group, name: splitName(group.labels) }))
+}

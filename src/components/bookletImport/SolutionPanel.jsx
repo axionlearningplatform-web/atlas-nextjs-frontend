@@ -117,9 +117,50 @@ function Editor({ question, draft, setDraft }) {
   )
 }
 
+const REQUEST_FIELD = "min-h-[84px] w-full rounded-[6px] border border-ax-line/70 bg-ax-tint/[0.035] px-3 py-2 text-[14px] leading-relaxed text-ax-text outline-none focus:border-ax-peri-2/40"
+
+/** A change for the AI to make to the answer there is, instead of writing it again and hoping. */
+function ChangeRequest({ sections, busy, onSend, onCancel }) {
+  const [request, setRequest] = useState("")
+  const [part, setPart] = useState("")
+  const parts = sections.filter((section) => section.label)
+  return (
+    <div className="grid gap-3 rounded-[8px] border border-ax-peri/30 bg-ax-page px-4 py-3">
+      <label className="grid gap-1.5">
+        <span className="text-[13px] font-semibold text-ax-text-2">What should change?</span>
+        <textarea
+          autoFocus
+          className={REQUEST_FIELD}
+          maxLength={1500}
+          placeholder="For example: add an AD/AS diagram showing the shift, mention the multiplier, or make the criteria name the policy lag."
+          value={request}
+          onChange={(event) => setRequest(event.target.value)}
+        />
+      </label>
+      {parts.length > 1 && (
+        <label className="flex flex-wrap items-center gap-2 text-[13px] text-ax-text-2">
+          Change
+          <select className="h-9 rounded-[6px] border border-ax-line/70 bg-ax-page px-2 text-[13px] text-ax-text" value={part} onChange={(event) => setPart(event.target.value)}>
+            <option value="">every part</option>
+            {parts.map((section) => <option key={section.label} value={section.label}>only part {section.label}</option>)}
+          </select>
+        </label>
+      )}
+      <p className="text-[12px] text-ax-muted">The AI rewrites this answer with your change and keeps the rest. It uses AI credits.</p>
+      <div className="flex flex-wrap gap-2">
+        <Button className="h-10 rounded-[6px] bg-ax-text px-4 text-[13px] font-semibold text-ax-on-strong hover:bg-ax-text" disabled={busy || request.trim().length < 3} type="button" onClick={() => onSend(request.trim(), part)}>
+          {busy ? "Starting" : "Make the change"}
+        </Button>
+        <Button className={BUTTON} disabled={busy} type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+      </div>
+    </div>
+  )
+}
+
 /** The solution and marking criteria (or explanation) of one imported question: read, correct, write again. */
-export function SolutionPanel({ batchId, question, decisions = EMPTY_DECISIONS, job, locked, saved: changesSaved, onAnswered, onDecide }) {
+export function SolutionPanel({ batchId, question, decisions = EMPTY_DECISIONS, job, locked, revisable = false, saved: changesSaved, onAnswered, onDecide }) {
   const [draft, setDraft] = useState(null)
+  const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState("")
   const [problem, setProblem] = useState("")
   const mcq = question.type === "mcq"
@@ -159,6 +200,16 @@ export function SolutionPanel({ batchId, question, decisions = EMPTY_DECISIONS, 
     act("generate", async () => {
       await changesSaved()
       await generateAnswers(batchId, [body], Boolean(job))
+      setDraft(null)
+      await onAnswered()
+    })
+  }
+
+  function revise(request, part) {
+    act("revise", async () => {
+      await changesSaved()
+      await post(batchId, "revise", { ...body, request, part })
+      setAsking(false)
       setDraft(null)
       await onAnswered()
     })
@@ -223,6 +274,12 @@ export function SolutionPanel({ batchId, question, decisions = EMPTY_DECISIONS, 
           ) : state === "running" && (
             <p className="text-[13px] text-ax-muted">This is being written. You can keep working on the other questions.</p>
           )}
+          {!draft && detail?.request && job?.has_content && (
+            <p className="text-[12px] text-ax-muted">{state === "running" ? "Making the change you asked for" : "Last change asked for"}: “{detail.request}”</p>
+          )}
+          {asking && !draft && detail && state !== "running" && (
+            <ChangeRequest busy={busy === "revise"} sections={detail.sections} onCancel={() => setAsking(false)} onSend={revise} />
+          )}
 
           {(problem || error) && <p className="rounded-[6px] border border-ax-bad/20 bg-ax-bad/10 px-4 py-2 text-[13px] text-ax-bad-pale" role="alert">{problem || error.message}</p>}
 
@@ -244,6 +301,9 @@ export function SolutionPanel({ batchId, question, decisions = EMPTY_DECISIONS, 
                 <Button className={BUTTON} disabled={Boolean(busy) || locked} type="button" variant="outline" onClick={() => act("open", async () => setDraft(editable(job?.has_content && detail ? detail : await ask("solution", { ...body, content: null }))))}>
                   {job?.has_content ? "Edit" : "Write it yourself"}
                 </Button>
+                {revisable && job?.has_content && detail && state !== "running" && !asking && (
+                  <Button className={BUTTON} disabled={Boolean(busy) || locked} type="button" variant="outline" onClick={() => setAsking(true)}>Ask for changes</Button>
+                )}
                 {state !== "running" && (
                   <Button className={BUTTON} disabled={Boolean(busy) || locked} type="button" variant="outline" onClick={generate}>
                     {busy === "generate" ? "Starting" : job?.has_content ? "Write again with AI" : "Write with AI"}

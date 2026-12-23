@@ -2,7 +2,7 @@
 
 import { memo, useContext, useRef, useState } from "react"
 import Link from "next/link"
-import { BookOpen, Check, ChevronDown, ImagePlus, Pencil, Plus, Send, Shapes, X } from "lucide-react"
+import { BookOpen, Check, ChevronDown, Code2, Combine, ImagePlus, Pencil, Plus, Scissors, Send, Shapes, X } from "lucide-react"
 
 import { MarkdownMath } from "@/components/MarkdownMath"
 import { McqTable, PlacedText } from "@/components/QuestionContent"
@@ -10,7 +10,7 @@ import { ScrapeSubject, SolutionPanel } from "@/components/bookletImport/Solutio
 import { Guidelines } from "@/components/paperImport/Guidelines"
 import { PaperVisual } from "@/components/paperImport/PaperVisual"
 import { answerLabel, isSettled, plural } from "@/lib/bookletImport"
-import { hasGuide, isEssayRoute, PAPER_DECISIONS, pictureData, STARTER_SCENE } from "@/lib/paperImport"
+import { defaultStarts, hasGuide, isEssayRoute, PAPER_DECISIONS, partName, pictureData, splitGroups, STARTER_SCENE } from "@/lib/paperImport"
 import { optionTextFromCells, placeDiagramInText, placedDiagramIds, unplaceDiagram, unplacedVisuals, withoutDiagramLines } from "@/lib/questionText"
 import { cn } from "@/lib/utils"
 
@@ -191,42 +191,133 @@ function Editor({ question, essay, busy, onSave, onCancel }) {
   )
 }
 
-/** Add a screenshot (chosen or pasted) or a diagram to draw, to the stem or a part. */
+/**
+ * Make separate questions of a question's parts (economics Questions 21–24 are often several questions under one
+ * number). Answers already written for the parts move with them, so they can all be written in one go first.
+ */
+function SplitPanel({ question, busy, onSplit, onCancel }) {
+  const parts = question.parts
+  const [starts, setStarts] = useState(() => defaultStarts(parts))
+  const [stems, setStems] = useState({})
+  const groups = splitGroups(parts, starts)
+  const hasStem = Boolean(withoutDiagramLines(question.stem.text).trim() || question.stem.visuals.length)
+  // The question's own text usually belongs to part (a) only, so by default only the first new question keeps it.
+  const withStem = (group, index) => hasStem && (stems[group.labels[0]] ?? index === 0)
+  const number = question.paper_number || question.number
+
+  return (
+    <div className="grid gap-4 rounded-[8px] border border-ax-peri/30 bg-ax-raised px-4 py-4">
+      <div>
+        <p className="text-[14px] font-semibold text-ax-text">Split into separate questions</p>
+        <p className="mt-1 text-[12.5px] text-ax-text-2">Answers already written for each part move with it. You can join them again until one is sent.</p>
+      </div>
+      <div className="grid gap-1.5">
+        {parts.map((part, index) => (
+          <label className="flex items-center gap-3 text-[13px] text-ax-text-d" key={part.label}>
+            <input checked={index === 0 || starts[index]} className="size-3.5 accent-ax-peri" disabled={index === 0} type="checkbox" onChange={(event) => setStarts(starts.map((value, i) => (i === index ? event.target.checked : value)))} />
+            <span className="w-14 shrink-0 font-semibold">{partName(part.label)}</span>
+            <span className="min-w-0 flex-1 truncate text-ax-muted">{withoutDiagramLines(part.text).replace(/\s+/g, " ").trim()}</span>
+            <span className="shrink-0 text-[12px] text-ax-muted">{index === 0 ? "First question" : starts[index] ? "Starts a new question" : "With the part above"}</span>
+          </label>
+        ))}
+      </div>
+      <div className="grid gap-2 border-t border-ax-line/45 pt-3">
+        {groups.map((group, index) => (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]" key={group.labels[0]}>
+            <span className="font-semibold text-ax-text">Question {number}{group.name}</span>
+            <span className="text-ax-muted">{group.labels.length > 1 ? `parts ${group.labels.map(partName).join(", ")}, ` : ""}{plural(group.marks, "mark")}</span>
+            {hasStem && (
+              <label className="inline-flex items-center gap-2 text-[12.5px] text-ax-text-2">
+                <input checked={withStem(group, index)} className="size-3.5 accent-ax-peri" type="checkbox" onChange={(event) => setStems({ ...stems, [group.labels[0]]: event.target.checked })} />
+                With the question text above
+              </label>
+            )}
+          </div>
+        ))}
+        {hasStem && groups.every((group, index) => !withStem(group, index)) && <p className="text-[12.5px] text-ax-cream">No question will have the question text above.</p>}
+      </div>
+      <div className="flex gap-2">
+        <button className="h-10 rounded-[6px] bg-ax-text px-4 text-[13px] font-semibold text-ax-on-strong disabled:opacity-50" disabled={busy || groups.length < 2} type="button"
+          onClick={() => onSplit(groups.map((group, index) => ({ labels: group.labels, stem: withStem(group, index) })))}>
+          {busy ? "Splitting" : `Split into ${groups.length} questions`}
+        </button>
+        <button className="h-10 rounded-[6px] border border-ax-line-3/70 px-4 text-[13px] text-ax-text-2" type="button" onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
+  )
+}
+
+/** Add a screenshot or an SVG (chosen or pasted), or a diagram to draw, to the stem or a part. */
 function AddVisual({ where, disabled, onAdd }) {
   const input = useRef(null)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState("")
+  const [svgOpen, setSvgOpen] = useState(false)
+  const [svgText, setSvgText] = useState("")
 
-  async function add(file) {
+  async function add(work) {
     setBusy(true)
     setProblem("")
     try {
-      await onAdd({ add: where, image: await pictureData(file) })
+      await work()
+      return true
     } catch (failure) {
       setProblem(failure.message)
+      return false
+    } finally {
+      setBusy(false)
     }
-    setBusy(false)
+  }
+
+  const isSvgFile = (file) => file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "")
+  const addFile = (file) => add(async () => onAdd(isSvgFile(file) ? { add: where, svg: await file.text() } : { add: where, image: await pictureData(file) }))
+  const addSvg = async (text) => {
+    if (await add(() => onAdd({ add: where, svg: text }))) {
+      setSvgOpen(false)
+      setSvgText("")
+    }
   }
 
   function paste(event) {
     const file = [...(event.clipboardData?.files || [])].find((item) => item.type.startsWith("image/"))
+    const text = event.clipboardData?.getData("text/plain") || ""
     if (file) {
       event.preventDefault()
-      add(file)
+      addFile(file)
+    } else if (text.includes("<svg")) {
+      event.preventDefault()
+      addSvg(text)
     }
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <input accept="image/*" className="hidden" ref={input} type="file" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) add(file) }} />
-      <button className={cn(LINK, "inline-flex items-center gap-1")} disabled={disabled || busy} type="button" onClick={() => input.current?.click()}>
-        <ImagePlus className="size-3.5" />{busy ? "Adding" : "Add a screenshot"}
-      </button>
-      <input aria-label="Paste a screenshot here" className="h-8 w-44 rounded-[6px] border border-dashed border-ax-line-3/70 bg-transparent px-2 text-[12px] text-ax-muted outline-none placeholder:text-ax-faint focus:border-ax-peri-soft/50" disabled={disabled || busy} placeholder="or paste one here" readOnly value="" onPaste={paste} />
-      <button className={cn(LINK, "inline-flex items-center gap-1")} disabled={disabled || busy} type="button" onClick={() => onAdd({ add: where, scene: STARTER_SCENE }).catch((failure) => setProblem(failure.message))}>
-        <Shapes className="size-3.5" />Draw a diagram
-      </button>
-      {problem && <span className="text-[12px] text-ax-bad-soft" role="alert">{problem}</span>}
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <input accept="image/*,.svg" className="hidden" ref={input} type="file" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) addFile(file) }} />
+        <button className={cn(LINK, "inline-flex items-center gap-1")} disabled={disabled || busy} type="button" onClick={() => input.current?.click()}>
+          <ImagePlus className="size-3.5" />{busy ? "Adding" : "Add a screenshot or SVG file"}
+        </button>
+        <input aria-label="Paste a screenshot or SVG code here" className="h-8 w-48 rounded-[6px] border border-dashed border-ax-line-3/70 bg-transparent px-2 text-[12px] text-ax-muted outline-none placeholder:text-ax-faint focus:border-ax-peri-soft/50" disabled={disabled || busy} placeholder="or paste one here" readOnly value="" onPaste={paste} />
+        <button className={cn(LINK, "inline-flex items-center gap-1")} disabled={disabled || busy} type="button" onClick={() => setSvgOpen(!svgOpen)}>
+          <Code2 className="size-3.5" />Paste SVG code
+        </button>
+        <button className={cn(LINK, "inline-flex items-center gap-1")} disabled={disabled || busy} type="button" onClick={() => add(() => onAdd({ add: where, scene: STARTER_SCENE }))}>
+          <Shapes className="size-3.5" />Draw a diagram
+        </button>
+        {problem && <span className="text-[12px] text-ax-bad-soft" role="alert">{problem}</span>}
+      </div>
+      {svgOpen && (
+        <div className="grid gap-2 rounded-[8px] border border-ax-line/55 bg-ax-raised px-3 py-3">
+          <textarea aria-label="SVG code" className={cn(FIELD, "min-h-[120px] font-mono text-[12px]")} placeholder="<svg viewBox=&quot;0 0 600 400&quot; …>…</svg>" value={svgText} onChange={(event) => setSvgText(event.target.value)} />
+          <p className="text-[11.5px] text-ax-muted">
+            Paste an SVG made anywhere, for example by Claude. Atlas makes it safe and adjusts its colours for the page. Ask for one with a viewBox, drawn at its final size (no scaling).
+          </p>
+          <div className="flex gap-2">
+            <button className="h-9 rounded-[6px] bg-ax-text px-3 text-[13px] font-semibold text-ax-on-strong disabled:opacity-50" disabled={busy || !svgText.includes("<svg")} type="button" onClick={() => addSvg(svgText)}>{busy ? "Adding" : "Add the SVG"}</button>
+            <button className="h-9 rounded-[6px] border border-ax-line-3/70 px-3 text-[13px] text-ax-text-2" type="button" onClick={() => { setSvgOpen(false); setProblem("") }}>Cancel</button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -294,10 +385,11 @@ function Options({ question, locked, onAnswer }) {
   )
 }
 
-function PaperQuestionCard({ batchId, question, decisions = PAPER_DECISIONS, picked, state, answer, job, sent, result, slug, locked, saved, onPick, onDecide, onEdit, onAnswered }) {
+function PaperQuestionCard({ batchId, question, decisions = PAPER_DECISIONS, picked, state, answer, job, sent, result, slug, locked, saved, economics, onPick, onDecide, onEdit, onAnswered, onSplit, onJoin }) {
   const subjectId = useContext(ScrapeSubject)
   const [open, setOpen] = useState(state === "needs_decision" || state === "blocked")
   const [editing, setEditing] = useState(false)
+  const [splitting, setSplitting] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState("")
   const essay = isEssayRoute(question)
@@ -315,6 +407,23 @@ function PaperQuestionCard({ batchId, question, decisions = PAPER_DECISIONS, pic
       setProblem(failure.message)
     }
     setBusy(false)
+  }
+
+  async function reshape(work) {
+    setBusy(true)
+    setProblem("")
+    try {
+      await work()
+      setSplitting(false)
+    } catch (failure) {
+      setProblem(failure.message)
+    }
+    setBusy(false)
+  }
+
+  function join() {
+    if (!window.confirm(`Join question ${question.paper_number || question.number} again? The separate questions are removed, and the question and its answer come back as they were before the split. Changes made since are lost.`)) return
+    reshape(() => onJoin(question.id))
   }
 
   const onVisual = (visualId, visualChange) => change({ visual: { id: visualId, ...visualChange } })
@@ -337,7 +446,7 @@ function PaperQuestionCard({ batchId, question, decisions = PAPER_DECISIONS, pic
           onChange={(event) => onPick(question.id, event.target.checked)}
         />
         <button aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left" type="button" onClick={() => setOpen(!open)}>
-          <span className="shrink-0 text-[14.5px] font-semibold text-ax-text">Question {question.number}</span>
+          <span className="shrink-0 text-[14.5px] font-semibold text-ax-text">Question {question.number}{question.split?.name || ""}</span>
           {question.paper_number && <span className="shrink-0 text-[12px] text-ax-muted">(question {question.paper_number} in the paper)</span>}
           <span className="shrink-0 text-[12px] text-ax-muted">{plural(question.marks || 0, "mark")}</span>
           {question.placeholder && empty && <span className="shrink-0 rounded-full border border-ax-cream/40 px-2 py-0.5 text-[11px] text-ax-cream">Not found: fill in</span>}
@@ -367,6 +476,7 @@ function PaperQuestionCard({ batchId, question, decisions = PAPER_DECISIONS, pic
               <button className="h-9 w-fit rounded-[6px] bg-ax-text px-3 text-[13px] font-semibold text-ax-on-strong disabled:opacity-50" disabled={locked || busy} type="button" onClick={() => setEditing(true)}>Type it in</button>
             </div>
           )}
+          {splitting && !editing && <SplitPanel busy={busy} question={question} onCancel={() => setSplitting(false)} onSplit={(groups) => reshape(() => onSplit(question.id, groups))} />}
           {editing ? (
             <Editor busy={busy} essay={essay} question={question} onCancel={() => { setEditing(false); setProblem("") }} onSave={change} />
           ) : essay ? (
@@ -411,6 +521,12 @@ function PaperQuestionCard({ batchId, question, decisions = PAPER_DECISIONS, pic
             ) : (
               <>
                 {!editing && <button className={cn(LINK, "inline-flex items-center gap-1")} disabled={locked || busy} type="button" onClick={() => setEditing(true)}><Pencil className="size-3" />Edit question</button>}
+                {question.can_split && !editing && !splitting && (
+                  <button className={cn(LINK, "inline-flex items-center gap-1")} disabled={locked || busy || answer === "running"} type="button" onClick={() => setSplitting(true)}><Scissors className="size-3" />Split into separate questions</button>
+                )}
+                {question.joinable && (
+                  <button className={cn(LINK, "inline-flex items-center gap-1")} disabled={locked || busy} type="button" onClick={join}><Combine className="size-3" />Join question {question.paper_number || question.number} again</button>
+                )}
                 <button className={cn(LINK, "inline-flex items-center gap-1")} disabled={locked || busy} type="button" onClick={() => change({ route: essay ? "moderation" : "essay" })}>
                   <Send className="size-3" />{essay ? "Send to moderation instead (it is really a short answer question)" : "Send to the essay bank instead"}
                 </button>
@@ -428,6 +544,7 @@ function PaperQuestionCard({ batchId, question, decisions = PAPER_DECISIONS, pic
           job={job}
           locked={locked}
           question={question}
+          revisable={economics}
           saved={saved}
           onAnswered={onAnswered}
           onDecide={(change) => onDecide(question.id, change)}
