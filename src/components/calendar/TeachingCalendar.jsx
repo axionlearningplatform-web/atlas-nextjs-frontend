@@ -3,7 +3,7 @@
 /**
  * Teaching calendar: when each concept (Layer 3 tag) of a course is taught.
  *
- * The course's terms (3 in Year 11, 4 otherwise) x 10 weeks; week 10 is always exams. Concepts are dragged
+ * Each term ends with a reserved exam week. Concepts are dragged
  * from the tray on the right into a week, between weeks, or back to the tray. Faster for many at once:
  * click concepts to select them, then click a week. Every change saves straight away (one request per
  * change, in order) and can be undone with ⌘Z / Ctrl+Z.
@@ -12,6 +12,7 @@
  */
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 import {
   DndContext,
   DragOverlay,
@@ -287,6 +288,21 @@ function Tray({ data, layout, byId, colours, editable, selection, onSelect, quer
       else next.add(key)
       return next
     })
+  }
+
+  if (!data.concepts.length) {
+    return (
+      <aside className="rounded-2xl border border-dashed border-ax-line p-6">
+        <p className="text-[15px] text-ax-text">No concepts yet</p>
+        <p className="mt-2 text-[14px] text-ax-muted">
+          The calendar is filled with Layer 3 tags. Add them in{" "}
+          <Link href={`/subjects/${data.course.slug}/tags`} className="text-ax-peri-soft hover:text-ax-peri-4">
+            Syllabus tags
+          </Link>
+          .
+        </p>
+      </aside>
+    )
   }
 
   return (
