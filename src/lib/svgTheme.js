@@ -120,7 +120,21 @@ export function lightSvg(svg) {
 const cache = new Map()
 
 /** The SVG for the theme showing: unchanged in dark mode, converted (and remembered) in light. */
+/**
+ * An SVG with only a viewBox has no size of its own, so in a small flex box (an essay card) it can shrink to
+ * nothing. Its viewBox gives it one, as the scene renderer's own drawings have. SVGs imported before
+ * services/svg_import.py kept a size need this.
+ */
+export function sizedSvg(svg) {
+  const open = String(svg || "").match(/^\s*<svg\b[^>]*>/)
+  if (!open || /\swidth\s*=/.test(open[0])) return svg
+  const box = open[0].match(/viewBox\s*=\s*["']\s*[-\d.e]+[\s,]+[-\d.e]+[\s,]+([\d.e]+)[\s,]+([\d.e]+)\s*["']/i)
+  if (!box) return svg
+  return svg.replace(open[0], open[0].replace(/^(\s*<svg\b)/, `$1 width="${box[1]}" height="${box[2]}"`))
+}
+
 export function themedSvg(svg, dark) {
+  svg = sizedSvg(svg)
   if (dark || !svg) return svg
   let out = cache.get(svg)
   if (out === undefined) {
