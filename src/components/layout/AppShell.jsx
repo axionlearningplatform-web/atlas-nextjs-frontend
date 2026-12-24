@@ -12,6 +12,7 @@ import {
   ChevronsUpDown,
   ClipboardCheck,
   ClipboardList,
+  CircleDollarSign,
   FileCode2,
   Database,
   Home,
@@ -475,7 +476,7 @@ function SubjectAuthoringNav({ base, slug, pathname, collapsed, canModerate }) {
 }
 
 // Running the course: its syllabus, when it is taught, and what is posted to it.
-function SubjectAdminNav({ base, pathname, collapsed, announcements, syllabus }) {
+function SubjectAdminNav({ base, pathname, collapsed, announcements, syllabus, costs }) {
   return (
     <>
       <NavHeading collapsed={collapsed}>Admin</NavHeading>
@@ -487,6 +488,9 @@ function SubjectAdminNav({ base, pathname, collapsed, announcements, syllabus })
       )}
       {announcements && (
         <NavItem href={`${base}/announcements`} icon={Megaphone} label="Announcements" active={pathname === `${base}/announcements`} collapsed={collapsed} />
+      )}
+      {costs && (
+        <NavItem href={`${base}/costs`} icon={CircleDollarSign} label="AI costs" active={pathname === `${base}/costs`} collapsed={collapsed} />
       )}
     </>
   )
@@ -674,6 +678,7 @@ export default function AppShell({ children }) {
               collapsed={collapsed}
               announcements={Boolean(hub)}
               syllabus={canUseQuestionBank}
+              costs={canModerate}
             />
           )}
           {slug && canUseQuestionBank && hasBookletSolutions(slug) && (
