@@ -6,6 +6,7 @@
 import { renderScene } from "../services/ai/svgScene/renderer.js"
 
 import { EMPTY_DECISIONS, isSettled } from "./bookletImport.js"
+import { placedDiagramIds } from "./questionText.js"
 
 const OFFICIAL = new Set(["hsc", "nesa"])
 
@@ -155,7 +156,18 @@ export function splitName(labels) {
 /** Where a split starts a new question unless the teacher says otherwise: at each new letter, so (b)(i) and (b)(ii) stay together. */
 export const defaultStarts = (parts) => parts.map((part, index) => index === 0 || letterOf(part.label) !== letterOf(parts[index - 1].label))
 
-/** The questions a split makes: [{labels, marks, name}]. */
+/**
+ * The labels of a split question's parts, as the server gives them (questions/paper_split.py): the subparts of
+ * one letter keep (i), (ii); several letters are lettered again from (a) and keep their subparts.
+ */
+export function splitLabels(labels) {
+  if (labels.length === 1) return [""]
+  const letters = [...new Set(labels.map(letterOf))]
+  if (letters.length === 1) return labels.map((label) => label.slice(label.indexOf("(") + 1, -1))
+  return labels.map((label) => "abcdefgh"[letters.indexOf(letterOf(label))] + label.slice(letterOf(label).length))
+}
+
+/** The questions a split makes: [{labels, marks, name, parts}], parts as the new question names them. */
 export function splitGroups(parts, starts) {
   const groups = []
   parts.forEach((part, index) => {
@@ -163,7 +175,28 @@ export function splitGroups(parts, starts) {
     groups.at(-1).labels.push(part.label)
     groups.at(-1).marks += Number(part.marks) || 0
   })
-  return groups.map((group) => ({ ...group, name: splitName(group.labels) }))
+  return groups.map((group) => ({ ...group, name: splitName(group.labels), parts: splitLabels(group.labels).filter(Boolean).map(partName) }))
+}
+
+/**
+ * How a part sits under its letter: "a(ii)" -> {letter: "a", sub: "(ii)", first} with `first` when it is the
+ * first of its letter (where the words of (a) are shown). A part without subparts has no sub.
+ */
+export function partPlace(parts, index) {
+  const label = parts[index].label
+  if (!label.includes("(")) return { letter: label, sub: "", first: true }
+  const letter = letterOf(label)
+  return { letter, sub: label.slice(label.indexOf("(")), first: index === 0 || letterOf(parts[index - 1].label) !== letter }
+}
+
+/**
+ * The diagrams of a part that go with its lead (the words of (a) above (i)): those the lead places, and those
+ * neither text places, as the server reads them (services/paper_import/mapping.py lead_visual_ids).
+ */
+export function leadVisualIds(part) {
+  if (!String(part?.lead || "").trim()) return new Set()
+  const inText = new Set(placedDiagramIds(part.text))
+  return new Set((part.visuals || []).map((visual) => String(visual.id)).filter((id) => !inText.has(id)))
 }
 
 /**
