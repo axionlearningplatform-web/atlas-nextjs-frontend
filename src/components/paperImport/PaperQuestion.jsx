@@ -10,7 +10,7 @@ import { ScrapeSubject, SolutionPanel } from "@/components/bookletImport/Solutio
 import { Guidelines } from "@/components/paperImport/Guidelines"
 import { PaperVisual } from "@/components/paperImport/PaperVisual"
 import { answerLabel, isSettled, plural } from "@/lib/bookletImport"
-import { defaultStarts, drawScene, essayPieces, hasGuide, isDrawn, isEssayRoute, movePiece, PAPER_DECISIONS, partName, pictureData, pictureUrl, splitGroups, STARTER_SCENE } from "@/lib/paperImport"
+import { defaultStarts, drawScene, essayPieces, hasGuide, isDrawn, isEssayRoute, leadVisualIds, movePiece, PAPER_DECISIONS, partName, partPlace, pictureData, pictureUrl, splitGroups, STARTER_SCENE } from "@/lib/paperImport"
 import { themedSvg, useDarkTheme } from "@/lib/theme"
 import { optionTextFromCells, placeDiagramInText, placedDiagramIds, unplaceDiagram, unplacedVisuals, withoutDiagramLines } from "@/lib/questionText"
 import { cn } from "@/lib/utils"
@@ -44,8 +44,11 @@ function OfficialGuide({ guide, title = "Marking guidelines from the paper" }) {
 /** Everything typed in one go: question text, parts and options. Marks and the answer change in place. */
 const PART_LABELS = "abcdefgh"
 
-/** The label after the last part: a, b, c ... */
+const ROMANS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"]
+
+/** The label after the last part: a, b, c ..., or i, ii, iii ... in a question split off as (a). */
 function nextLabel(parts) {
+  if (parts.length && parts.every((part) => ROMANS.includes(part.label))) return ROMANS.find((roman) => !parts.some((part) => part.label === roman)) || ""
   const used = new Set(parts.map((part) => part.label.split("(")[0]))
   return [...PART_LABELS].find((letter) => !used.has(letter)) || ""
 }
@@ -54,13 +57,13 @@ function nextLabel(parts) {
 const diagramName = (visual) => `Diagram ${String(visual.id).split("-d").pop()}`
 
 /** Buttons that put a diagram's line where the cursor is in the text above, or take it out again. */
-function Placement({ text, visuals, cursor, onChange }) {
+function Placement({ text, visuals, cursor, onChange, after = "after the text" }) {
   if (!visuals?.length) return null
   const placed = new Set(placedDiagramIds(text))
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
       {visuals.map((visual) => (placed.has(visual.id) ? (
-        <button className={LINK} key={visual.id} type="button" onClick={() => onChange(unplaceDiagram(text, visual.id))}>Show {diagramName(visual)} after the text</button>
+        <button className={LINK} key={visual.id} type="button" onClick={() => onChange(unplaceDiagram(text, visual.id))}>Show {diagramName(visual)} {after}</button>
       ) : (
         <button className={LINK} key={visual.id} type="button" onClick={() => onChange(placeDiagramInText(text, visual.id, cursor))}>Put {diagramName(visual)} at the cursor</button>
       )))}
@@ -108,6 +111,12 @@ function Editor({ question, essay, busy, onSave, onCancel }) {
     onSave(changes)
   }
 
+  /** A diagram has one place: putting it in the words of (a) takes it out of the part's own text, and back. */
+  function setPartText(index, key, value) {
+    const other = key === "lead" ? "text" : "lead"
+    setParts(parts.map((p, i) => (i === index ? { ...p, [key]: value, [other]: placedDiagramIds(value).reduce((rest, id) => (placedDiagramIds(rest).includes(id) ? unplaceDiagram(rest, id) : rest), p[other]) } : p)))
+  }
+
   function removePart(index) {
     const part = parts[index]
     if (!part.isNew) setRemoved([...removed, part.label])
@@ -124,20 +133,32 @@ function Editor({ question, essay, busy, onSave, onCancel }) {
         </span>
       </label>
       {!essay && <Placement cursor={cursors.stem} text={text} visuals={question.stem.visuals} onChange={setText} />}
-      {parts.map((part, index) => (
+      {parts.map((part, index) => {
+        const place = partPlace(parts, index)
+        // The words of (a) above (i) and (ii), with (a)'s diagram: stored on (i), edited as (a).
+        const lead = (place.sub && place.first) || part.lead
+        return (
         <div className="grid gap-1.5" key={part.label}>
+          {lead && (
+            <>
+              <span className="text-[12.5px] text-ax-text-2">Part ({place.letter}), above {place.sub || `(${part.label})`}{place.sub ? " and the parts after it" : ""}</span>
+              <textarea className={cn(FIELD, "min-h-[70px]")} placeholder="The words of the part before its first question, if any" value={part.lead} onChange={(event) => setPartText(index, "lead", event.target.value)} onClick={track(`${part.label}-lead`)} onKeyUp={track(`${part.label}-lead`)} onSelect={track(`${part.label}-lead`)} />
+              <Placement after={`after the words of (${place.letter})`} cursor={cursors[`${part.label}-lead`]} text={part.lead} visuals={part.visuals} onChange={(value) => setPartText(index, "lead", value)} />
+            </>
+          )}
           <div className="flex items-center gap-3">
-            <span className="text-[12.5px] text-ax-text-2">Part ({part.label})</span>
+            <span className="text-[12.5px] text-ax-text-2">Part {partName(part.label)}</span>
             <label className="ml-auto flex items-center gap-2 text-[12px] text-ax-muted">
               <input className={cn(FIELD, "h-8 w-16 py-0 text-center")} inputMode="numeric" min="1" type="number" value={part.marks} onChange={(event) => setParts(parts.map((p, i) => (i === index ? { ...p, marks: event.target.value } : p)))} />
               marks
             </label>
             <button aria-label={`Remove part (${part.label})`} className="flex size-8 items-center justify-center rounded-[6px] text-ax-muted hover:text-ax-bad-soft" type="button" onClick={() => removePart(index)}><X className="size-4" /></button>
           </div>
-          <textarea className={cn(FIELD, "min-h-[70px]")} value={part.text} onChange={(event) => setParts(parts.map((p, i) => (i === index ? { ...p, text: event.target.value } : p)))} onClick={track(part.label)} onKeyUp={track(part.label)} onSelect={track(part.label)} />
-          <Placement cursor={cursors[part.label]} text={part.text} visuals={part.visuals} onChange={(value) => setParts(parts.map((p, i) => (i === index ? { ...p, text: value } : p)))} />
+          <textarea className={cn(FIELD, "min-h-[70px]")} value={part.text} onChange={(event) => setPartText(index, "text", event.target.value)} onClick={track(part.label)} onKeyUp={track(part.label)} onSelect={track(part.label)} />
+          <Placement after={part.lead.trim() ? `under the words of (${place.letter})` : "after the text"} cursor={cursors[part.label]} text={part.text} visuals={part.visuals} onChange={(value) => setPartText(index, "text", value)} />
         </div>
-      ))}
+        )
+      })}
       {canHaveParts && label && (
         <button className={cn(LINK, "inline-flex w-fit items-center gap-1")} type="button" onClick={() => setParts([...parts, { label, lead: "", text: "", marks: "", isNew: true }])}>
           <Plus className="size-3.5" />Add part ({label})
@@ -288,20 +309,33 @@ function SplitPanel({ question, busy, onSplit, onCancel }) {
         <p className="mt-1 text-[12.5px] text-ax-text-2">Answers already written for each part move with it. You can join them again until one is sent.</p>
       </div>
       <div className="grid gap-1.5">
-        {parts.map((part, index) => (
-          <label className="flex items-center gap-3 text-[13px] text-ax-text-d" key={part.label}>
-            <input checked={index === 0 || starts[index]} className="size-3.5 accent-ax-peri" disabled={index === 0} type="checkbox" onChange={(event) => setStarts(starts.map((value, i) => (i === index ? event.target.checked : value)))} />
-            <span className="w-14 shrink-0 font-semibold">{partName(part.label)}</span>
-            <span className="min-w-0 flex-1 truncate text-ax-muted">{withoutDiagramLines(part.text).replace(/\s+/g, " ").trim()}</span>
-            <span className="shrink-0 text-[12px] text-ax-muted">{index === 0 ? "First question" : starts[index] ? "Starts a new question" : "With the part above"}</span>
-          </label>
-        ))}
+        {parts.map((part, index) => {
+          const place = partPlace(parts, index)
+          const lead = withoutDiagramLines(part.lead || "").replace(/\s+/g, " ").trim()
+          return (
+            <div className="grid gap-1.5" key={part.label}>
+              {place.sub && place.first && (
+                <div className="flex items-center gap-3 text-[13px] text-ax-text-d">
+                  <span className="size-3.5 shrink-0" />
+                  <span className="w-14 shrink-0 font-semibold">({place.letter})</span>
+                  <span className="min-w-0 flex-1 truncate text-ax-muted">{lead}</span>
+                </div>
+              )}
+              <label className="flex items-center gap-3 text-[13px] text-ax-text-d">
+                <input checked={index === 0 || starts[index]} className="size-3.5 accent-ax-peri" disabled={index === 0} type="checkbox" onChange={(event) => setStarts(starts.map((value, i) => (i === index ? event.target.checked : value)))} />
+                <span className={cn("w-14 shrink-0 font-semibold", place.sub && "pl-5")}>{place.sub || partName(part.label)}</span>
+                <span className="min-w-0 flex-1 truncate text-ax-muted">{withoutDiagramLines(part.text).replace(/\s+/g, " ").trim()}</span>
+                <span className="shrink-0 text-[12px] text-ax-muted">{index === 0 ? "First question" : starts[index] ? "Starts a new question" : "With the part above"}</span>
+              </label>
+            </div>
+          )
+        })}
       </div>
       <div className="grid gap-2 border-t border-ax-line/45 pt-3">
         {groups.map((group, index) => (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]" key={group.labels[0]}>
             <span className="font-semibold text-ax-text">Question {number}{group.name}</span>
-            <span className="text-ax-muted">{group.labels.length > 1 ? `parts ${group.labels.map(partName).join(", ")}, ` : ""}{plural(group.marks, "mark")}</span>
+            <span className="text-ax-muted">{group.parts.length ? `parts ${group.parts.join(", ")}, ` : ""}{plural(group.marks, "mark")}</span>
             {hasStem && (
               <label className="inline-flex items-center gap-2 text-[12.5px] text-ax-text-2">
                 <input checked={withStem(group, index)} className="size-3.5 accent-ax-peri" type="checkbox" onChange={(event) => setStems({ ...stems, [group.labels[0]]: event.target.checked })} />
@@ -568,21 +602,36 @@ function PaperQuestionCard({ batchId, question, decisions = PAPER_DECISIONS, pic
               {visualsFor(unplacedVisuals(question.stem.visuals, question.stem.text))}
               {addTo("stem")}
               {question.type === "mcq" && <Options locked={locked || Boolean(sent) || busy} question={question} onAnswer={(letter) => change({ answer: letter })} />}
-              {question.parts.map((part) => (
-                <div className="grid gap-1 border-t border-ax-line/40 pt-3" key={part.label}>
-                  {part.lead && <PlacedText renderText={(value) => <Text value={value} />} renderVisual={(visual) => visualsFor([visual])} text={part.lead} visuals={part.visuals} />}
-                  <div className="flex items-start gap-3">
-                    <span className="pt-1 text-[14px] font-semibold text-ax-text-d">({part.label})</span>
-                    <div className="min-w-0 flex-1"><PlacedText renderText={(value) => <Text value={value} />} renderVisual={(visual) => visualsFor([visual])} text={part.text} visuals={part.visuals} /></div>
-                    <span className={cn("shrink-0 pt-1 text-[12px]", part.marks ? "text-ax-muted" : "text-ax-cream")}>
-                      {part.marks ? `${plural(part.marks, "mark")}${part.marks_from ? " (from the guidelines)" : ""}` : "No marks: edit to add them"}
-                    </span>
+              {question.parts.map((part, index) => {
+                // (a)(i), (a)(ii): the words of (a) under "(a)", then (i) and (ii) set in below it, as in the paper.
+                const place = partPlace(question.parts, index)
+                const waiting = unplacedVisuals(part.visuals, part.lead, part.text)
+                const underLead = leadVisualIds(part)
+                const showLetter = place.sub && place.first
+                return (
+                  <div className={cn("grid gap-1", place.sub && !place.first ? "pt-2" : "border-t border-ax-line/40 pt-3")} key={part.label}>
+                    {(showLetter || part.lead) && (
+                      <div className="flex items-start gap-3">
+                        {showLetter && <span className="pt-1 text-[14px] font-semibold text-ax-text-d">({place.letter})</span>}
+                        <div className="min-w-0 flex-1"><PlacedText renderText={(value) => <Text value={value} />} renderVisual={(visual) => visualsFor([visual])} text={part.lead} visuals={part.visuals} /></div>
+                      </div>
+                    )}
+                    {visualsFor(waiting.filter((visual) => underLead.has(String(visual.id))))}
+                    <div className={cn("flex items-start gap-3", place.sub && "pl-8")}>
+                      <span className="pt-1 text-[14px] font-semibold text-ax-text-d">{place.sub || `(${part.label})`}</span>
+                      <div className="min-w-0 flex-1"><PlacedText renderText={(value) => <Text value={value} />} renderVisual={(visual) => visualsFor([visual])} text={part.text} visuals={part.visuals} /></div>
+                      <span className={cn("shrink-0 pt-1 text-[12px]", part.marks ? "text-ax-muted" : "text-ax-cream")}>
+                        {part.marks ? `${plural(part.marks, "mark")}${part.marks_from ? " (from the guidelines)" : ""}` : "No marks: edit to add them"}
+                      </span>
+                    </div>
+                    <div className={cn("grid gap-1", place.sub && "pl-8")}>
+                      {visualsFor(waiting.filter((visual) => !underLead.has(String(visual.id))))}
+                      {addTo(part.label)}
+                      <OfficialGuide guide={part.official} />
+                    </div>
                   </div>
-                  {visualsFor(unplacedVisuals(part.visuals, part.lead, part.text))}
-                  {addTo(part.label)}
-                  <OfficialGuide guide={part.official} />
-                </div>
-              ))}
+                )
+              })}
             </>
           )}
           {!editing && <OfficialGuide guide={question.official} />}
