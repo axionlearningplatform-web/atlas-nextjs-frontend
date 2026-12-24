@@ -17,6 +17,7 @@ import { PreviewExpandButton, PreviewPanel } from "@/components/questionEditor/p
 import { MarkdownMath } from "@/components/MarkdownMath"
 import { AnswerPreview } from "@/components/WorkedSolution"
 import { QuestionEditor } from "@/components/question-editor"
+import { DifficultyPanel } from "@/components/questionEditor/DifficultyPanel"
 import { useAuth } from "@/components/authProvider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -364,6 +365,8 @@ export default function SubjectModerationPage() {
           </p>
           <h1 className="mt-3 text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-ax-text">Moderation</h1>
         </div>
+
+        {lockedSubject.difficulty_standard && <DifficultyPanel subjectId={subjectId} />}
 
         {questionsLoading && (
           <p className="text-sm text-ax-muted-3">Loading questions…</p>

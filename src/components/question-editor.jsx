@@ -232,6 +232,37 @@ function LevelSegmentedControl({ value, onChange }) {
   )
 }
 
+const LEVEL_NAMES = Object.fromEntries(levelOptions.map((option) => [option.value, option.label]))
+
+/** For authors in a course with a difficulty standard: the level is not theirs to choose. */
+function LevelFromStandard({ difficulty, level }) {
+  const decided = difficulty?.set_by === "standard" || difficulty?.set_by === "moderator"
+  return (
+    <p className="rounded-lg border border-ax-line bg-ax-sidebar px-3 py-2 text-[12.5px] leading-relaxed text-ax-text-2">
+      {decided
+        ? <><span className="font-semibold text-ax-text">{LEVEL_NAMES[level] || "Exam Practice"}</span>, set {difficulty.set_by === "moderator" ? "by a moderator" : "by the Atlas difficulty standard"}.</>
+        : "Set by the Atlas difficulty standard when the question enters moderation, so every question in this course is levelled the same way."}
+    </p>
+  )
+}
+
+/** For moderators: how the level was decided, so a change is made knowing what the standard said. */
+function LevelNote({ difficulty, changed }) {
+  if (!difficulty) return null
+  const reason = difficulty.reason ? ` ${difficulty.reason}` : ""
+  let text
+  if (changed) text = `Your choice will replace the level${difficulty.said ? ` the standard set (${difficulty.said_name})` : ""} and is kept.`
+  else if (difficulty.checking) text = "Being checked against the Atlas difficulty standard."
+  else if (difficulty.set_by === "standard") text = `Set by the Atlas difficulty standard.${reason}`
+  else if (difficulty.set_by === "moderator") text = difficulty.said ? `Changed by a moderator. The standard said ${difficulty.said_name}.${reason}` : "Set by a moderator."
+  else text = difficulty.error ? `Not checked against the standard yet: ${difficulty.error}` : "Not checked against the Atlas difficulty standard yet."
+  return (
+    <p className={cn("mt-2 text-[12px] leading-relaxed", difficulty.set_by === "standard" && !changed ? "text-ax-peri-soft" : "text-ax-muted")}>
+      {text}
+    </p>
+  )
+}
+
 function SampleSolutionEditor({
   value,
   onChange,
@@ -814,6 +845,8 @@ export function QuestionEditor({
   const [marks, setMarks] = useState("1")
   const [questionType, setQuestionType] = useState("saq")
   const [level, setLevel] = useState("exam_practice")
+  // In a course with a difficulty standard only a moderator changes the level, and only on purpose.
+  const [levelChanged, setLevelChanged] = useState(false)
   const [questionText, setQuestionText] = useState("")
   const [sampleSolution, setSampleSolution] = useState("")
   const [tikzCode, setTikzCode] = useState("")
@@ -827,6 +860,10 @@ export function QuestionEditor({
   const [voiceEnabled, setVoiceEnabled] = useState(false)
   const [voiceGuidance, setVoiceGuidance] = useState("")
   const [aiTagging, setAiTagging] = useState(null)
+  const course = lockedSubject || subjects.find((item) => String(item.id) === String(subjectId))
+  const standardCourse = Boolean(course?.difficulty_standard)
+  // Moderators (the full tagging view) may change a level the standard set; authors never choose one.
+  const canOverrideLevel = taggingMode === "full" && Boolean(initialData)
   const [suggestionsApplied, setSuggestionsApplied] = useState(false)
   const [rootMarkingCriteria, setRootMarkingCriteria] = useState(() => syncCriteria(1))
   const [solutionVisuals, setSolutionVisuals] = useState([])
@@ -872,6 +909,7 @@ export function QuestionEditor({
     setMarks(String(initialData.marks || "1"))
     setQuestionType(initialData.question_type === "mcq" ? "mcq" : "saq")
     setLevel(initialData.level || "exam_practice")
+    setLevelChanged(false)
     setQuestionText(initialData.question_text || "")
     setSampleSolution(initialData.sample_solution || "")
     const incomingTikzVisuals = initialData.stem_tikz_visuals?.length
@@ -999,6 +1037,7 @@ export function QuestionEditor({
       marks: effectiveMarks,
       question_type: questionType,
       level,
+      level_override: levelChanged,
       question_text: questionText,
       latex: "",
       graph: "",
@@ -1177,7 +1216,7 @@ export function QuestionEditor({
     lastDraftPayloadRef.current = nextPayloadKey
     onDraftChange(nextPayload)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialData, subject, subjectId, marks, questionType, level, questionText, sampleSolution, tikzCode, diagramSvg, tikzVisuals, importSource, parts, attachments, tagIds, voiceEnabled, voiceGuidance, solutions, tags, rootMarkingCriteria, solutionVisuals, mcqOptions, mcqColumns, correctOption, shuffleOptions, explanation])
+  }, [initialData, subject, subjectId, marks, questionType, level, levelChanged, questionText, sampleSolution, tikzCode, diagramSvg, tikzVisuals, importSource, parts, attachments, tagIds, voiceEnabled, voiceGuidance, solutions, tags, rootMarkingCriteria, solutionVisuals, mcqOptions, mcqColumns, correctOption, shuffleOptions, explanation])
 
   return (
     <div className={cn("grid gap-8", !hidePreview && !previewWide && "lg:grid-cols-2")}>
@@ -1340,13 +1379,21 @@ export function QuestionEditor({
                   <FieldLabel className="text-[12.5px] font-medium text-ax-muted">
                     Level
                   </FieldLabel>
-                  <LevelSegmentedControl
-                    value={level}
-                    onChange={(value) => {
-                      setLevel(value)
-                      if (validationMessage) setValidationMessage("")
-                    }}
-                  />
+                  {standardCourse && !canOverrideLevel ? (
+                    <LevelFromStandard difficulty={initialData?.difficulty} level={initialData ? level : ""} />
+                  ) : (
+                    <>
+                      <LevelSegmentedControl
+                        value={level}
+                        onChange={(value) => {
+                          setLevel(value)
+                          if (standardCourse) setLevelChanged(value !== (initialData?.level || "exam_practice"))
+                          if (validationMessage) setValidationMessage("")
+                        }}
+                      />
+                      {standardCourse && <LevelNote difficulty={initialData?.difficulty} changed={levelChanged} />}
+                    </>
+                  )}
                 </Field>
 
                 <Field>
