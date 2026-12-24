@@ -612,6 +612,12 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
     setAi((a) => ({ ...a, proposal: null, showBefore: false, instruction: "", notice: proposal.notes.length ? proposal.notes.join(" ") : "" }))
   }
 
+  // Done keeps what the canvas shows: an AI suggestion on screen counts as accepted (Reject is the way to drop it).
+  function finish() {
+    if (ai.proposal && !ai.showBefore) acceptProposal()
+    onDone()
+  }
+
   // ------------------------------------------------------------ overlay geometry
   const strokeW = 1.25 * scale
   const handleR = HANDLE_PX * scale
@@ -662,7 +668,7 @@ export function DiagramEditor({ history, onHistory, onDone, onDiscard, subjectId
           <button type="button" onClick={onDiscard} className="inline-flex h-9 items-center rounded-full border border-ax-line/70 px-3 text-[12px] text-ax-text-2 hover:text-ax-bad-soft">
             Discard changes
           </button>
-          <button type="button" onClick={onDone} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ax-peri/60 bg-ax-peri/15 px-4 text-[12px] font-semibold text-ax-peri-4 hover:bg-ax-peri/25">
+          <button type="button" onClick={finish} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ax-peri/60 bg-ax-peri/15 px-4 text-[12px] font-semibold text-ax-peri-4 hover:bg-ax-peri/25">
             <Check className="size-4" /> Done
           </button>
         </div>

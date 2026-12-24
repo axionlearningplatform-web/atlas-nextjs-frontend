@@ -45,27 +45,37 @@ export function PaperVisual({ batchId, visual, subjectId, locked, onChange }) {
   const original = picture ? pictureUrl(batchId, visual.id) : ""
   const what = visual.upload ? "screenshot" : visual.kind === "image" ? "picture" : added ? "SVG" : "diagram"
 
-  useEffect(() => () => {
-    // Leaving with a change not yet saved: save it now.
-    if (timer.current) {
-      clearTimeout(timer.current)
-      if (pending.current) onChange(pending.current)
-    }
-  }, [onChange])
+  // The latest onChange, for a save that happens after the render that scheduled it.
+  const save = useRef(onChange)
+  useEffect(() => { save.current = onChange })
+  const flush = useCallback(() => {
+    clearTimeout(timer.current)
+    timer.current = null
+    const change = pending.current
+    pending.current = null
+    if (change) save.current(change)
+  }, [])
+  // Leaving with a change not yet saved: save it now.
+  useEffect(() => flush, [flush])
 
   function apply(next) {
     setDraft((current) => ({ ...current, ...next }))
     if (!next.scene) return
     pending.current = { scene: next.scene, ...(next.alt_description ? { alt: next.alt_description } : {}) }
     clearTimeout(timer.current)
-    timer.current = setTimeout(() => {
-      timer.current = null
-      onChange(pending.current)
-      pending.current = null
-    }, 800)
+    timer.current = setTimeout(flush, 800)
   }
 
-  const shown = draft?.svg || svg
+  // Done saves what is waiting and keeps showing the edited diagram until the saved one comes back
+  // (a failed save brings the question back from the server, and the diagram with it).
+  function done() {
+    flush()
+    setEditing(false)
+    setDraft((current) => current && { ...current, base: visual.scene })
+  }
+
+  const active = editing || (draft && draft.base === visual.scene) ? draft : null
+  const shown = active?.svg || svg
   return (
     <div className="my-3 grid gap-2 rounded-[10px] border border-ax-line/55 bg-ax-sidebar p-3">
       {comparing ? (
@@ -101,7 +111,7 @@ export function PaperVisual({ batchId, visual, subjectId, locked, onChange }) {
           </button>
         )}
         {!editing && !added && (
-          <button className={TOOL} disabled={locked} type="button" onClick={() => setEditing(true)}>
+          <button className={TOOL} disabled={locked} type="button" onClick={() => { setDraft(null); setEditing(true) }}>
             {drawn ? <><PenLine className="size-3.5" />Edit diagram</> : <><Wand2 className="size-3.5" />Redraw as an editable diagram (AI)</>}
           </button>
         )}
@@ -134,10 +144,10 @@ export function PaperVisual({ batchId, visual, subjectId, locked, onChange }) {
             sourceName={picture ? `${visual.id}.jpg` : ""}
             sourceUrl={original}
             subjectId={subjectId}
-            visual={{ id: visual.id, kind: "svg", scene: draft?.scene || visual.scene || null, svg: shown, original_scene: draft?.original_scene || visual.original_scene || null, alt_description: visual.alt || "" }}
+            visual={{ id: visual.id, kind: "svg", scene: active?.scene || visual.scene || null, svg: shown, original_scene: active?.original_scene || visual.original_scene || null, alt_description: visual.alt || "" }}
             onApply={apply}
           />
-          <button className={`${TOOL} w-fit`} type="button" onClick={() => { setEditing(false); setDraft(null) }}>Done</button>
+          <button className={`${TOOL} w-fit`} type="button" onClick={done}>Done</button>
         </div>
       )}
     </div>
