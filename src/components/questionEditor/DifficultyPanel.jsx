@@ -10,8 +10,10 @@ import { cn } from "@/lib/utils"
 const money = (value) => (value < 0.01 && value > 0 ? `$${value.toFixed(4)}` : `$${(value || 0).toFixed(2)}`)
 
 /**
- * For the course coordinator of a course with a difficulty standard (Year 12 Economics): how the question bank's
- * levels stand, and one button that checks every question still at Exam Practice that was never checked.
+ * For the course coordinator of a course with a difficulty standard: how the question bank's levels stand, and one
+ * button that checks every question written before the standard (still at Exam Practice, or at a level the course
+ * no longer has, like Challenge in Year 10 Maths). Shown while the course offers that catch-up run, and elsewhere
+ * (Year 12 Economics, already caught up) only when old questions were left unchecked.
  */
 export function DifficultyPanel({ subjectId }) {
   const url = subjectId ? `/api/questions/difficulty/${subjectId}` : null
@@ -20,6 +22,8 @@ export function DifficultyPanel({ subjectId }) {
   const [problem, setProblem] = useState("")
   if (!data?.applies) return null
   const busy = starting || data.running
+  if (!data.catch_up && !data.left_over && !busy) return null
+  const relevel = data.relevel?.length ? ` or at ${data.relevel.join(", ")}` : ""
 
   async function start() {
     setStarting(true)
@@ -41,6 +45,7 @@ export function DifficultyPanel({ subjectId }) {
           <p className="flex items-center gap-2 text-[15px] font-semibold text-ax-text"><Gauge className="size-4 text-ax-peri-soft" />Difficulty standard</p>
           <p className="mt-1 max-w-[70ch] text-[12.5px] leading-relaxed text-ax-muted">
             Questions in this course get their level from the Atlas standard when they enter moderation, not from their author. You can still change a level here; your choice is kept.
+            {relevel ? ` This course has no ${data.relevel.join(", ")} level, so questions left there are levelled again.` : ""}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {data.levels.map((row) => (
@@ -50,7 +55,7 @@ export function DifficultyPanel({ subjectId }) {
             ))}
           </div>
           <p className="mt-2 text-[12.5px] text-ax-muted">
-            {data.checked} set by the standard · {data.overridden} changed by a moderator · {data.due} at Exam Practice not checked yet
+            {data.checked} set by the standard · {data.overridden} changed by a moderator · {data.due} at Exam Practice{relevel} not checked yet
             {data.spent > 0 ? ` · ${money(data.spent)} spent` : ""}
           </p>
           {data.failed > 0 && !busy && <p className="mt-1 text-[12.5px] text-ax-cream">{data.failed} could not be checked last time. Checking again tries them once more.</p>}

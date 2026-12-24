@@ -575,7 +575,7 @@ export default function QuestionTable() {
             active={Boolean(levelFilter)}
             label={LEVEL_FILTER_OPTIONS.find((opt) => opt.value === levelFilter)?.label || "Any level"}
             onChange={setLevelFilter}
-            options={LEVEL_FILTER_OPTIONS}
+            options={LEVEL_FILTER_OPTIONS.filter((opt) => !opt.value || !lockedSubject?.levels?.length || lockedSubject.levels.some((row) => row.value === opt.value))}
             value={levelFilter}
           />
         </div>

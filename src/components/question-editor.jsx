@@ -207,10 +207,16 @@ function QuestionTypeSwitch({ value, onChange }) {
   )
 }
 
-function LevelSegmentedControl({ value, onChange }) {
+/** The course's levels (Year 10 Maths has no Challenge); the question's own level stays shown if it is not one. */
+function courseLevelOptions(course, current) {
+  const allowed = course?.levels?.length ? new Set(course.levels.map((row) => row.value)) : null
+  return allowed ? levelOptions.filter((option) => allowed.has(option.value) || option.value === current) : levelOptions
+}
+
+function LevelSegmentedControl({ value, onChange, options = levelOptions }) {
   return (
     <div className="flex flex-wrap gap-1">
-      {levelOptions.map((option) => {
+      {options.map((option) => {
         const active = value === option.value
         return (
           <button
@@ -1384,6 +1390,7 @@ export function QuestionEditor({
                   ) : (
                     <>
                       <LevelSegmentedControl
+                        options={courseLevelOptions(course, initialData?.level)}
                         value={level}
                         onChange={(value) => {
                           setLevel(value)
