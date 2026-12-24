@@ -305,16 +305,17 @@ function SelectionChip({ children, onRemove, muted = false, subtle = false }) {
       onClick={onRemove}
       disabled={muted}
       className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors",
+        // A long topic name wraps inside the card instead of running past its edge.
+        "inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-[16px] border px-3 py-1 text-left text-[13px] leading-snug transition-colors",
         muted
           ? "cursor-default border-dashed border-ax-line text-ax-muted"
           : subtle
-            ? "h-7 border-ax-line text-ax-text-2 hover:border-ax-peri/50 hover:text-ax-text"
+            ? "min-h-7 border-ax-line text-ax-text-2 hover:border-ax-peri/50 hover:text-ax-text"
             : "border-ax-peri/40 bg-ax-peri/10 text-ax-peri-4 hover:border-ax-peri/70"
       )}
     >
-      <span>{children}</span>
-      {!muted && <X className={cn("size-3.5", subtle ? "text-ax-muted" : "text-ax-peri")} />}
+      <span className="min-w-0 break-words">{children}</span>
+      {!muted && <X className={cn("size-3.5 shrink-0", subtle ? "text-ax-muted" : "text-ax-peri")} />}
     </button>
   )
 }
@@ -457,7 +458,7 @@ function PracticeHome({ buckets, config, dataLoading, matches, onChange, onGener
             </FilterGroup>
           </div>
 
-          <aside className="rounded-2xl border border-ax-line bg-ax-surface p-7 lg:sticky lg:top-[88px]">
+          <aside className="min-w-0 rounded-2xl border border-ax-line bg-ax-surface p-7 lg:sticky lg:top-[88px]">
             <p className="text-[13.5px] text-ax-muted">Available questions</p>
             <p className="mt-1.5 text-[34px] leading-none tracking-[-0.01em] text-ax-text font-semibold">
               {dataLoading ? <Loader2 className="my-1.5 size-7 animate-spin text-ax-muted" /> : matches.length}
