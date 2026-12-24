@@ -439,7 +439,7 @@ function PracticeHome({ buckets, config, dataLoading, matches, onChange, onGener
 
             <FilterGroup label="Level" hint={config.level ? null : "Any level"}>
               <div className="flex flex-wrap gap-2">
-                {levelOptions.map((option) => (
+                {(subject?.levels?.length ? subject.levels.map((row) => row.label) : levelOptions).map((option) => (
                   <OptionButton key={option} active={config.level === option} onClick={() => onChange({ ...config, level: config.level === option ? "" : option })}>
                     {option}
                   </OptionButton>
