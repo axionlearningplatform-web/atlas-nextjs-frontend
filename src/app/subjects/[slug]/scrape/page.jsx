@@ -504,7 +504,7 @@ function BookletImport({ slug, paper = false }) {
       {importId && batch && (
         <ScrapeSubject.Provider value={subject?.id ?? null}>
           {batch.format === "paper"
-            ? <PaperPreview batch={batch} key={`${batch.id}-${batch.advanced?.status || ""}`} mutate={mutate} slug={slug} />
+            ? <PaperPreview batch={batch} key={batch.id} mutate={mutate} slug={slug} />
             : <Preview batch={batch} key={batch.id} mutate={mutate} slug={slug} />}
         </ScrapeSubject.Provider>
       )}

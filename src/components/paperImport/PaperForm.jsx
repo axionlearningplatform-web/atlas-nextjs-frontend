@@ -67,12 +67,9 @@ export function PaperForm({ subject, onDone }) {
   const [answersFile, setAnswersFile] = useState(null)
   const [answers, setAnswers] = useState("separate")
   const [source, setSource] = useState("")
-  const [advanced, setAdvanced] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const read = readSource(source)
-  // The server has the same rule (questions/advanced_scrape.available): Year 12 Economics only, for now.
-  const canAdvance = subject.year_level === 12
 
   function chooser(set) {
     return (next) => {
@@ -97,7 +94,6 @@ export function PaperForm({ subject, onDone }) {
     body.append("answers", answers)
     body.append("file", paper)
     if (answers === "separate") body.append("answers_file", answersFile)
-    if (canAdvance && advanced) body.append("advanced", "true")
     try {
       const response = await fetch("/api/questions/papers/", { method: "POST", body, credentials: "include" })
       const data = await response.json().catch(() => ({}))
@@ -156,29 +152,13 @@ export function PaperForm({ subject, onDone }) {
         <FilePick busy={busy} file={answersFile} id="answers-pdf" label="Answers or marking guidelines" onChoose={chooser(setAnswersFile)} onClear={() => setAnswersFile(null)} />
       )}
 
-      {canAdvance && (
-        <label className="flex cursor-pointer items-start gap-3 rounded-[8px] border border-ax-line/55 px-4 py-3 transition-colors has-checked:border-ax-peri/55 has-checked:bg-ax-peri/[0.07]">
-          <input checked={advanced} className="mt-1 accent-ax-peri" disabled={busy} type="checkbox" onChange={(event) => setAdvanced(event.target.checked)} />
-          <span>
-            <span className="block text-[14px] text-ax-text">Advanced scrape</span>
-            <span className="mt-0.5 block text-[12.5px] text-ax-muted">
-              AI compares every question page with what was read and fixes it, redraws diagrams, splits short answer questions and writes every answer. It runs on the server, often for 10 to 30 minutes, and usually costs under a dollar per paper (answers included).
-            </span>
-          </span>
-        </label>
-      )}
-
       {error && <p className="rounded-[6px] border border-ax-bad/25 bg-ax-bad/10 px-4 py-3 text-[13px] text-ax-bad-pale" role="alert">{error}</p>}
 
       <Button className="h-11 w-fit rounded-[6px] bg-ax-text px-6 text-[14px] font-semibold text-ax-on-strong hover:bg-ax-text" disabled={!ready || busy} type="submit">
         {busy && <Loader2 className="size-4 animate-spin" />}
-        {busy ? "Reading the paper…" : advanced && canAdvance ? "Read and check paper" : "Read paper"}
+        {busy ? "Reading the paper…" : "Read paper"}
       </Button>
-      <p className="-mt-3 text-[12px] text-ax-muted">
-        {advanced && canAdvance
-          ? "The check runs on the server: you can leave the page and come back. Nothing is created until you send it."
-          : "Free: the paper is read without AI. Nothing is created until you send it."}
-      </p>
+      <p className="-mt-3 text-[12px] text-ax-muted">Free: the paper is read without AI. Nothing is created until you send it.</p>
     </form>
   )
 }

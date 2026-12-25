@@ -580,14 +580,6 @@ function PaperQuestionCard({ batchId, question, decisions = PAPER_DECISIONS, pic
             </label>
           ))}
 
-          {question.checked_notes?.length > 0 && !sent && (
-            <div className="rounded-[8px] border border-ax-line/55 bg-ax-tint/[0.03] px-4 py-3">
-              <p className="text-[12px] font-medium text-ax-text-2">Checked against the paper</p>
-              <ul className="mt-1.5 grid gap-1 text-[12.5px] text-ax-muted">
-                {question.checked_notes.map((note) => <li className="flex gap-2" key={note}><span aria-hidden className="mt-[7px] size-1 shrink-0 rounded-full bg-ax-peri-soft" />{note}</li>)}
-              </ul>
-            </div>
-          )}
           {question.placeholder && empty && !editing && !sent && (
             <div className="grid gap-2 rounded-[8px] border border-dashed border-ax-cream/30 px-4 py-3">
               <p className="text-[13px] text-ax-cream">{(question.checks || []).find((check) => check.id === "missing")?.message || "This question could not be read from the PDF, often because it is a picture. Type it in, or add a screenshot of it."}</p>

@@ -272,7 +272,7 @@ function Pipelines({ lines }) {
         <div>
           <h2 className="text-[17px] font-semibold text-ax-text">Standard and advanced scrapes</h2>
           <p className="mt-1 max-w-[70ch] text-[13px] text-ax-muted">
-            Past papers imported in this period. Advanced scrapes check every page with AI, redraw diagrams and write every answer before a teacher looks. Imports from before advanced scrapes count as standard.
+            Past papers imported in this period. The advanced scrape (AI checking and redrawing every paper) was tried in December 2026 and removed; its runs stay here for comparison.
           </p>
         </div>
       </div>
