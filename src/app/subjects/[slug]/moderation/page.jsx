@@ -18,6 +18,7 @@ import { MarkdownMath } from "@/components/MarkdownMath"
 import { AnswerPreview } from "@/components/WorkedSolution"
 import { QuestionEditor } from "@/components/question-editor"
 import { DifficultyPanel } from "@/components/questionEditor/DifficultyPanel"
+import { BulkTaggingPanel } from "@/components/questionEditor/BulkTaggingPanel"
 import { useAuth } from "@/components/authProvider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -367,6 +368,7 @@ export default function SubjectModerationPage() {
         </div>
 
         {lockedSubject.difficulty_standard && <DifficultyPanel subjectId={subjectId} />}
+        <BulkTaggingPanel subjectId={subjectId} onFinished={mutateQuestions} />
 
         {questionsLoading && (
           <p className="text-sm text-ax-muted-3">Loading questions…</p>
