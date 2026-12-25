@@ -14,7 +14,10 @@ export function AiUsage({ usage }) {
     ["Input read from cache", count(usage.cached_tokens)],
     ["Output", count(usage.output_tokens)],
     ["Cost", money(usage.cost)],
-    ...(redraws ? [["Answers and marking criteria", money(usage.answer_cost)], ["Diagrams redrawn", money(usage.diagram_cost)]] : []),
+    ...(redraws || usage.check_cost ? [["Answers and marking criteria", money(usage.answer_cost)]] : []),
+    ...(redraws ? [["Diagrams redrawn", money(usage.diagram_cost)]] : []),
+    // An advanced scrape: checking every page and redrawing its diagrams.
+    ...(usage.check_cost ? [["Advanced scrape checks", money(usage.check_cost)]] : []),
     ...(usage.questions ? [["Average answer per question", money((usage.answer_cost ?? usage.cost) / usage.questions)]] : []),
   ]
   return (
@@ -30,7 +33,7 @@ export function AiUsage({ usage }) {
       </dl>
       <p className="mt-4 max-w-[70ch] text-[13px] text-ax-muted">
         {usage.calls
-          ? `${usage.questions ? `${plural(usage.questions, "question")} answered with ${plural(answerCalls, "request")} to ${usage.model}, including repairs and retries.` : ""}${redraws ? ` ${plural(redraws, "diagram step")} with AI (reconstructing, checking and improving).` : ""}`
+          ? `${usage.questions ? `${plural(usage.questions, "question")} answered with ${plural(answerCalls, "request")} to ${usage.model}, including repairs and retries.` : ""}${redraws ? ` ${plural(redraws, "diagram step")} with AI (reconstructing, checking and improving).` : ""}${usage.check_calls ? ` ${plural(usage.check_calls, "request")} for the advanced scrape.` : ""}`
           : "No tokens used yet."}
         {usage.unmetered_calls > 0 && ` ${plural(usage.unmetered_calls, "request")} came back without complete usage numbers, so the real totals are higher.`}
       </p>
