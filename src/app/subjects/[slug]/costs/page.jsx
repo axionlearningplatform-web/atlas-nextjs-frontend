@@ -232,7 +232,10 @@ function Creating({ data, slug }) {
                   <p className="shrink-0 text-[14px] font-medium tabular-nums text-ax-text">{money(booklet.total)}</p>
                 </div>
                 <p className="mt-0.5 text-[12.5px] text-ax-muted">
-                  {booklet.kind} · {day(booklet.date)} · {booklet.questions} question{booklet.questions === 1 ? "" : "s"}
+                  {booklet.kind === "Advanced scrape"
+                    // The removed advanced scrape: shown in red, as the outlier it was.
+                    ? <span className="font-medium text-ax-bad">{booklet.kind}</span>
+                    : booklet.kind} · {day(booklet.date)} · {booklet.questions} question{booklet.questions === 1 ? "" : "s"}
                   {booklet.per_question !== null && ` · ${money(booklet.per_question)} each`}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -251,70 +254,6 @@ function Creating({ data, slug }) {
   )
 }
 
-// Paper scrapes side by side: what the scrape page cost, the hand edits teachers still made and the time to finish.
-const PIPELINE_ROWS = [
-  { key: "per_paper", label: "AI cost per paper", show: money },
-  { key: "per_question", label: "AI cost per question", show: money },
-  { key: "edits_per_paper", label: "Hand edits per paper", show: (value) => (value ?? "—") },
-  { key: "minutes_to_finish", label: "Upload to all sent", show: (value) => (value == null ? "—" : value < 60 ? `${Math.round(value)} min` : `${(value / 60).toFixed(1)} h`) },
-]
-
-function Pipelines({ lines }) {
-  if (!lines?.some((line) => line.papers)) return null
-  const byKey = Object.fromEntries(lines.map((line) => [line.key, line]))
-  const { standard, advanced } = byKey
-  const both = standard?.papers && advanced?.papers
-  const fewer = both && standard.edits_per_paper != null && advanced.edits_per_paper != null ? standard.edits_per_paper - advanced.edits_per_paper : null
-  const faster = both && standard.minutes_to_finish != null && advanced.minutes_to_finish != null ? standard.minutes_to_finish - advanced.minutes_to_finish : null
-  return (
-    <section className="mt-6 rounded-2xl border border-ax-line bg-ax-surface px-6 py-6">
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <div>
-          <h2 className="text-[17px] font-semibold text-ax-text">Standard and advanced scrapes</h2>
-          <p className="mt-1 max-w-[70ch] text-[13px] text-ax-muted">
-            Past papers imported in this period. The advanced scrape (AI checking and redrawing every paper) was tried in December 2026 and removed; its runs stay here for comparison.
-          </p>
-        </div>
-      </div>
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full min-w-[480px] text-[14px]">
-          <thead>
-            <tr className="text-left">
-              <th className="pb-3 font-normal text-ax-muted" scope="col"><span className="sr-only">Measure</span></th>
-              {[standard, advanced].map((line) => line && (
-                <th className="pb-3 text-right font-semibold text-ax-text" key={line.key} scope="col">
-                  {line.label}
-                  <span className="block text-[12px] font-normal text-ax-muted">{line.papers} paper{line.papers === 1 ? "" : "s"} · {line.questions} questions</span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {PIPELINE_ROWS.map((row) => (
-              <tr className="border-t border-ax-line/60" key={row.key}>
-                <th className="py-2.5 text-left font-normal text-ax-text-2" scope="row">{row.label}</th>
-                {[standard, advanced].map((line) => line && (
-                  <td className="py-2.5 text-right tabular-nums text-ax-text" key={line.key}>{line.papers ? row.show(line[row.key]) : "—"}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {both ? (
-        <p className="mt-4 text-[13px] text-ax-text-2">
-          {[
-            fewer != null && (fewer > 0 ? `${fewer.toFixed(1).replace(/\.0$/, "")} fewer hand edits per paper` : fewer < 0 ? `${Math.abs(fewer).toFixed(1).replace(/\.0$/, "")} more hand edits per paper` : "The same hand edits per paper"),
-            faster != null && Math.round(Math.abs(faster)) > 0 && `${Math.round(Math.abs(faster))} min ${faster > 0 ? "faster" : "slower"} to finish`,
-            advanced.per_paper != null && standard.per_paper != null && `${money(Math.abs(advanced.per_paper - standard.per_paper))} ${advanced.per_paper >= standard.per_paper ? "more" : "less"} AI per paper`,
-          ].filter(Boolean).join(" · ")} with the advanced scrape.
-        </p>
-      ) : (
-        <p className="mt-4 text-[12.5px] text-ax-muted">The comparison fills in once both kinds of scrape have been used in this period.</p>
-      )}
-    </section>
-  )
-}
 
 export default function CourseCostsPage() {
   const { slug } = useParams()
@@ -383,7 +322,6 @@ export default function CourseCostsPage() {
               <Using data={data.using} />
               <Creating data={data.creating} slug={slug} />
             </div>
-            <Pipelines lines={data.creating.pipelines} />
           </>
         )}
       </section>
