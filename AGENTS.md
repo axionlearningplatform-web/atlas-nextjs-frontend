@@ -29,8 +29,6 @@ Maths and Economics, Years 10 to 12. It covers:
 
 - course question banks tagged by syllabus, with three tag layers: topic, subtopic and concept;
 - teacher moderation, with a "Publish all" for the whole queue (course coordinators);
-- paper scraping, with an optional AI "Advanced scrape" for Year 12 Economics (progress panel while it runs,
-  compared with standard scrapes on the AI costs page);
 - student practice by typing, drawing with a pen on an iPad canvas, or uploading a photo, with AI marking that
   highlights mistakes on the student's page;
 - AI worked solutions;

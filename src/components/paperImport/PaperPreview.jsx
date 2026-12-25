@@ -1,12 +1,11 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 import { Check, Loader2, Pencil } from "lucide-react"
 import useSWR from "swr"
 
 import { AiUsage } from "@/components/bookletImport/AiUsage"
 import { useLeaveGuard } from "@/components/bookletImport/LeaveGuard"
-import { AdvancedPanel } from "@/components/paperImport/AdvancedPanel"
 import { generateAnswers } from "@/components/bookletImport/SolutionPanel"
 import { PaperQuestion } from "@/components/paperImport/PaperQuestion"
 import { Button } from "@/components/ui/button"
@@ -184,12 +183,7 @@ const snapshot = (picks, decisions) => JSON.stringify({ picks, decisions })
 /** A paper import: check each question, then send essays to the essay bank and the rest to moderation. */
 export function PaperPreview({ batch, slug, mutate }) {
   const kept = batch.saved ? batch.progress || {} : {}
-  const run = batch.advanced
-  const checking = run?.status === "queued" || run?.status === "running"
-  // After an advanced scrape every question starts selected: the teacher looks them over and sends.
-  const [picks, setPicks] = useState(() => kept.picks || (run?.status === "done"
-    ? Object.fromEntries(batch.questions.filter((question) => !question.entry_id && !question.essay_id).map((question) => [question.id, true]))
-    : {}))
+  const [picks, setPicks] = useState(kept.picks || {})
   const [decisions, setDecisions] = useState(kept.decisions || {})
   const [listed, setListed] = useState(Boolean(batch.saved))
   const [savedAs, setSavedAs] = useState(() => snapshot(kept.picks || {}, kept.decisions || {}))
@@ -206,18 +200,6 @@ export function PaperPreview({ batch, slug, mutate }) {
     refreshInterval: (latest) => (Object.values(latest?.jobs || {}).some(isPending) ? 4000 : 0),
   })
   const jobs = answers?.jobs
-
-  // The check runs on the server: fetch the import again until it is done (the page then opens afresh).
-  useEffect(() => {
-    if (!checking) return undefined
-    const timer = setInterval(() => { mutate() }, 5000)
-    return () => clearInterval(timer)
-  }, [checking, mutate])
-
-  const retryAdvanced = useCallback(async () => {
-    const data = await call(`/api/questions/papers/${batch.id}/advanced/`, {})
-    await mutate(data, { revalidate: false })
-  }, [batch.id, mutate])
 
   const onPick = useCallback((id, value) => setPicks((current) => ({ ...current, [id]: value })), [])
   const onDecide = useCallback((id, change) => setDecisions((current) => ({ ...current, [id]: { ...PAPER_DECISIONS, ...current[id], ...change } })), [])
@@ -309,7 +291,7 @@ export function PaperPreview({ batch, slug, mutate }) {
   }
 
   const { leave, dialog } = useLeaveGuard({ dirty, listed, onSave: saveNow })
-  const locked = Boolean(progress) || finished || checking
+  const locked = Boolean(progress) || finished
   const sendLabel = [essays.length && `${plural(essays.length, "essay")} to the essay bank`, answered.length && `${answered.length} to moderation`].filter(Boolean).join(" and ")
 
   return (
@@ -322,111 +304,102 @@ export function PaperPreview({ batch, slug, mutate }) {
         </div>
       )}
       <Summary batch={batch} locked={locked} mutate={mutate} onRevision={setRevision} />
-      {!finished && <AdvancedPanel batch={batch} onRetry={retryAdvanced} />}
 
-      {checking ? (
-        <div>
-          <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-ax-text-2" type="button" variant="outline" onClick={() => leave(`/subjects/${slug}/scrape`)}>Back to scrapes</Button>
-        </div>
-      ) : (
-        <>
-          {batch.sections.map((section) => {
-            const mine = rows.filter((row) => row.question.section_id === section.id)
-            const open = mine.filter((row) => !row.sent && row.state !== "blocked")
-            const all = open.length > 0 && open.every((row) => row.picked)
-            return (
-              <section className="grid gap-3" key={section.id}>
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                  <div>
-                    <h2 className="text-[16.5px] font-semibold text-ax-text-a">{section.name}</h2>
-                    <p className="mt-1 text-[13px] text-ax-muted">{plural(mine.length, "question")}{mine.some((row) => isEssayRoute(row.question)) ? ". Essays go to the essay bank." : ""}</p>
-                  </div>
-                  {open.length > 0 && (
-                    <button className="h-9 text-[13px] text-ax-peri-soft underline-offset-4 hover:underline disabled:opacity-40" disabled={locked} type="button"
-                      onClick={() => setPicks((current) => ({ ...current, ...Object.fromEntries(open.map((row) => [row.question.id, !all])) }))}>
-                      {all ? "Deselect all" : "Select all"}
-                    </button>
-                  )}
-                </div>
-                {mine.map((row) => (
-                  <PaperQuestion
-                    answer={row.answer}
-                    batchId={batch.id}
-                    decisions={decisions[row.question.id]}
-                    economics={Boolean(batch.economics)}
-                    job={jobs?.[row.question.id]}
-                    key={row.question.id}
-                    locked={locked}
-                    picked={row.picked}
-                    question={row.question}
-                    result={row.result}
-                    saved={settled}
-                    sent={row.sent}
-                    slug={slug}
-                    state={row.state}
-                    onAnswered={onAnswered}
-                    onDecide={onDecide}
-                    onEdit={onEdit}
-                    onJoin={onJoin}
-                    onPick={onPick}
-                    onSplit={onSplit}
-                  />
-                ))}
-              </section>
-            )
-          })}
-
-          <AiUsage usage={answers?.usage} />
-
-          <div className="sticky bottom-3 z-20 rounded-[10px] border border-ax-line-3/70 bg-ax-surface px-4 py-3 shadow-2xl shadow-ax-shadow/50">
-            {progress && (
-              <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-ax-tint/[0.06]" role="progressbar" aria-label="Sending" aria-valuemax={progress.total} aria-valuemin={0} aria-valuenow={progress.done}>
-                <div className="h-full rounded-full bg-ax-peri transition-[width]" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
+      {batch.sections.map((section) => {
+        const mine = rows.filter((row) => row.question.section_id === section.id)
+        const open = mine.filter((row) => !row.sent && row.state !== "blocked")
+        const all = open.length > 0 && open.every((row) => row.picked)
+        return (
+          <section className="grid gap-3" key={section.id}>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-[16.5px] font-semibold text-ax-text-a">{section.name}</h2>
+                <p className="mt-1 text-[13px] text-ax-muted">{plural(mine.length, "question")}{mine.some((row) => isEssayRoute(row.question)) ? ". Essays go to the essay bank." : ""}</p>
               </div>
-            )}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[13px] text-ax-text-2" role="status">
-                {progress
-                  ? `Sending ${Math.min(progress.done + 1, progress.total)} of ${progress.total}`
-                  : [
-                      sentEssays && `${plural(sentEssays, "essay")} added to the essay bank`,
-                      sentQuestions && `${plural(sentQuestions, "question")} sent to moderation`,
-                      failed && `${failed} not sent`,
-                      writing && `${plural(writing, "answer")} in progress`,
-                      toReview && `${plural(toReview, "answer")} to review`,
-                      unwritten.length && `${plural(unwritten.length, "selected question")} without answers`,
-                      saving && "Saving changes",
-                      startError,
-                      saveState === "failed" && saveProblem,
-                    ].filter(Boolean).join(". ") || (queue.length ? `Ready: ${sendLabel}` : "Select the questions you are happy with")}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {progress ? (
-                  <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-ax-text-2" type="button" variant="outline" onClick={() => { stopRef.current = true }}>Stop</Button>
-                ) : (
-                  <>
-                    <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-ax-text-2" type="button" variant="outline" onClick={() => leave(`/subjects/${slug}/scrape`)}>Exit</Button>
-                    {!finished && (
-                      <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-ax-text-2" disabled={saveState === "saving" || (listed && !dirty)} type="button" variant="outline" onClick={saveNow}>
-                        {saveState === "saving" && <Loader2 className="size-4 animate-spin" />}
-                        {listed && !dirty ? "Saved" : listed ? "Save progress" : "Save scrape"}
-                      </Button>
-                    )}
-                    {unwritten.length > 0 && !finished && (
-                      <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-ax-peri-soft" disabled={starting} type="button" variant="outline" onClick={writeAnswers}>
-                        Write {plural(unwritten.length, "answer")} with AI
-                      </Button>
-                    )}
-                    <Button className="h-10 rounded-[6px] bg-ax-text px-5 font-semibold text-ax-on-strong hover:bg-ax-text" disabled={!queue.length || finished} type="button" onClick={send}>
-                      Send {queue.length || ""}
-                    </Button>
-                  </>
-                )}
-              </div>
+              {open.length > 0 && (
+                <button className="h-9 text-[13px] text-ax-peri-soft underline-offset-4 hover:underline disabled:opacity-40" disabled={locked} type="button"
+                  onClick={() => setPicks((current) => ({ ...current, ...Object.fromEntries(open.map((row) => [row.question.id, !all])) }))}>
+                  {all ? "Deselect all" : "Select all"}
+                </button>
+              )}
             </div>
+            {mine.map((row) => (
+              <PaperQuestion
+                answer={row.answer}
+                batchId={batch.id}
+                decisions={decisions[row.question.id]}
+                economics={Boolean(batch.economics)}
+                job={jobs?.[row.question.id]}
+                key={row.question.id}
+                locked={locked}
+                picked={row.picked}
+                question={row.question}
+                result={row.result}
+                saved={settled}
+                sent={row.sent}
+                slug={slug}
+                state={row.state}
+                onAnswered={onAnswered}
+                onDecide={onDecide}
+                onEdit={onEdit}
+                onJoin={onJoin}
+                onPick={onPick}
+                onSplit={onSplit}
+              />
+            ))}
+          </section>
+        )
+      })}
+
+      <AiUsage usage={answers?.usage} />
+
+      <div className="sticky bottom-3 z-20 rounded-[10px] border border-ax-line-3/70 bg-ax-surface px-4 py-3 shadow-2xl shadow-ax-shadow/50">
+        {progress && (
+          <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-ax-tint/[0.06]" role="progressbar" aria-label="Sending" aria-valuemax={progress.total} aria-valuemin={0} aria-valuenow={progress.done}>
+            <div className="h-full rounded-full bg-ax-peri transition-[width]" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
           </div>
-        </>
-      )}
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[13px] text-ax-text-2" role="status">
+            {progress
+              ? `Sending ${Math.min(progress.done + 1, progress.total)} of ${progress.total}`
+              : [
+                  sentEssays && `${plural(sentEssays, "essay")} added to the essay bank`,
+                  sentQuestions && `${plural(sentQuestions, "question")} sent to moderation`,
+                  failed && `${failed} not sent`,
+                  writing && `${plural(writing, "answer")} in progress`,
+                  toReview && `${plural(toReview, "answer")} to review`,
+                  unwritten.length && `${plural(unwritten.length, "selected question")} without answers`,
+                  saving && "Saving changes",
+                  startError,
+                  saveState === "failed" && saveProblem,
+                ].filter(Boolean).join(". ") || (queue.length ? `Ready: ${sendLabel}` : "Select the questions you are happy with")}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {progress ? (
+              <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-ax-text-2" type="button" variant="outline" onClick={() => { stopRef.current = true }}>Stop</Button>
+            ) : (
+              <>
+                <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-ax-text-2" type="button" variant="outline" onClick={() => leave(`/subjects/${slug}/scrape`)}>Exit</Button>
+                {!finished && (
+                  <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-ax-text-2" disabled={saveState === "saving" || (listed && !dirty)} type="button" variant="outline" onClick={saveNow}>
+                    {saveState === "saving" && <Loader2 className="size-4 animate-spin" />}
+                    {listed && !dirty ? "Saved" : listed ? "Save progress" : "Save scrape"}
+                  </Button>
+                )}
+                {unwritten.length > 0 && !finished && (
+                  <Button className="h-10 rounded-[6px] border-ax-line-3/70 bg-transparent px-4 text-ax-peri-soft" disabled={starting} type="button" variant="outline" onClick={writeAnswers}>
+                    Write {plural(unwritten.length, "answer")} with AI
+                  </Button>
+                )}
+                <Button className="h-10 rounded-[6px] bg-ax-text px-5 font-semibold text-ax-on-strong hover:bg-ax-text" disabled={!queue.length || finished} type="button" onClick={send}>
+                  Send {queue.length || ""}
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

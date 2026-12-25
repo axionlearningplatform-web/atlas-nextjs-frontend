@@ -7,8 +7,7 @@ import ApiProxy from "../../../../proxy"
 // edit: changes one question (text, marks, options, answer, diagrams, essay bank or moderation).
 // source: renames where the paper is from.
 // split / join: makes separate questions of a question's parts (economics), or puts them back together.
-// advanced: runs the advanced scrape (again, after it failed). Year 12 Economics only; paid.
-const POSTS = new Set(["edit", "source", "split", "join", "advanced"])
+const POSTS = new Set(["edit", "source", "split", "join"])
 
 const target = (id, action) => `${DJANGO_API_ENDPOINT}/questions/papers/${encodeURIComponent(id)}/${action}/`
 const notFound = () => NextResponse.json({ detail: "Not found." }, { status: 404 })
@@ -27,6 +26,6 @@ export async function GET(request, context) {
 export async function POST(request, context) {
   const { id, action } = await context.params
   if (!POSTS.has(action)) return notFound()
-  const response = await ApiProxy.post(target(id, action), await request.json().catch(() => ({})), true)
+  const response = await ApiProxy.post(target(id, action), await request.json(), true)
   return NextResponse.json(response.data, { status: response.status })
 }
