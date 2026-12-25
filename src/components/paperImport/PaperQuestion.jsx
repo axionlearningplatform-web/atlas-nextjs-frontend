@@ -358,7 +358,7 @@ function SplitPanel({ question, busy, onSplit, onCancel }) {
 }
 
 /** Add a screenshot or an SVG (chosen or pasted), or a diagram to draw, to the stem or a part. */
-function AddVisual({ where, disabled, onAdd }) {
+export function AddVisual({ where, disabled, onAdd }) {
   const input = useRef(null)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState("")

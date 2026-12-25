@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
-import { ChevronDown, Loader2, Pencil, ScrollText, Trash2, X } from "lucide-react"
+import { ChevronDown, Eye, Loader2, Pencil, PenLine, ScrollText, Trash2, X } from "lucide-react"
 import useSWR from "swr"
 
 import { MarkdownMath } from "@/components/MarkdownMath"
+import { draftOf, EssayEditMode, payloadOf, previewBlocks } from "@/components/essays/EssayEditMode"
 import { EmptyState, Loading, NotAvailable, Page, sendJson } from "@/components/org/OrgUI"
 import { Guidelines } from "@/components/paperImport/Guidelines"
 import { DrawnSvg } from "@/components/paperImport/PaperVisual"
@@ -88,7 +89,7 @@ function Stimulus({ essay }) {
             : (
               <figure className="my-4 rounded-[10px] border border-ax-line bg-ax-sidebar p-4" key={index}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- served by our API */}
-                <img alt={visual.alt || "Stimulus"} className="mx-auto max-h-[560px] max-w-full rounded-[4px] bg-white object-contain" src={imageUrl(essay.id, visual.key)} />
+                <img alt={visual.alt || "Stimulus"} className="mx-auto max-h-[560px] max-w-full rounded-[4px] bg-white object-contain" src={visual.image || imageUrl(essay.id, visual.key)} />
               </figure>
             )
         }
@@ -103,16 +104,40 @@ function Stimulus({ essay }) {
 }
 
 /** Full screen and view only, like the marking page without its tabs: the essay, then its guidelines. */
-function EssayViewer({ essayId, onClose, onChanged }) {
+function EssayViewer({ essayId, subjectId, onClose, onChanged }) {
   const { data: essay, error, mutate } = useSWR(`/api/questions/essays/${essayId}/`, fetcher, { revalidateOnFocus: false })
   const [editing, setEditing] = useState(false)
   const [source, setSource] = useState("")
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState("")
+  // Edit mode (coordinators): a copy of the essay, changed piece by piece and saved in one go.
+  const [draft, setDraft] = useState(null)
+  const [previewing, setPreviewing] = useState(false)
+  const [changed, setChanged] = useState(false)
   const read = readSource(source)
 
+  const changeDraft = (next) => { setDraft(next); setChanged(true) }
+  const startEditing = () => { setDraft(draftOf(essay)); setChanged(false); setPreviewing(false); setEditing(false); setProblem("") }
+  const leaveEditing = () => { setDraft(null); setPreviewing(false); setChanged(false); setProblem("") }
+  const discardOk = () => !draft || !changed || window.confirm("Leave without saving your changes to this essay?")
+  const close = () => { if (discardOk()) onClose() }
+
+  async function saveDraft() {
+    setBusy(true)
+    setProblem("")
+    try {
+      await mutate(await sendJson(`/api/questions/essays/${essayId}/content`, "PUT", payloadOf(draft)), { revalidate: false })
+      leaveEditing()
+      await onChanged()
+    } catch (failure) {
+      setProblem(failure.message)
+    }
+    setBusy(false)
+  }
+
   useEffect(() => {
-    const onKey = (event) => { if (event.key === "Escape") onClose() }
+    // Escape closes the essay only when nothing is being edited: in edit mode it would lose the changes.
+    const onKey = (event) => { if (event.key === "Escape" && !draft) onClose() }
     window.addEventListener("keydown", onKey)
     const overflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
@@ -120,7 +145,7 @@ function EssayViewer({ essayId, onClose, onChanged }) {
       window.removeEventListener("keydown", onKey)
       document.body.style.overflow = overflow
     }
-  }, [onClose])
+  }, [onClose, draft])
 
   async function saveSource() {
     setBusy(true)
@@ -153,15 +178,26 @@ function EssayViewer({ essayId, onClose, onChanged }) {
     <div aria-label="Essay" aria-modal="true" className="fixed inset-0 z-[60] overflow-y-auto bg-ax-page text-ax-text" role="dialog">
       <header className="sticky top-0 z-10 flex items-center gap-4 border-b border-ax-line bg-ax-page/95 px-6 py-3 backdrop-blur md:px-10">
         <p className="min-w-0 flex-1 truncate font-mono text-[13px] text-ax-text-2">
-          {essay ? [essay.source, essay.number && `Question ${essay.number}`, `${essay.marks} marks`].filter(Boolean).join(" · ") : "Essay"}
+          {essay ? [draft && (previewing ? "Previewing your changes" : "Editing"), essay.source, essay.number && `Question ${essay.number}`, `${essay.marks} marks`].filter(Boolean).join(" · ") : "Essay"}
         </p>
-        {essay?.can_edit && !editing && (
+        {draft ? (
           <>
+            <button className={cn("inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-[13px] hover:text-ax-text", previewing ? "text-ax-text" : "text-ax-text-2")} type="button" onClick={() => setPreviewing(!previewing)}>
+              {previewing ? <><PenLine className="size-3.5" />Back to editing</> : <><Eye className="size-3.5" />Preview</>}
+            </button>
+            <button className="h-9 rounded-[6px] border border-ax-line-3/70 px-3 text-[13px] text-ax-text-2 hover:text-ax-text" disabled={busy} type="button" onClick={() => { if (discardOk()) leaveEditing() }}>Cancel</button>
+            <button className="h-9 rounded-[6px] bg-ax-text px-4 text-[13px] font-semibold text-ax-on-strong disabled:opacity-50" disabled={busy} type="button" onClick={saveDraft}>{busy ? "Saving" : "Save"}</button>
+          </>
+        ) : essay?.can_edit && !editing && (
+          <>
+            {essay.can_edit_content && (
+              <button className="inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-[13px] text-ax-text-2 hover:text-ax-text" type="button" onClick={startEditing}><PenLine className="size-3.5" />Edit essay</button>
+            )}
             <button className="inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-[13px] text-ax-text-2 hover:text-ax-text" type="button" onClick={() => { setSource(essay.source); setEditing(true) }}><Pencil className="size-3.5" />Source</button>
             <button className="inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-[13px] text-ax-text-2 hover:text-ax-bad-soft" disabled={busy} type="button" onClick={remove}><Trash2 className="size-3.5" />Delete</button>
           </>
         )}
-        <button aria-label="Close" className="flex size-9 items-center justify-center rounded-[6px] text-ax-text-2 hover:bg-ax-raised hover:text-ax-text" type="button" onClick={onClose}><X className="size-5" /></button>
+        <button aria-label="Close" className="flex size-9 items-center justify-center rounded-[6px] text-ax-text-2 hover:bg-ax-raised hover:text-ax-text" type="button" onClick={close}><X className="size-5" /></button>
       </header>
 
       <article className="mx-auto w-full max-w-3xl px-6 pb-24 pt-10 md:px-0">
@@ -178,9 +214,12 @@ function EssayViewer({ essayId, onClose, onChanged }) {
         {problem && <p className="mb-6 text-[13px] text-ax-bad-soft" role="alert">{problem}</p>}
         {error && <p className="text-[14px] text-ax-text-2">This essay could not be opened.</p>}
         {!essay && !error && <Loader2 className="mx-auto size-6 animate-spin text-ax-muted" />}
-        {essay && (
+        {essay && draft && !previewing && (
+          <EssayEditMode draft={draft} essayId={essayId} imageUrl={(key) => imageUrl(essay.id, key)} subjectId={subjectId} onDraft={changeDraft} />
+        )}
+        {essay && (!draft || previewing) && (
           <>
-            <Stimulus essay={essay} />
+            <Stimulus essay={draft ? { ...essay, stimulus: previewBlocks(draft) } : essay} />
             {hasGuide(essay.guidelines) && (
               <details className="group/guide mt-12 rounded-[10px] border border-ax-line bg-ax-surface px-5 py-4">
                 <summary className="flex cursor-pointer list-none items-center gap-2 text-[14px] font-medium text-ax-text-c [&::-webkit-details-marker]:hidden">
@@ -242,7 +281,7 @@ export default function EssaysPage() {
           )}
         </div>
       )}
-      {open && <EssayViewer essayId={open} onChanged={() => mutate()} onClose={() => show("")} />}
+      {open && <EssayViewer essayId={open} subjectId={subject.id} onChanged={() => mutate()} onClose={() => show("")} />}
     </Page>
   )
 }
