@@ -19,6 +19,7 @@ import { AnswerPreview } from "@/components/WorkedSolution"
 import { QuestionEditor } from "@/components/question-editor"
 import { DifficultyPanel } from "@/components/questionEditor/DifficultyPanel"
 import { BulkTaggingPanel } from "@/components/questionEditor/BulkTaggingPanel"
+import { PublishAllPanel } from "@/components/questionEditor/PublishAllPanel"
 import { useAuth } from "@/components/authProvider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -314,6 +315,16 @@ export default function SubjectModerationPage() {
     }
   }
 
+  // The question open in the editor may have been published with the rest: close it, as publishing one does.
+  const afterPublishAll = useCallback(async (publishedIds) => {
+    await mutateQuestions()
+    if (activeId != null && publishedIds.has(activeId)) {
+      setActiveId(null)
+      setEditorData(null)
+      setDraftState(null)
+    }
+  }, [activeId, mutateQuestions])
+
   const previewTags = useMemo(() => {
     const ids = new Set(draft?.tag_ids || editorData?.tag_ids || [])
     return (allTags || []).filter((t) => ids.has(t.id))
@@ -369,6 +380,7 @@ export default function SubjectModerationPage() {
 
         {lockedSubject.difficulty_standard && <DifficultyPanel subjectId={subjectId} />}
         <BulkTaggingPanel subjectId={subjectId} onFinished={mutateQuestions} />
+        <PublishAllPanel subjectId={subjectId} waiting={counts.pending} onOpen={setActiveId} onPublished={afterPublishAll} />
 
         {questionsLoading && (
           <p className="text-sm text-ax-muted-3">Loading questions…</p>
