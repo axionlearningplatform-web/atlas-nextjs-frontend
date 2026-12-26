@@ -30,7 +30,8 @@ Maths and Economics, Years 10 to 12. It covers:
 - course question banks tagged by syllabus, with three tag layers: topic, subtopic and concept;
 - teacher moderation, with a "Publish all" for the whole queue (course coordinators);
 - Automation (Year 12 Economics coordinators): a coverage map of the bank and batches of new ACE questions that
-  AI writes, answers and checks before they go to moderation;
+  AI writes, answers and checks before they go to moderation, and "Write with Claude": a brief for Claude on the web,
+  then uploads of its files, checked and imported into moderation;
 - student practice by typing, drawing with a pen on an iPad canvas, or uploading a photo, with AI marking that
   highlights mistakes on the student's page;
 - AI worked solutions;
@@ -79,7 +80,8 @@ src/components/marking/  marked-answer view, highlights, cost display
 src/components/voice/    VoiceTutor; voice pipelines in src/services/voice/
 src/components/diagram/  SVG/scene diagram editors (economics scenes are point-and-click, never code)
 src/components/automation/ coverage map, batch builder (sets of dot points, sets.js) and tracking for the Automation tab;
-                         ShortenPanel: a one-off that shortens the stems of ACE questions written before the length rules
+                         ShortenPanel: a one-off that shortens the stems of ACE questions written before the length rules;
+                         ClaudePanel: briefs, uploads, reports and fix requests for questions written in Claude on the web
 src/components/syllabus, tagging, calendar, org, paperImport, bookletImport, questionEditor …
 src/lib/                 pure helpers (with tests in src/lib/tests/*.test.mjs)
 src/services/ai/svgScene browser scene renderer (the backend has a byte-identical port, keep them in step)
