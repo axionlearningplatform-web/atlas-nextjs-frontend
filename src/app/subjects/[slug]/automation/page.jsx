@@ -9,6 +9,7 @@ import { BatchBuilder } from "@/components/automation/BatchBuilder"
 import { BatchList } from "@/components/automation/BatchList"
 import { CoverageMap } from "@/components/automation/CoverageMap"
 import { HowItWorks } from "@/components/automation/HowItWorks"
+import { ShortenPanel } from "@/components/automation/ShortenPanel"
 import * as Sets from "@/components/automation/sets"
 import { money } from "@/components/automation/shared"
 import fetcher from "@/lib/fetcher"
@@ -84,6 +85,7 @@ export default function AutomationPage() {
         ) : (
           <>
             <div className="mt-8"><HowItWorks estimate={data.estimate} /></div>
+            <div className="mt-6 empty:hidden"><ShortenPanel subjectId={subject.id} /></div>
 
             <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
               <CoverageMap coverage={data.coverage} levels={data.levels} selected={selected} sets={plan.sets.length}
