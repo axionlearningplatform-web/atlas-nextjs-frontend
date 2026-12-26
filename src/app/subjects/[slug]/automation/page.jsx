@@ -9,6 +9,7 @@ import { BatchBuilder } from "@/components/automation/BatchBuilder"
 import { BatchList } from "@/components/automation/BatchList"
 import { CoverageMap } from "@/components/automation/CoverageMap"
 import { HowItWorks } from "@/components/automation/HowItWorks"
+import * as Sets from "@/components/automation/sets"
 import { money } from "@/components/automation/shared"
 import fetcher from "@/lib/fetcher"
 
@@ -34,31 +35,15 @@ export default function AutomationPage() {
     refreshInterval: (latest) => (latest?.totals?.working ? 8000 : 30000),
     keepPreviousData: true,
   })
-  const [chosen, setChosen] = useState(() => new Map())
+  const [plan, setPlan] = useState(Sets.EMPTY)
   const [openId, setOpenId] = useState(null)
   const shownOpen = openId === undefined ? null : openId ?? data?.batches?.find((batch) => batch.status === "running")?.id ?? null
 
-  function toggle(concept) {
-    const next = new Map(chosen)
-    if (next.has(concept.id)) next.delete(concept.id)
-    else next.set(concept.id, { concept, count: 2 })
-    setChosen(next)
-  }
-
-  function setCount(id, count) {
-    const next = new Map(chosen)
-    next.set(id, { ...next.get(id), count })
-    setChosen(next)
-  }
-
-  function remove(id) {
-    const next = new Map(chosen)
-    next.delete(id)
-    setChosen(next)
-  }
+  const change = (fn) => setPlan((current) => fn(current))
+  const selected = Sets.selection(plan)
 
   async function created(batch) {
-    setChosen(new Map())
+    setPlan(Sets.EMPTY)
     setOpenId(batch.id)
     await mutate()
     document.getElementById("batches")?.scrollIntoView({ behavior: "smooth", block: "start" })
@@ -101,9 +86,11 @@ export default function AutomationPage() {
             <div className="mt-8"><HowItWorks estimate={data.estimate} /></div>
 
             <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-              <CoverageMap coverage={data.coverage} levels={data.levels} selected={chosen} onToggle={toggle} />
-              <BatchBuilder subjectId={subject.id} options={data} chosen={chosen} onCount={setCount} onRemove={remove}
-                onClear={() => setChosen(new Map())} onCreated={created} />
+              <CoverageMap coverage={data.coverage} levels={data.levels} selected={selected} sets={plan.sets.length}
+                onToggle={(concept) => change((current) => Sets.toggleConcept(current, concept))}
+                onToggleMany={(concepts) => change((current) => Sets.toggleMany(current, concepts))} />
+              <BatchBuilder subjectId={subject.id} options={data} state={plan} onChange={change}
+                onClear={() => setPlan(Sets.EMPTY)} onCreated={created} />
             </div>
 
             <section id="batches" aria-label="Batches" className="mt-10 scroll-mt-6">

@@ -5,7 +5,7 @@ import { CheckCheck, Lightbulb, PenLine, ShieldCheck, Sigma } from "lucide-react
 import { duration, money } from "./shared"
 
 const STEPS = [
-  { icon: Lightbulb, title: "Plan", text: "Ideas for each concept, planned together so no two are alike and none repeats the bank." },
+  { icon: Lightbulb, title: "Plan", text: "Ideas for each set, planned together so no two are alike and none repeats the bank. A set's questions can combine its dot points." },
   { icon: PenLine, title: "Write", text: "The full question: wording, marks, options and key, data or a diagram." },
   { icon: Sigma, title: "Answer", text: "Worked answers and marking criteria. Multiple choice is solved again without the key." },
   { icon: ShieldCheck, title: "Check", text: "An AI from another company checks the economics, wording, marks and originality as an HSC marker would. One rewrite at most, then anything still wrong is dropped." },

@@ -78,7 +78,7 @@ src/components/answering HandwritingCanvas (pen input), PencilToolbar
 src/components/marking/  marked-answer view, highlights, cost display
 src/components/voice/    VoiceTutor; voice pipelines in src/services/voice/
 src/components/diagram/  SVG/scene diagram editors (economics scenes are point-and-click, never code)
-src/components/automation/ coverage map, batch builder and batch tracking for the Automation tab
+src/components/automation/ coverage map, batch builder (sets of dot points, sets.js) and tracking for the Automation tab
 src/components/syllabus, tagging, calendar, org, paperImport, bookletImport, questionEditor …
 src/lib/                 pure helpers (with tests in src/lib/tests/*.test.mjs)
 src/services/ai/svgScene browser scene renderer (the backend has a byte-identical port, keep them in step)

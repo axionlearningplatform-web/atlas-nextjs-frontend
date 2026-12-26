@@ -12,6 +12,20 @@ import { FORMAT_SHORT, LEVEL_NAMES, duration, money, when } from "./shared"
 
 const STAGE_WORDS = { plan: "Planning", write: "Writing", answer: "Answering", review: "Checking", revise: "Fixing what the check found", save: "Saving", level: "Levelling" }
 
+
+// What was asked for, in one line: "Tariffs, Quotas +3 together (6)" for a set, plain names for concepts on their own.
+function groupLine(batch) {
+  if (!batch.groups?.length) return batch.concepts.join(" · ")
+  return batch.groups
+    .map((group) => {
+      if (!group.together) return group.concepts[0]
+      const shown = group.concepts.slice(0, 2).join(", ")
+      const more = group.concepts.length > 2 ? ` +${group.concepts.length - 2}` : ""
+      return `${shown}${more} together (${group.count})`
+    })
+    .join(" · ")
+}
+
 function Progress({ counts }) {
   const total = counts.total || 1
   const parts = [
@@ -93,7 +107,9 @@ function Item({ item, slug, onRetry, retrying }) {
             )}
           </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] text-ax-muted">
-            <span className="truncate">{item.concept.name}</span>
+            <span className="truncate" title={item.concepts?.length > 1 ? item.concepts.join(" + ") : undefined}>
+              {item.concepts?.length ? item.concepts.join(" + ") : item.concept.name}
+            </span>
             <span aria-hidden>·</span>
             <span>{LEVEL_NAMES[aimed]} {FORMAT_SHORT[item.format]}</span>
             {landed && landed !== aimed && <span className="text-ax-cream" title="The course's difficulty standard levelled it differently">→ levelled {LEVEL_NAMES[landed]}</span>}
@@ -162,7 +178,7 @@ function Batch({ subjectId, slug, summary, open, onToggle, onChanged }) {
             {batch.status === "running" && <span className="inline-flex items-center gap-1.5 text-[12px] text-ax-peri-soft"><span className="size-1.5 animate-pulse rounded-full bg-ax-peri" aria-hidden />Running{batch.eta_seconds ? `, ${duration(batch.eta_seconds)} left` : ""}</span>}
             {batch.status === "cancelled" && <span className="text-[12px] text-ax-muted">Cancelled</span>}
           </div>
-          <p className="mt-1 truncate text-[12.5px] text-ax-text-2">{batch.concepts.join(" · ")}</p>
+          <p className="mt-1 truncate text-[12.5px] text-ax-text-2">{groupLine(batch)}</p>
           {batch.note && <p className="mt-0.5 truncate text-[12px] italic text-ax-muted">Note: {batch.note}</p>}
           <div className="mt-3"><Progress counts={batch.counts} /></div>
           <p className="mt-2 text-[12px] text-ax-muted"><Summary counts={batch.counts} />{batch.published ? ` · ${batch.published} published` : ""}</p>

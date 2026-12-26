@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Check, ChevronDown, Search } from "lucide-react"
+import { Check, ChevronDown, Minus, Search } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -29,11 +29,21 @@ function matches(concept, filter, query) {
   return true
 }
 
+function Box({ state }) {
+  return (
+    <span className={cn("flex size-4 shrink-0 items-center justify-center rounded border", state !== "none" ? "border-ax-peri bg-ax-peri text-ax-page" : "border-ax-line group-hover:border-ax-muted")}>
+      {state === "all" && <Check className="size-3" strokeWidth={3} />}
+      {state === "some" && <Minus className="size-3" strokeWidth={3} />}
+    </span>
+  )
+}
+
 /**
  * Every Layer 3 concept of the course with its questions counted by level, read fresh from the bank (papers, questions
  * written by hand and earlier ACE questions all count). A guide only: a small dot point may rightly have few questions.
+ * A subtopic's or topic's box ticks all of its (shown) concepts at once. `selected` maps a concept to its set number.
  */
-export function CoverageMap({ coverage, levels, selected, onToggle }) {
+export function CoverageMap({ coverage, levels, selected, sets = 1, onToggle, onToggleMany }) {
   const [filter, setFilter] = useState("all")
   const [query, setQuery] = useState("")
   const [closed, setClosed] = useState(() => new Set())
@@ -53,6 +63,12 @@ export function CoverageMap({ coverage, levels, selected, onToggle }) {
   )
   const shownLevels = levels.map((level) => level.value)
 
+  const withPlace = (concept, subtopic) => ({ ...concept, subtopic: subtopic.name })
+  function boxState(concepts) {
+    const ticked = concepts.filter((concept) => selected.has(concept.id)).length
+    return ticked === 0 ? "none" : ticked === concepts.length ? "all" : "some"
+  }
+
   function toggleTopic(id) {
     const next = new Set(closed)
     if (next.has(id)) next.delete(id)
@@ -66,7 +82,7 @@ export function CoverageMap({ coverage, levels, selected, onToggle }) {
         <div>
           <h2 className="text-[16px] font-semibold text-ax-text">Coverage</h2>
           <p className="mt-0.5 max-w-[60ch] text-[12.5px] text-ax-muted">
-            Questions in the bank for each concept, by level. Some dot points are small by nature, so use this as a guide. Choose concepts to write for.
+            Questions in the bank for each concept, by level. Some dot points are small by nature, so use this as a guide. Tick dot points, or a whole subtopic, to write for.
           </p>
         </div>
         <label className="relative">
@@ -102,21 +118,36 @@ export function CoverageMap({ coverage, levels, selected, onToggle }) {
         {!topics.length && <p className="px-3 py-8 text-center text-[13px] text-ax-muted">No concepts match.</p>}
         {topics.map((topic) => {
           const open = !closed.has(topic.id)
+          const topicConcepts = topic.subtopics.flatMap((subtopic) => subtopic.concepts.map((concept) => withPlace(concept, subtopic)))
           return (
             <div key={topic.id} className="mt-1">
-              <button
-                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left hover:bg-ax-tint/[0.04]"
-                type="button"
-                aria-expanded={open}
-                onClick={() => toggleTopic(topic.id)}
-              >
-                <ChevronDown className={cn("size-4 text-ax-muted transition-transform", !open && "-rotate-90")} />
-                <span className="text-[13px] font-semibold uppercase tracking-[0.05em] text-ax-text-2">{topic.name}</span>
-              </button>
+              <div className="flex items-center gap-1 rounded-md pl-1 hover:bg-ax-tint/[0.04]">
+                <button
+                  className="group flex size-8 items-center justify-center"
+                  type="button"
+                  aria-label={`Choose every concept in ${topic.name}`}
+                  title="Tick every concept in this topic"
+                  onClick={() => onToggleMany(topicConcepts)}
+                >
+                  <Box state={boxState(topicConcepts)} />
+                </button>
+                <button className="flex flex-1 items-center gap-2 py-2 pr-3 text-left" type="button" aria-expanded={open} onClick={() => toggleTopic(topic.id)}>
+                  <ChevronDown className={cn("size-4 text-ax-muted transition-transform", !open && "-rotate-90")} />
+                  <span className="text-[13px] font-semibold uppercase tracking-[0.05em] text-ax-text-2">{topic.name}</span>
+                </button>
+              </div>
               {open && topic.subtopics.map((subtopic) => (
                 <div key={subtopic.id} className="mb-2">
                   <div className="grid grid-cols-[1fr_auto] items-end gap-4 px-3 pb-1 pt-2">
-                    <p className="text-[12.5px] font-medium text-ax-muted">{subtopic.name}</p>
+                    <button
+                      className="group flex min-w-0 items-center gap-3 text-left"
+                      type="button"
+                      title="Tick every concept in this subtopic"
+                      onClick={() => onToggleMany(subtopic.concepts.map((concept) => withPlace(concept, subtopic)))}
+                    >
+                      <Box state={boxState(subtopic.concepts)} />
+                      <span className="truncate text-[12.5px] font-medium text-ax-muted group-hover:text-ax-text-2">{subtopic.name}</span>
+                    </button>
                     <div className="flex items-center gap-1 pr-[78px] text-[10.5px] font-medium text-ax-muted" aria-hidden>
                       {shownLevels.map((level) => <span key={level} className="w-8 text-center" title={LEVEL_NAMES[level]}>{LEVEL_SHORT[level]}</span>)}
                     </div>
@@ -124,6 +155,7 @@ export function CoverageMap({ coverage, levels, selected, onToggle }) {
                   <ul className="grid gap-0.5">
                     {subtopic.concepts.map((concept) => {
                       const chosen = selected.has(concept.id)
+                      const setNumber = selected.get(concept.id)
                       return (
                         <li key={concept.id}>
                           <button
@@ -134,15 +166,14 @@ export function CoverageMap({ coverage, levels, selected, onToggle }) {
                             type="button"
                             aria-pressed={chosen}
                             title={concept.descriptor || concept.name}
-                            onClick={() => onToggle(concept)}
+                            onClick={() => onToggle(withPlace(concept, subtopic))}
                           >
-                            <span className={cn("flex size-4 items-center justify-center rounded border", chosen ? "border-ax-peri bg-ax-peri text-ax-page" : "border-ax-line group-hover:border-ax-muted")}>
-                              {chosen && <Check className="size-3" strokeWidth={3} />}
-                            </span>
+                            <Box state={chosen ? "all" : "none"} />
                             <span className="min-w-0">
                               <span className="block truncate text-[13.5px] text-ax-text">{concept.name}</span>
                               <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11.5px] text-ax-muted">
                                 <span className="tabular-nums">{concept.total} question{concept.total === 1 ? "" : "s"}</span>
+                                {chosen && sets > 1 && <span className="rounded bg-ax-peri/20 px-1.5 text-[10.5px] font-medium text-ax-text-2">Set {setNumber}</span>}
                                 {concept.often_examined && <span className="inline-flex items-center gap-1 text-ax-cream"><span className="size-1.5 rounded-full bg-ax-gold" aria-hidden />Often examined</span>}
                                 {concept.waiting > 0 && <span className="text-ax-peri-soft">{concept.waiting} being written</span>}
                               </span>
