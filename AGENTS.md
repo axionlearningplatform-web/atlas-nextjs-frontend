@@ -29,6 +29,8 @@ Maths and Economics, Years 10 to 12. It covers:
 
 - course question banks tagged by syllabus, with three tag layers: topic, subtopic and concept;
 - teacher moderation, with a "Publish all" for the whole queue (course coordinators);
+- Automation (Year 12 Economics coordinators): a coverage map of the bank and batches of new ACE questions that
+  AI writes, answers and checks before they go to moderation;
 - student practice by typing, drawing with a pen on an iPad canvas, or uploading a photo, with AI marking that
   highlights mistakes on the student's page;
 - AI worked solutions;
@@ -68,7 +70,7 @@ comes from `DJANGO_BASE_URL` (`src/config/defaults.jsx`).
 ```
 src/app/                 pages (App Router). Key areas:
   dashboard, areas/[slug] (subject area), subjects/[slug]/* (a course: questions, practice, moderation,
-  tags, tags/next, calendar, essays, scrape (imports), booklet-solutions, test-log, progress),
+  tags, tags/next, calendar, essays, scrape (imports), booklet-solutions, automation, costs, test-log, progress),
   classes/[id]/* (class pages), teacher/*, student, coordinator, canvas, login/signup
 src/app/api/             route handlers that proxy to Django
 src/components/layout/   AppShell (sidebar nav, breadcrumbs), BaseLayout, BrandMark
@@ -76,6 +78,7 @@ src/components/answering HandwritingCanvas (pen input), PencilToolbar
 src/components/marking/  marked-answer view, highlights, cost display
 src/components/voice/    VoiceTutor; voice pipelines in src/services/voice/
 src/components/diagram/  SVG/scene diagram editors (economics scenes are point-and-click, never code)
+src/components/automation/ coverage map, batch builder and batch tracking for the Automation tab
 src/components/syllabus, tagging, calendar, org, paperImport, bookletImport, questionEditor …
 src/lib/                 pure helpers (with tests in src/lib/tests/*.test.mjs)
 src/services/ai/svgScene browser scene renderer (the backend has a byte-identical port, keep them in step)

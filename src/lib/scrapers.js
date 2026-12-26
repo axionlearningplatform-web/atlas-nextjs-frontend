@@ -25,3 +25,6 @@ export const hasEssayBank = (slug) => SCRAPERS[slug] === PAPER_PDF
 
 /** Maths subjects: worked solutions written into an ACE LaTeX booklet (the LaTeX workflow tab). */
 export const hasBookletSolutions = (slug) => SCRAPERS[slug] === ACE_BOOKLET
+
+/** Year 12 Economics: new ACE questions written and checked by AI (the Automation tab, below Moderation). */
+export const hasAutomation = (slug) => slug === "economics"

@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useSearchParams } from "next/navigation"
 import {
   Check,
   ChevronLeft,
@@ -142,7 +142,9 @@ export default function SubjectModerationPage() {
     return raw.filter((item) => ACTIONABLE_MODERATION.has(item.moderation_status))
   }, [questionsPayload])
 
-  const [selectedId, setActiveId] = useState(null)
+  // ?question=ID (from the Automation page) opens that question first.
+  const searchParams = useSearchParams()
+  const [selectedId, setActiveId] = useState(() => Number(searchParams.get("question")) || null)
   // Default to the first item in the queue without an extra render.
   const activeId = selectedId ?? queue[0]?.id ?? null
   const [editorData, setEditorData] = useState(null)
