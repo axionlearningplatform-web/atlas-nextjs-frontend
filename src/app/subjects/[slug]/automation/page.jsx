@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react"
 
 import { BatchBuilder } from "@/components/automation/BatchBuilder"
 import { BatchList } from "@/components/automation/BatchList"
+import { ClaudePanel } from "@/components/automation/ClaudePanel"
 import { CoverageMap } from "@/components/automation/CoverageMap"
 import { HowItWorks } from "@/components/automation/HowItWorks"
 import { ShortenPanel } from "@/components/automation/ShortenPanel"
@@ -86,6 +87,7 @@ export default function AutomationPage() {
           <>
             <div className="mt-8"><HowItWorks estimate={data.estimate} /></div>
             <div className="mt-6 empty:hidden"><ShortenPanel subjectId={subject.id} /></div>
+            <div className="mt-6 empty:hidden"><ClaudePanel subjectId={subject.id} /></div>
 
             <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
               <CoverageMap coverage={data.coverage} levels={data.levels} selected={selected} sets={plan.sets.length}
