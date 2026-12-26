@@ -60,7 +60,7 @@ export default function AutomationPage() {
           <div className="max-w-2xl">
             <h1 className="text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em]">Automation</h1>
             <p className="mt-3 text-[15px] leading-relaxed text-ax-text-2">
-              New ACE Eco questions, unlike any in the bank. Each one is planned, written, answered and checked before it reaches moderation, where one moderator approves it.
+              New ACE ECO questions, unlike any in the bank. Each one is planned, written, answered and checked before it reaches moderation, where one moderator approves it.
             </p>
           </div>
           {data?.totals && (

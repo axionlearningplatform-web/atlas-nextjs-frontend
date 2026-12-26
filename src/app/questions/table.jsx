@@ -395,6 +395,8 @@ export default function QuestionTable() {
   const [moderationFilter, setModerationFilter] = useState("")
   const [questionTypeFilter, setQuestionTypeFilter] = useState("")
   const [levelFilter, setLevelFilter] = useState("")
+  // Separate from the other filters: only ACE's own questions (any source starting with "ACE").
+  const [aceOnly, setAceOnly] = useState(false)
   const [page, setPage] = useState(0)
 
   useEffect(() => {
@@ -406,7 +408,7 @@ export default function QuestionTable() {
 
   useEffect(() => {
     setPage(0)
-  }, [debouncedSearch, layer1Id, layer2Id, moderationFilter, questionTypeFilter, levelFilter, subjectSlug])
+  }, [debouncedSearch, layer1Id, layer2Id, moderationFilter, questionTypeFilter, levelFilter, aceOnly, subjectSlug])
 
   const {
     data: subjects = [],
@@ -461,10 +463,11 @@ export default function QuestionTable() {
     if (moderationFilter) p.set("moderation_status", moderationFilter)
     if (questionTypeFilter) p.set("question_type", questionTypeFilter)
     if (levelFilter) p.set("level", levelFilter)
+    if (aceOnly) p.set("ace", "true")
     p.set("limit", String(PAGE_SIZE))
     p.set("offset", String(page * PAGE_SIZE))
     return `${QUESTIONS_API_URL}?${p.toString()}`
-  }, [lockedSubject?.id, subjectSlug, debouncedSearch, layer1Id, layer2Id, moderationFilter, questionTypeFilter, levelFilter, page])
+  }, [lockedSubject?.id, subjectSlug, debouncedSearch, layer1Id, layer2Id, moderationFilter, questionTypeFilter, levelFilter, aceOnly, page])
 
   const swrKey = questionsListUrl
 
@@ -496,7 +499,7 @@ export default function QuestionTable() {
 
   useEffect(() => {
     scrollParentRef.current?.scrollTo({ top: 0 })
-  }, [page, debouncedSearch, layer1Id, layer2Id, moderationFilter, questionTypeFilter, levelFilter, lockedSubject?.id])
+  }, [page, debouncedSearch, layer1Id, layer2Id, moderationFilter, questionTypeFilter, levelFilter, aceOnly, lockedSubject?.id])
 
   const virtualRows = rowVirtualizer.getVirtualItems()
   const paddingTop = virtualRows.length > 0 ? virtualRows[0].start : 0
@@ -526,9 +529,26 @@ export default function QuestionTable() {
 
   return (
     <div className="ax-rise mx-auto w-full max-w-[1600px] px-6 pb-20 pt-12 md:px-12 lg:px-16">
-      <div className="mb-10">
-        <p className="font-mono text-[12.5px] text-ax-muted">{lockedSubject?.name || "All subjects"}</p>
-        <h1 className="mt-3 text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-ax-text">Question bank</h1>
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-[12.5px] text-ax-muted">{lockedSubject?.name || "All subjects"}</p>
+          <h1 className="mt-3 text-[clamp(1.85rem,2.8vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-ax-text">Question bank</h1>
+        </div>
+        <button
+          className={cn(
+            "inline-flex h-9 items-center gap-2 rounded-full border px-4 text-[13px] transition-colors",
+            aceOnly ? "border-ax-peri bg-ax-peri/15 text-ax-text" : "border-ax-line text-ax-muted hover:border-ax-muted hover:text-ax-text",
+          )}
+          type="button"
+          aria-pressed={aceOnly}
+          title="Show only ACE questions: any source that starts with ACE"
+          onClick={() => setAceOnly((value) => !value)}
+        >
+          <span className={cn("flex size-3.5 items-center justify-center rounded-sm border", aceOnly ? "border-ax-peri bg-ax-peri text-ax-page" : "border-ax-line")}>
+            {aceOnly && <Check className="size-2.5" strokeWidth={3} />}
+          </span>
+          ACE questions only
+        </button>
       </div>
 
       <div className="mb-6 flex flex-wrap items-end gap-3">

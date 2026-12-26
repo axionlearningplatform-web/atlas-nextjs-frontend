@@ -9,7 +9,7 @@ const STEPS = [
   { icon: PenLine, title: "Write", text: "The full question: wording, marks, options and key, data or a diagram." },
   { icon: Sigma, title: "Answer", text: "Worked answers and marking criteria. Multiple choice is solved again without the key." },
   { icon: ShieldCheck, title: "Check", text: "An AI from another company checks the economics, wording, marks and originality as an HSC marker would. One rewrite at most, then anything still wrong is dropped." },
-  { icon: CheckCheck, title: "Moderation", text: "Levelled by the course standard, tagged to its concept and labelled ACE Eco." },
+  { icon: CheckCheck, title: "Moderation", text: "Levelled by the course standard, tagged to its concept and labelled ACE ECO." },
 ]
 
 /** The pipeline every question goes through, so the teacher knows what happens after "Create". */
