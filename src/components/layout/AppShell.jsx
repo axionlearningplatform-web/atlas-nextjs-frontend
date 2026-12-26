@@ -23,6 +23,7 @@ import {
   PenLine,
   ScrollText,
   ShieldCheck,
+  Sparkles,
   Sprout,
   SquareCheckBig,
   Tag,
@@ -35,7 +36,7 @@ import { BrandLockup } from "@/components/layout/BrandMark"
 import { useAuth } from "@/components/authProvider"
 import { useClassDetail } from "@/components/org/OrgUI"
 import fetcher from "@/lib/fetcher"
-import { hasBookletSolutions, hasEssayBank, scraperFor } from "@/lib/scrapers"
+import { hasAutomation, hasBookletSolutions, hasEssayBank, scraperFor } from "@/lib/scrapers"
 import { compactSubjectName, courseInArea, courseLabel, courseSummary, subjectMark, yearLabel } from "@/lib/subjectMarks"
 import { cn } from "@/lib/utils"
 
@@ -62,6 +63,7 @@ const SUBJECT_TABS = {
   scrape: "Scrape",
   questions: "Question bank",
   moderation: "Moderation",
+  automation: "Automation",
   tags: "Syllabus tags",
   calendar: "Teaching calendar",
   "booklet-solutions": "Booklet solutions",
@@ -470,6 +472,9 @@ function SubjectAuthoringNav({ base, slug, pathname, collapsed, canModerate }) {
       <NavItem href={`${base}/questions`} icon={Database} label="Question bank" active={pathname.startsWith(`${base}/questions`)} collapsed={collapsed} />
       {canModerate && (
         <NavItem href={`${base}/moderation`} icon={ShieldCheck} label="Moderation" active={pathname.startsWith(`${base}/moderation`)} collapsed={collapsed} />
+      )}
+      {canModerate && hasAutomation(slug) && (
+        <NavItem href={`${base}/automation`} icon={Sparkles} label="Automation" active={pathname.startsWith(`${base}/automation`)} collapsed={collapsed} />
       )}
     </>
   )
